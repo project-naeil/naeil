@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ templates/sub_base.html : 서브페이지 공통 틀 (위쪽 제목 + 같은 카테고리 탭 + 본문)
+   base.html 을 extends 하고, 각 앱 templates/ 의 서브페이지가 이 파일을 extends 함
+   (base.html → sub_base.html → 예: board/templates/faq.html)
+   서브페이지는 {% extends 'sub_base.html' %} 하고 아래만 채우면 됨
+     {% block page_title %}  큰 제목      {% block page_desc %}  설명 한 줄
+     {% block sub_content %} 본문         {% block sub_css %} / {% block sub_js %}  카테고리 CSS · JS
+   탭은 home/context_processors.py 의 MENU 에서 자동으로 만들어짐
+=====================================================================
+{% endcomment %}
+{% block title %}{% block tab_title %}{% endblock %} | 내일의 집{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sub.css' %}" />{% block sub_css %}{% endblock %}{% endblock %}
+
+{% block content %}
+<section class="sub-top">
+  <div class="wrap">
+    <span class="crumb">{% if CUR_CAT %}{{ CUR_CAT.name }}{% else %}회원{% endif %}</span>
+    <h1>{% block page_title %}{% endblock %}</h1>
+    <p>{% block page_desc %}{% endblock %}</p>
+  </div>
+</section>
+
+{# 카테고리 탭 : 같은 카테고리 안에 메뉴가 2개 이상일 때만 보임 (m.active = 지금 페이지면 초록 밑줄) #}
+{% if CUR_CAT and CUR_CAT.items|length > 1 %}
+<nav class="sub-tabs">
+  <div class="wrap">
+    {% for m in CUR_CAT.items %}<a href="{{ m.url }}" class="{% if m.active %}on{% endif %}">{{ m.title }}</a>{% endfor %}
+  </div>
+</nav>
+{% endif %}
+
+<section class="sub-body">
+  <div class="wrap">
+    {% block sub_content %}{% endblock %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}{% block sub_js %}{% endblock %}{% endblock %}

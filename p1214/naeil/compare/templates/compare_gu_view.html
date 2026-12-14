@@ -1,0 +1,31 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ compare/templates/compare_gu_view.html : ⚖️ 비교 > 구 상세 (메뉴 X, 구 이름을 누르면 옴)
+---------------------------------------------------------------------
+  주소 : /compare/gu/view/?name=마포구        함수 : compare/views.py 의 gu_view()
+  처음 naeil 프로젝트 : home/templates/gu.html (구별 동네 순위)
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/data.css(데이터 페이지 공통) + static/css/compare.css
+  JS   : static/js/data.js(예시 데이터) → static/js/compare.js
+  ★ 빈 칸(id="...")만 있고 내용은 JS 가 그려 넣어요 → id 이름을 바꾸면 JS 쪽 byId('○○') 도 같이 바꾸기
+=====================================================================
+{% endcomment %}
+{% block tab_title %}구 상세{% endblock %}
+{% block page_title %}구 상세{% endblock %}
+{% block page_desc %}구 점수 · 동네 히트맵 · 동 순위 · 테마별 1등 동을 보여 줘요.{% endblock %}
+{% block sub_css %}
+<link rel="stylesheet" href="{% static 'css/data.css' %}" />
+<link rel="stylesheet" href="{% static 'css/compare.css' %}" />
+{% endblock %}
+
+{% block sub_content %}
+<!-- 구 상세 전체 : static/js/compare.js '3' 이 그림 (주소 ?name= 을 읽어서 그 구) -->
+<div id="gpBox"></div>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>
+<script src="{% static 'js/compare.js' %}"></script>
+{% endblock %}

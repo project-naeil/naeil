@@ -1,0 +1,26 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ board/templates/support.html : 💬 소통창구 > 고객센터
+---------------------------------------------------------------------
+  주소 : /board/support/        함수 : board/views.py 의 support()
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/board.css
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+=====================================================================
+{% endcomment %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/board.css' %}" />{% endblock %}
+{% block tab_title %}고객센터{% endblock %}
+{% block page_title %}고객센터{% endblock %}
+{% block page_desc %}도움이 필요하면 언제든 문의해 주세요.{% endblock %}
+
+{% block sub_content %}
+<div class="cs-grid">
+  <div class="cs-card"><small>운영 시간</small><strong>평일 10:00 ~ 18:00</strong><p>점심 12:30 ~ 13:30<br/>주말 · 공휴일 휴무</p></div>
+  <div class="cs-card"><small>1:1 문의</small><strong>Q&amp;A 게시판</strong><p>로그인 후 문의를 남기면<br/>순서대로 답변드려요.</p><a href="{% url 'board:qwrite' %}" class="btn fill">문의하기</a></div>
+  <div class="cs-card"><small>빠른 해결</small><strong>자주묻는질문</strong><p>많이 묻는 질문과 답변을<br/>먼저 확인해 보세요.</p><a href="{% url 'board:faq' %}" class="btn">FAQ 보기</a></div>
+</div>
+{% endblock %}

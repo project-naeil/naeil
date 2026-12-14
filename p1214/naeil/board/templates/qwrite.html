@@ -1,0 +1,35 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ board/templates/qwrite.html : 💬 소통창구 > Q&A 글쓰기 (로그인 필요)
+---------------------------------------------------------------------
+  주소 : /board/qna/write/        함수 : board/views.py 의 qwrite()
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/board.css
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  views 에서 받는 값 : form : board/forms.py 의 QuestionForm (제목 · 내용 입력칸)
+=====================================================================
+{% endcomment %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/board.css' %}" />{% endblock %}
+{% block tab_title %}문의하기{% endblock %}
+{% block page_title %}Q&amp;A 문의하기{% endblock %}
+{% block page_desc %}궁금한 점을 남겨 주시면 답변해 드려요.{% endblock %}
+
+{% block sub_content %}
+<form method="post" class="form-box wide">
+  {# csrf_token : POST 로 보내는 form 안에 꼭 넣는 보안 토큰 (없으면 403 에러) #}
+  {% csrf_token %}
+  {# views 에서 넘긴 form 의 입력칸을 하나씩 꺼내서 그림 (label = 칸 이름, field = 입력칸, errors = 에러 메시지) #}
+  {% for field in form %}
+  <div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+  <div class="btn-row"><a href="{% url 'board:qna' %}" class="btn">취소</a><button type="submit" class="btn fill" style="width:auto;margin:0">등록하기</button></div>
+</form>
+{% endblock %}

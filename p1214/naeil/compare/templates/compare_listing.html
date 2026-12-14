@@ -1,0 +1,25 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ compare/templates/compare_listing.html : ⚖️ 비교 > 매물비교
+---------------------------------------------------------------------
+  주소 : /compare/listing/        함수 : compare/views.py 의 listing()
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/compare.css   JS : static/js/compare.js
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  ★ 내용을 만들면 아래 {% include 'todo.html' ... %} 줄(준비 중 박스)은 지우기
+=====================================================================
+{% endcomment %}
+{% block tab_title %}매물비교{% endblock %}
+{% block page_title %}매물비교{% endblock %}
+{% block page_desc %}좋아요한 매물을 2~3개 골라 조건을 나란히 비교해요.{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/compare.css' %}" />{% endblock %}
+
+{% block sub_content %}
+{% include 'todo.html' with file='compare/templates/compare_listing.html' %}
+{% endblock %}
+
+{% block sub_js %}<script src="{% static 'js/compare.js' %}"></script>{% endblock %}

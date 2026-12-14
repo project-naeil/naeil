@@ -1,0 +1,42 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ board/templates/notice.html : 💬 소통창구 > 공지사항 목록
+---------------------------------------------------------------------
+  주소 : /board/notice/        함수 : board/views.py 의 notice()
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/board.css
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  views 에서 받는 값 : page : 한 페이지 공지 목록
+=====================================================================
+{% endcomment %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/board.css' %}" />{% endblock %}
+{% block tab_title %}공지사항{% endblock %}
+{% block page_title %}공지사항{% endblock %}
+{% block page_desc %}내일의 집의 새로운 소식을 알려드려요.{% endblock %}
+
+{% block sub_content %}
+<div class="list-top"><span>전체 <b>{{ page.paginator.count }}</b>건</span></div>
+<ul class="post-list">
+  {% for n in page %}
+  <li><a href="{% url 'board:nview' n.pk %}">
+    <span class="no">{% if n.is_pinned %}<span class="pin">공지</span>{% else %}{{ n.pk }}{% endif %}</span>
+    <span class="t">{{ n.title }}</span><span class="meta">{{ n.created_at|date:'Y.m.d' }}</span>
+  </a></li>
+  {# empty : 목록이 하나도 없을 때 보여 줄 내용 #}
+  {% empty %}
+  <li><div class="empty">등록된 공지사항이 없어요</div></li>
+  {% endfor %}
+</ul>
+{# 페이지 번호 : 글이 10개를 넘어서 2페이지 이상일 때만 보임 (주소 ?page=2) #}
+{% if page.paginator.num_pages > 1 %}
+<div class="btn-row" style="justify-content:center">
+  {% if page.has_previous %}<a class="btn" href="?page={{ page.previous_page_number }}">‹ 이전</a>{% endif %}
+  <span class="btn" style="border:0">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn" href="?page={{ page.next_page_number }}">다음 ›</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

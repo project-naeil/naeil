@@ -1,0 +1,37 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ member/templates/join.html : 👤 회원 > 회원가입
+---------------------------------------------------------------------
+  주소 : /member/join/        함수 : member/views.py 의 join()
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/member.css
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  views 에서 받는 값 : form : member/forms.py 의 SignupForm (아이디 · 이메일 · 비밀번호 · 비밀번호 확인)
+=====================================================================
+{% endcomment %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/member.css' %}" />{% endblock %}
+{% block tab_title %}회원가입{% endblock %}
+{% block page_title %}회원가입{% endblock %}
+{% block page_desc %}가입하면 커뮤니티 · Q&amp;A · 좋아요를 쓸 수 있어요.{% endblock %}
+
+{% block sub_content %}
+<form method="post" class="form-box">
+  {# csrf_token : POST 로 보내는 form 안에 꼭 넣는 보안 토큰 (없으면 403 에러) #}
+  {% csrf_token %}
+  {# views 에서 넘긴 form 의 입력칸을 하나씩 꺼내서 그림 (label = 칸 이름, field = 입력칸, errors = 에러 메시지) #}
+  {% for field in form %}
+  <div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+  <button type="submit" class="btn fill">가입하기</button>
+  <p class="form-foot">이미 회원이신가요? <a href="{% url 'member:login' %}">로그인</a></p>
+</form>
+{% endblock %}

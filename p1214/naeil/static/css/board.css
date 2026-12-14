@@ -1,0 +1,22 @@
+/* 💬 소통창구 (Q&A · 공지사항 · 자주묻는질문 · 고객센터) 전용 스타일 : board/templates/*.html */
+
+/* 자주묻는질문 : 누르면 답변 펼침 (static/js/board.js) */
+.faq { border-top: 2px solid var(--text); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 24px 8px; text-align: left; font-size: 17px; font-weight: 700; }
+.faq-item button .q { color: var(--main); font-weight: 800; font-size: 18px; }
+.faq-item button i { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-gray); font-style: normal; font-size: 12px; transition: .3s; }
+.faq-item.open button i { transform: rotate(180deg); background: var(--main); color: #fff; }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a > div { overflow: hidden; }
+.faq-a p { margin: 0 8px 24px; padding: 22px 24px; border-radius: 16px; background: var(--bg-gray); font-size: 16px; line-height: 1.8; color: var(--sub); white-space: pre-line; }
+
+/* 고객센터 */
+.cs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.cs-card { border-radius: 24px; background: var(--bg-gray); padding: 32px; }
+.cs-card small { font-size: 13px; font-weight: 700; color: var(--main-dark); }
+.cs-card strong { display: block; margin-top: 10px; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+.cs-card p { margin-top: 10px; font-size: 15px; color: var(--sub); line-height: 1.6; }
+.cs-card .btn { margin-top: 20px; }
+@media (max-width: 860px) { .cs-grid { grid-template-columns: 1fr; } }

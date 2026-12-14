@@ -1,0 +1,6 @@
+{# 준비 중 박스 : 사용법 {% include 'todo.html' with file='find/templates/listing.html' %}  → 내용 만들면 이 줄 지우기 #}
+<div class="todo">
+  <b>준비 중인 페이지예요</b>
+  {{ msg|default:'여기에 이 페이지 내용을 만들어 주세요.' }}<br/>
+  <code>{{ file }}</code>
+</div>

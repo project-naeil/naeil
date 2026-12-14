@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ home/templates/index.html : 메인 화면
+   주소 : /      함수 : home/views.py 의 index()
+   views 에서 받는 값 : notices (공지 3개) · faqs (자주묻는질문 3개)  → 맨 아래 소통창구 칸
+   섹션 순서 : 동네 슬라이드 배너(동네 하나씩 ‹ › → 동네 성적표) → 메인 서비스 3개 → 숫자 → 더 둘러보기 → 데이터 배너 → 소통창구
+   섹션 하나를 빼거나 순서를 바꾸려면 <section> ~ </section> 통째로 지우거나 옮기면 됨
+   스타일 : static/css/main.css  /  숫자 · 막대 움직임 : static/js/main.js
+=====================================================================
+{% endcomment %}
+{% block body_class %}has-hero{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/main.css' %}" />{% endblock %}
+
+{% block content %}
+<!-- ================= HERO (동네 슬라이드 배너) =================
+     화면 하나 = 동네 하나. 동네 사진 위에 큰 동네 이름 · 설명만 나오고
+     오른쪽 아래 ‹ › · 키보드 ← → · 휴대폰 밀기로 다른 동네로 넘어감 (static/js/main.js '1')
+     큰 동네 이름을 누르면 그 동의 동네 성적표 (/compare/dong/view/?gu=&dong=)
+       data-gu · data-dong : 데이터(static/js/data.js)의 행정동 이름 그대로 (성수동 → 성수1가1동)
+       사진 : static/images/dong/○○.webp
+     ★ 동네 추가 : <article class="ds"> 한 덩어리 복사 → 이름 · 문구 · 사진 바꾸기 + 넘기기의 '04' 숫자 고치기 -->
+<section class="hero dslider" id="hero" aria-roledescription="carousel" aria-label="이 동네, 어때요?">
+    <article class="ds on" data-gu="종로구" data-dong="혜화동" aria-roledescription="slide" aria-label="1 / 5 혜화동">
+      <div class="ds-bg" style="background-image:url('{% static 'images/dong/hyehwa.webp' %}')"></div>
+      <div class="wrap ds-inner">
+        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=종로구&dong=혜화동">혜화동<i class="ds-arrow" aria-hidden="true">→</i></a>
+        <p class="ds-desc"><b>마로니에공원 옆, 공연과 산책이 가까운 동네</b>소극장과 대학가가 모여 있어 걸어서 즐길 거리가 많고, 4호선 혜화역으로 이동이 편해요. 식당 · 카페도 많아 혼자 살기 좋아요.</p>
+      </div>
+    </article>
+    <article class="ds" data-gu="성동구" data-dong="성수1가1동" aria-roledescription="slide" aria-label="2 / 5 성수동">
+      <div class="ds-bg" style="background-image:url('{% static 'images/dong/seongsu.webp' %}')"></div>
+      <div class="wrap ds-inner">
+        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=성동구&dong=성수1가1동">성수동<i class="ds-arrow" aria-hidden="true">→</i></a>
+        <p class="ds-desc"><b>서울숲이 앞마당, 초록이 가까운 동네</b>넓은 공원에서 산책 · 자전거 · 피크닉을 즐길 수 있고, 서울숲역 · 뚝섬역이 가까워요. 골목마다 개성 있는 카페와 가게도 많아요.</p>
+      </div>
+    </article>
+    <article class="ds" data-gu="마포구" data-dong="연남동" aria-roledescription="slide" aria-label="3 / 5 연남동">
+      <div class="ds-bg" style="background-image:url('{% static 'images/dong/yeonnam.webp' %}')"></div>
+      <div class="wrap ds-inner">
+        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=마포구&dong=연남동">연남동<i class="ds-arrow" aria-hidden="true">→</i></a>
+        <p class="ds-desc"><b>경의선숲길 따라 산책이 일상인 동네</b>숲길 공원이 동네 한가운데를 지나고 홍대입구역이 가까워 출퇴근도 편해요. 카페 · 식당이 많아 혼자 살아도 심심하지 않아요.</p>
+      </div>
+    </article>
+    <article class="ds" data-gu="송파구" data-dong="잠실3동" aria-roledescription="slide" aria-label="4 / 5 잠실동">
+      <div class="ds-bg" style="background-image:url('{% static 'images/dong/jamsil.webp' %}')"></div>
+      <div class="wrap ds-inner">
+        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=송파구&dong=잠실3동">잠실동<i class="ds-arrow" aria-hidden="true">→</i></a>
+        <p class="ds-desc"><b>석촌호수 한 바퀴, 큰 공원 옆 조용한 동네</b>호수 산책길과 공원이 가깝고 2 · 8호선 잠실역으로 이동이 편해요. 대단지 사이라 밤길이 밝은 편이에요.</p>
+      </div>
+    </article>
+    <article class="ds" data-gu="종로구" data-dong="익선동" aria-roledescription="slide" aria-label="5 / 5 익선동">
+      <div class="ds-bg" style="background-image:url('{% static 'images/dong/ikseon.webp' %}')"></div>
+      <div class="wrap ds-inner">
+        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=종로구&dong=익선동">익선동<i class="ds-arrow" aria-hidden="true">→</i></a>
+        <p class="ds-desc"><b>한옥 골목 사이, 종로 한복판의 레트로 동네</b>종로3가역(1 · 3 · 5호선)이 바로 앞이라 어디든 이동이 편해요. 큰길은 늦게까지 밝지만 안쪽 골목은 좁으니 귀갓길은 대로변으로 다니는 게 좋아요.</p>
+      </div>
+    </article>
+
+  <!-- 넘기기 : 틀 없는 투명 · 짧은 형태 (번호 · 진행 막대 · ‹ ›) -->
+  <div class="ds-pager">
+    <span class="ds-count"><b id="dsCur">01</b></span>
+    <span class="ds-line"><i></i></span>
+    <span class="ds-count">05</span>
+    <button type="button" class="ds-prev" id="dsPrev" aria-label="이전 동네"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="ds-next" id="dsNext" aria-label="다음 동네"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
+<!-- ================= 메인 서비스 ================= -->
+<section class="sec" id="service">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="num">OUR SERVICE</span>
+      <h2>집 찾기부터 동네 고르기까지,<br/>내일의 집이 함께해요</h2>
+    </div>
+
+    <!-- 1. 맞춤매물 -->
+    <div class="svc" data-reveal>
+      <div class="svc-visual">
+        <div class="mock-list">
+          <div class="m-item">
+            <div class="m-thumb"></div>
+            <div><b>월세 500 / 45</b><small>관악구 신림동 · 원룸 7평</small><div class="m-chips"><span>CCTV 많음</span><span>역 5분</span></div></div>
+            <div class="safe"><strong>92</strong>안심</div>
+          </div>
+          <div class="m-item">
+            <div class="m-thumb" style="background:linear-gradient(135deg,#e3ecdf,#bcd8c3)"></div>
+            <div><b>전세 1억 2천</b><small>마포구 서교동 · 투룸</small><div class="m-chips"><span>전세가율 안전</span></div></div>
+            <div class="safe"><strong>88</strong>안심</div>
+          </div>
+          <div class="m-item">
+            <div class="m-thumb" style="background:linear-gradient(135deg,#efe9d6,#e2d3a4)"></div>
+            <div><b>월세 300 / 38</b><small>동대문구 회기동 · 원룸</small><div class="m-chips"><span>편의점 3곳</span></div></div>
+            <div class="safe mid"><strong>71</strong>보통</div>
+          </div>
+        </div>
+      </div>
+      <div class="svc-txt">
+        <span class="tag">동네찾기</span>
+        <h3>조건만 고르면<br/>안심 매물만 골라서</h3>
+        <p>예산 · 방 구조 · 출퇴근 거리를 고르면 주변 치안과 전세 위험도까지 따져 안심점수가 높은 매물부터 보여드려요.</p>
+        <ul><li>매물마다 안심점수 · 전세가율 표시</li><li>귀갓길 CCTV · 가로등 한눈에</li></ul>
+        <a href="{% url 'find:listing' %}" class="more">맞춤매물 보러가기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </div>
+
+    <!-- 2. 구별비교 -->
+    <div class="svc rev" data-reveal>
+      <div class="svc-visual v2">
+        <div class="mock-bars" id="bars">
+          <div class="mb-top">관악구 vs 마포구 <span>서울 25개 구 중</span></div>
+          <div class="mb-row"><span>안전</span><div class="bar"><i data-w="78"></i></div><em>78</em></div>
+          <div class="mb-row b"><span></span><div class="bar"><i data-w="86"></i></div><em>86</em></div>
+          <div class="mb-row"><span>편의</span><div class="bar"><i data-w="90"></i></div><em>90</em></div>
+          <div class="mb-row b"><span></span><div class="bar"><i data-w="84"></i></div><em>84</em></div>
+          <div class="mb-row"><span>주거비</span><div class="bar"><i data-w="82"></i></div><em>82</em></div>
+          <div class="mb-row b"><span></span><div class="bar"><i data-w="61"></i></div><em>61</em></div>
+          <div class="mb-legend"><span>관악구</span><span class="b">마포구</span></div>
+        </div>
+      </div>
+      <div class="svc-txt">
+        <span class="tag">비교</span>
+        <h3>어느 구가 나을까?<br/>나란히 놓고 비교</h3>
+        <p>서울 25개 구의 안전 · 편의 · 주거비 점수를 한 화면에서 비교해요. 매물비교, 동별비교로 더 자세히 들어갈 수도 있어요.</p>
+        <ul><li>구별 평균 월세 · 전세 시세</li><li>범죄 발생 · 치안 시설 데이터</li></ul>
+        <a href="{% url 'compare:gu' %}" class="more">구별비교 해보기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </div>
+
+    <!-- 3. 동네궁합테스트 -->
+    <div class="svc" data-reveal>
+      <div class="svc-visual v3">
+        <div class="mock-quiz">
+          <div class="mq-prog"><span>Q 6 / 10</span><span>60%</span></div>
+          <div class="mq-bar"><i></i></div>
+          <h4>퇴근 후 저녁,<br/>나는 주로…</h4>
+          <div class="mq-opt on">집 근처 카페에서 쉬어요 <span>✓</span></div>
+          <div class="mq-opt">바로 집에 와서 요리해요</div>
+          <div class="mq-opt">헬스장 · 공원에서 운동해요</div>
+        </div>
+        <div class="mq-res">나와 궁합 98% · 망원동 🌿</div>
+      </div>
+      <div class="svc-txt">
+        <span class="tag">추천</span>
+        <h3>10개 질문으로 찾는<br/>나와 맞는 동네</h3>
+        <p>생활 패턴과 우선순위를 답하면 나와 궁합이 잘 맞는 동네를 추천해드려요. 결과는 친구에게 공유할 수도 있어요.</p>
+        <ul><li>약 2분이면 끝나는 간단한 테스트</li><li>추천 동네의 매물까지 바로 연결</li></ul>
+        <a href="{% url 'recommend:match' %}" class="more">궁합테스트 시작하기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 숫자 ================= -->
+<section class="stats-sec">
+  <div class="wrap">
+    <h2 data-reveal>흩어진 공공데이터를 모아<br/>동네의 안심을 숫자로 보여드려요</h2>
+    <div class="stats" data-reveal>
+      <div class="stat"><strong><span class="count" data-to="25">0</span><small>개 구</small></strong><p>서울 전체 자치구</p></div>
+      <div class="stat"><strong><span class="count" data-to="424">0</span><small>개 동</small></strong><p>분석한 행정동</p></div>
+      <div class="stat"><strong><span class="count" data-to="12800">0</span><small>건</small></strong><p>CCTV · 편의시설 · 실거래 데이터</p></div>
+      <div class="stat"><strong><span class="count" data-to="3">0</span><small>가지</small></strong><p>안전 · 편의 · 주거비 점수</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 더 둘러보기 ================= -->
+<section class="sec explore">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="num">MORE</span>
+      <h2>자취 준비, 더 꼼꼼하게</h2>
+      <p>메인 서비스 말고도 이런 메뉴가 있어요.</p>
+    </div>
+    <div class="ex-grid">
+      <a href="{% url 'find:community' %}" class="ex-card" data-reveal>
+        <span class="cat">동네찾기</span>
+        <h4>동네커뮤니티</h4>
+        <p>실제 살고 있는 사람들의 동네 이야기와 생활 꿀팁</p>
+        <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a href="{% url 'compare:listing' %}" class="ex-card" data-reveal>
+        <span class="cat">비교</span>
+        <h4>매물비교</h4>
+        <p>좋아요한 매물을 2~3개 골라 조건을 나란히 비교</p>
+        <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a href="{% url 'compare:dong' %}" class="ex-card" data-reveal>
+        <span class="cat">비교</span>
+        <h4>동별비교</h4>
+        <p>같은 구 안에서도 다른 동네 분위기, 동 단위로 비교</p>
+        <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 배너 ================= -->
+<section class="banner">
+  <div class="wrap">
+    <div class="bn" data-reveal>
+      <svg class="deco" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#7fe0ad" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="100" cy="100" r="70" fill="none" stroke="#7fe0ad" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="100" cy="100" r="44" fill="none" stroke="#7fe0ad" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/></svg>
+      <div>
+        <small>DATA SOURCE</small>
+        <h3>안심점수는 어떤 데이터로<br/>만들어졌을까요?</h3>
+      </div>
+      <a href="{% url 'etc:data' %}">데이터 출처 보기 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 소통창구 : 공지사항 · 자주묻는질문 · 고객센터 =================
+     notices · faqs 는 home/views.py 의 index 에서 board 앱 DB 최신 3개를 가져옴 (관리자 페이지 /admin/ 에서 글 추가) -->
+<section class="board-sec">
+  <div class="wrap board">
+    <div data-reveal>
+      <div class="bd-head"><h4>공지사항</h4><a href="{% url 'board:notice' %}">더보기 +</a></div>
+      <ul class="bd-list">
+        {% for n in notices %}
+        <li><a href="{% url 'board:nview' n.pk %}"><span>{{ n.title }}</span><time>{{ n.created_at|date:'m.d' }}</time></a></li>
+        {# empty : 목록이 하나도 없을 때 보여 줄 내용 #}
+        {% empty %}
+        <li><a href="{% url 'board:notice' %}"><span>등록된 공지사항이 없어요</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div data-reveal>
+      <div class="bd-head"><h4>자주묻는질문</h4><a href="{% url 'board:faq' %}">더보기 +</a></div>
+      <ul class="bd-list">
+        {% for f in faqs %}
+        <li><a href="{% url 'board:faq' %}#faq{{ f.pk }}"><span><b class="q">Q</b>{{ f.question }}</span></a></li>
+        {% empty %}
+        <li><a href="{% url 'board:faq' %}"><span>등록된 질문이 없어요</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="cs-box" data-reveal>
+      <h4>고객센터</h4>
+      <strong>평일 10:00 ~ 18:00</strong>
+      <p>점심 12:30 ~ 13:30 · 주말 · 공휴일 휴무</p>
+      <div class="cs-btns"><a href="{% url 'board:qwrite' %}" class="fill">Q&amp;A 문의하기</a><a href="{% url 'board:support' %}">고객센터</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/main.js' %}"></script>
+{% endblock %}

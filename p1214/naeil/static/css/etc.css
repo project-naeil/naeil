@@ -1,0 +1,43 @@
+/* 📄 ETC (이용약관 · 개인정보처리방침 · 데이터출처) 전용 스타일 : etc/templates/*.html */
+.doc { max-width: 860px; font-size: 16px; line-height: 1.9; color: #333; }
+.doc h3 { margin: 40px 0 12px; font-size: 20px; color: var(--text); }
+.doc h3:first-child { margin-top: 0; }
+.doc ul { padding-left: 20px; list-style: disc; }
+.src-tbl { width: 100%; border-collapse: collapse; border-top: 2px solid var(--text); font-size: 15px; }
+.src-tbl th, .src-tbl td { padding: 18px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.src-tbl th { font-size: 13px; color: var(--muted); }
+
+/* ---------- 데이터출처 : 처음 프로젝트 style.css 'ETC (출처)' + read.css '채점 기준' ---------- */
+.etc-block { margin-top: 56px; }
+.etc-block:first-child { margin-top: 0; }
+.table-card { overflow-x: auto; }
+.src-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px; }
+.src-table th { text-align: left; padding: 14px 18px; background: #fafbfc; color: var(--sub); font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.src-table td { padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+.src-table tr:last-child td { border-bottom: 0; }
+.src-table a { color: var(--main-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.t-safe { background: var(--main-soft); color: var(--main-dark); }
+.t-conv { background: var(--yellow-soft); color: #b07d00; }
+.t-beauty { background: var(--pink-soft); color: #d14d72; }
+.t-prac { background: var(--sky-soft); color: #2b86d0; }
+.t-etc { background: var(--bg); color: var(--sub); }
+.st-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.st-badge.plan { background: var(--bg); color: var(--sub); }
+.st-badge.use { background: #e8f7ee; color: #15803d; }
+.src-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.src-card { padding: 20px 22px; }
+.src-card b { font-size: 16px; font-weight: 800; }
+.src-card p { margin-top: 6px; font-size: 14px; color: var(--sub); }
+.src-card small { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.memo-card { padding: 20px 22px; font-size: 14px; color: var(--sub); line-height: 1.7; }
+.memo-card ul { margin-top: 8px; padding-left: 18px; }
+.foot-link { color: var(--main-dark); font-weight: 700; }
+
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.about-grid h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+.about-grid .card { padding: 22px 24px; }
+.grade-list { list-style: none; }
+.grade-list li { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.grade-list li em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); }
+@media (max-width: 860px) { .about-grid, .src-grid { grid-template-columns: 1fr; } }
