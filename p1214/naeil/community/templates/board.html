@@ -1,0 +1,23 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ community/templates/board.html : 💬 커뮤니티 > 학교 · 회사 글 · 함수 community/views.py 의 board()  [추가 2026-12]
+   기준점(대학 · 업무지구)별 방 · 내용은 static/js/community.js 가 #bdBox 에 그림
+   처음 열리는 방 = 내 생활 프로필의 회사 · 학교 (static/js/naeil.js)
+=====================================================================
+{% endcomment %}
+{% block tab_title %}학교 · 회사 글{% endblock %}
+{% block page_title %}학교 · 회사 글{% endblock %}
+{% block page_desc %}같은 학교, 같은 업무지구 사람끼리 자취 정보를 나눠요.{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div id="bdBox"></div>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>
+<script src="{% static 'js/naeil.js' %}"></script>   {# 기준점 목록 (PLACES) · 내 회사 · 학교 #}
+<script src="{% static 'js/community.js' %}"></script>
+{% endblock %}

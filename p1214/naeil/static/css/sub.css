@@ -1,0 +1,72 @@
+/* =====================================================================
+   내일의 집 - [서브페이지 공통] 스타일 : templates/sub_base.html 에서 불러옴
+   페이지 위쪽 제목 · 카테고리 탭 · 준비 중 박스 · 목록 · 폼(입력칸) · 버튼
+===================================================================== */
+.sub-top { padding: calc(var(--header-h) + 72px) 0 56px; background: var(--main-pale); }
+.sub-top .crumb { font-size: 14px; font-weight: 700; color: var(--main-dark); }
+.sub-top h1 { margin-top: 14px; font-size: 48px; font-weight: 800; letter-spacing: -0.04em; }
+.sub-top p { margin-top: 14px; font-size: 18px; color: var(--sub); line-height: 1.6; }
+.sub-tabs { border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: var(--header-h); z-index: 50; }
+.sub-tabs .wrap { display: flex; gap: 32px; overflow-x: auto; }
+.sub-tabs a { flex-shrink: 0; padding: 20px 0 18px; font-size: 16px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; }
+.sub-tabs a:hover { color: var(--text); }
+.sub-tabs a.on { color: var(--text); border-color: var(--main); }
+.sub-body { padding: 72px 0 140px; min-height: 50vh; }
+
+/* 준비 중 박스 (내용 만들면 지우기) */
+.todo { border: 2px dashed #cfe9da; border-radius: 24px; padding: 64px 32px; text-align: center; color: var(--sub); background: var(--main-pale); }
+.todo b { display: block; font-size: 22px; color: var(--text); margin-bottom: 10px; }
+.todo code { display: inline-block; margin-top: 14px; padding: 6px 12px; border-radius: 8px; background: #fff; font-size: 13px; color: var(--main-dark); }
+
+/* 버튼 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 13px 24px; border-radius: 12px; font-size: 15px; font-weight: 700; border: 1px solid var(--line); background: #fff; transition: .2s; cursor: pointer; }
+.btn:hover { border-color: var(--main); color: var(--main-dark); }
+.btn.fill { background: var(--text); border-color: var(--text); color: #fff; }
+.btn.fill:hover { background: var(--main-dark); border-color: var(--main-dark); color: #fff; }
+.btn.green { background: var(--main); border-color: var(--main); color: #fff; }
+.btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 28px; }
+
+/* 목록 (게시판) */
+.list-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 15px; color: var(--sub); }
+.list-top b { color: var(--main-dark); }
+.post-list { border-top: 2px solid var(--text); }
+.post-list li a, .post-list li > div { display: flex; align-items: center; gap: 20px; padding: 22px 8px; border-bottom: 1px solid var(--line); font-size: 17px; }
+.post-list li a:hover .t { color: var(--main-dark); text-decoration: underline; text-underline-offset: 3px; }
+.post-list .no { width: 56px; text-align: center; font-size: 14px; color: var(--muted); flex-shrink: 0; }
+.post-list .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-list .meta { flex-shrink: 0; font-size: 14px; color: var(--muted); }
+.post-list .pin { font-size: 12px; font-weight: 800; color: #fff; background: var(--main); padding: 4px 8px; border-radius: 6px; }
+.post-list .empty { justify-content: center; color: var(--muted); padding: 60px 0; }
+.state { flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 20px; background: var(--bg-gray); color: var(--muted); }
+.state.done { background: var(--main-soft); color: var(--main-dark); }
+
+/* 글 상세 */
+.post-head { border-top: 2px solid var(--text); border-bottom: 1px solid var(--line); padding: 28px 8px; }
+.post-head h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+.post-head p { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.post-body { padding: 40px 8px; min-height: 200px; font-size: 17px; line-height: 1.85; white-space: pre-line; border-bottom: 1px solid var(--line); }
+.answer { margin-top: 32px; padding: 28px; border-radius: 20px; background: var(--main-pale); }
+.answer h4 { font-size: 16px; color: var(--main-dark); margin-bottom: 10px; }
+.answer p { font-size: 16px; line-height: 1.8; white-space: pre-line; }
+
+/* 폼 */
+.form-box { max-width: 440px; margin: 0 auto; }
+.form-box.wide { max-width: none; }
+.field { margin-bottom: 20px; }
+.field label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+.field input, .field textarea, .field select { width: 100%; padding: 15px 16px; border-radius: 12px; border: 1px solid #ddd; font: inherit; font-size: 16px; outline: none; transition: .2s; }
+.field textarea { min-height: 240px; resize: vertical; }
+.field input:focus, .field textarea:focus { border-color: var(--main); box-shadow: 0 0 0 4px var(--main-soft); }
+.field .help { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.field .help ul { padding-left: 16px; list-style: disc; }
+.errorlist { margin-top: 6px; font-size: 13px; color: #e5484d; }
+.form-box .btn { width: 100%; padding: 16px; margin-top: 8px; }
+.form-foot { margin-top: 20px; text-align: center; font-size: 14px; color: var(--sub); }
+.form-foot a { color: var(--main-dark); font-weight: 700; }
+
+@media (max-width: 860px) {
+  .sub-top { padding: calc(var(--header-h) + 48px) 0 40px; }
+  .sub-top h1 { font-size: 34px; }
+  .sub-body { padding: 48px 0 100px; }
+  .post-list .no { display: none; }
+}

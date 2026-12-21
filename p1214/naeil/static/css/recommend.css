@@ -1,0 +1,77 @@
+/* =====================================================================
+   내일의 집 - [🎯 추천] static/css/recommend.css
+   동네궁합테스트 (recommend/templates/match.html) = 동네 MBTI + 안 맞는 동네 거르기
+   처음 naeil 프로젝트 static/css/recommend.css 를 그대로 옮김
+   ※ static/css/data.css 다음에 불러와야 함
+===================================================================== */
+.more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
+.more-card { display: block; padding: 26px; border-radius: 18px; background: #fff; border: 1px solid var(--line); transition: .25s; }
+.more-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,.06); border-color: var(--main); }
+.more-card span { font-size: 30px; }
+.more-card b { display: block; margin-top: 12px; font-size: 18px; font-weight: 800; }
+.more-card p { margin-top: 6px; font-size: 14px; color: var(--sub); line-height: 1.55; }
+.rc-wrap { max-width: 720px; margin: 0 auto; }
+.rc-intro { text-align: center; }
+.rc-box { padding: 34px; border-radius: 22px; background: #fff; border: 1px solid var(--line); }
+.rc-prog { height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden; }
+.rc-prog i { display: block; height: 100%; background: var(--main); transition: width .3s; }
+.rc-step { margin-top: 18px; font-size: 13px; font-weight: 700; color: var(--main-dark); }
+.rc-q { margin-top: 6px; font-size: 26px; font-weight: 800; line-height: 1.35; }
+.rc-sub { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.rc-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 24px; }
+.rc-opts button, .mb-opts button { padding: 18px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-size: 16px; font-weight: 700; transition: .2s; }
+.rc-opts button:hover, .mb-opts button:hover, .rc-opts button.on { border-color: var(--main); background: var(--main-soft); color: var(--main-dark); }
+.rc-back { margin-top: 18px; border: 0; background: none; font-size: 14px; font-weight: 700; color: var(--muted); }
+.rc-list { list-style: none; margin-top: 20px; }
+.rc-list li { display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.rc-list .no { font-size: 20px; font-weight: 900; color: var(--main-dark); }
+.rc-list b { font-size: 18px; }
+.rc-list small { color: var(--muted); }
+.rc-list em { font-style: normal; font-size: 22px; font-weight: 900; color: var(--main-dark); text-align: right; }
+.rc-list em small { display: block; font-size: 11px; font-weight: 700; }
+.rc-end { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+.mb-opts { display: grid; gap: 12px; margin-top: 26px; }
+.mb-types { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: left; }
+.mb-types li { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-size: 13px; }
+.mb-types b { display: block; font-size: 12px; color: var(--main-dark); letter-spacing: .08em; }
+.mb-result { margin-top: 10px; padding: 26px; border-radius: 18px; background: var(--main-soft); text-align: center; }
+.mb-code { font-size: 46px; font-weight: 900; letter-spacing: .1em; color: var(--main-dark); }
+.mb-result h2 { font-size: 24px; font-weight: 800; }
+.mb-axes { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; text-align: left; }
+.mb-axes li { padding: 10px 12px; border-radius: 10px; background: #fff; font-size: 13px; color: var(--sub); }
+.mb-axes b { margin-right: 8px; color: var(--main-dark); }
+
+/* ---------- [추가] 맞춤 동네 찾기 (MBTI + 거르기 합친 화면) ---------- */
+.rc-flow { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 26px 0 0; text-align: left; }
+.rc-flow li { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.rc-flow b { flex-shrink: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--main); color: #fff; font-size: 13px; }
+.rc-flow span { font-size: 14px; font-weight: 800; }
+.rc-flow small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.rc-starts { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.rc-starts .dr-btn { margin: 0; }
+.rc-starts small { margin-left: 4px; font-size: 12px; opacity: .8; }
+.rc-step small { margin-left: 6px; color: var(--muted); }
+.fq-left { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 13px; font-weight: 700; color: var(--sub); }
+.fq-left b { font-size: 22px; font-weight: 900; color: var(--main-dark); }
+.fq-bar { flex-basis: 100%; height: 6px; border-radius: 3px; background: #e5e7eb; overflow: hidden; }
+.fq-bar i { display: block; height: 100%; background: var(--main); transition: width .3s; }
+.fq-opts button { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fq-opts button small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.fq-opts button:disabled { opacity: .45; cursor: default; }
+.fq-opts button:disabled:hover { border-color: var(--line); background: #fff; color: inherit; }
+.mb-result > small { display: block; font-size: 12px; font-weight: 700; color: var(--main-dark); }
+.fq-sum { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: var(--bg); font-size: 15px; font-weight: 700; text-align: center; }
+.fq-sum b { color: var(--main-dark); }
+.fq-sum b.cut { color: #dc2626; }
+.fq-out { margin-top: 18px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); }
+.fq-out summary { cursor: pointer; font-size: 15px; font-weight: 800; }
+.fq-why { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.fq-out ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: 12px; max-height: 320px; overflow-y: auto; }
+.fq-out li { font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.fq-out li a { font-weight: 800; }
+.fq-out li small { color: var(--muted); }
+.fq-out li em { display: block; font-style: normal; font-size: 12px; color: #dc2626; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 1000px) { .more-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .more-grid, .mb-axes, .rc-flow, .fq-out ul { grid-template-columns: 1fr; } .mb-types { grid-template-columns: repeat(2, 1fr); } }

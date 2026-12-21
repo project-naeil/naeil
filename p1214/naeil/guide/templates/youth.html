@@ -1,0 +1,50 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ guide/templates/youth.html : 📘 자취 가이드 > 청년 지원 · 함수 guide/views.py 의 youth()  [추가 2026-12]
+   20 · 30대 무주택 청년이 찾아볼 주거 지원 제도 4가지 + 공식 사이트 링크
+   ★ 제도 이름 · 금액 · 나이 · 소득 조건은 해마다 바뀜 → 여기에는 금액 · 조건 숫자를 적지 않고 공식 사이트로 연결
+   ★ 카드 추가 : <section class="ne-card"> 한 덩어리 복사
+=====================================================================
+{% endcomment %}
+{% block tab_title %}청년 지원{% endblock %}
+{% block page_title %}청년 지원{% endblock %}
+{% block page_desc %}20 · 30대 무주택 청년이 받을 수 있는 주거 지원을 모았어요.{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div class="ws-grid">
+  <section class="ne-card"><h2>청년 월세 지원</h2>
+    <dl class="ne-rows">
+      <div><dt>대상</dt><dd>부모와 따로 사는 무주택 청년</dd></div>
+      <div><dt>지원</dt><dd>월세 일부를 정해진 기간 동안 지원</dd></div>
+      <div><dt>신청</dt><dd><a href="https://www.bokjiro.go.kr" target="_blank" rel="noopener">복지로</a> · <a href="https://www.myhome.go.kr" target="_blank" rel="noopener">마이홈포털</a></dd></div>
+    </dl>
+  </section>
+  <section class="ne-card"><h2>청년 전월세 보증금 대출</h2>
+    <dl class="ne-rows">
+      <div><dt>대상</dt><dd>무주택 청년 (나이 · 소득 기준 있음)</dd></div>
+      <div><dt>지원</dt><dd>낮은 금리로 전세 · 월세 보증금 대출</dd></div>
+      <div><dt>신청</dt><dd><a href="https://nhuf.molit.go.kr" target="_blank" rel="noopener">주택도시기금</a></dd></div>
+    </dl>
+  </section>
+  <section class="ne-card"><h2>청년 공공임대 주택</h2>
+    <dl class="ne-rows">
+      <div><dt>대상</dt><dd>대학생 · 사회초년생 · 청년</dd></div>
+      <div><dt>지원</dt><dd>시세보다 낮은 임대료로 입주</dd></div>
+      <div><dt>신청</dt><dd><a href="https://www.myhome.go.kr" target="_blank" rel="noopener">마이홈포털</a> · <a href="https://apply.lh.or.kr" target="_blank" rel="noopener">LH 청약플러스</a></dd></div>
+    </dl>
+  </section>
+  <section class="ne-card"><h2>지자체 청년 주거 지원</h2>
+    <dl class="ne-rows">
+      <div><dt>대상</dt><dd>지역마다 다름</dd></div>
+      <div><dt>지원</dt><dd>이사비 · 중개수수료 · 월세 지원 등</dd></div>
+      <div><dt>신청</dt><dd><a href="https://www.youthcenter.go.kr" target="_blank" rel="noopener">온통청년</a> · 시 · 구청 홈페이지</dd></div>
+    </dl>
+  </section>
+</div>
+<section class="ne-card cm-insight" style="margin-top:20px"><b>나이 · 소득 · 지역마다 조건이 달라요</b>
+  <p class="ne-mute">제도 이름과 금액, 신청 기간은 해마다 바뀌어요. 신청 전에 마이홈포털 · 온통청년 · 주택도시기금에서 꼭 확인하세요.</p></section>
+<p class="ne-note">화면 구성용 요약이에요 · 최종 확인일 2026-12-21</p>
+{% endblock %}

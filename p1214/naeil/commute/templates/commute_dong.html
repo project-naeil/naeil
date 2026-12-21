@@ -1,0 +1,22 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ commute/templates/commute_dong.html : 🚇 출퇴근 · 통학 > 통근 동네 · 함수 commute/views.py 의 dong()  [추가 2026-12]
+   #cmBox 안 내용은 static/js/commute.js 가 그림 (data-page="dong")
+=====================================================================
+{% endcomment %}
+{% block tab_title %}통근 동네{% endblock %}
+{% block page_title %}통근 동네{% endblock %}
+{% block page_desc %}회사 · 학교까지 60분 안 동네를 내 생활패턴 점수 순으로 보여 드려요.{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div id="cmBox" data-page="dong"></div>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 기준점 · 생활 프로필 · 시간 · 교통비 · 생활만족도 계산 #}
+<script src="{% static 'js/commute.js' %}"></script>
+{% endblock %}

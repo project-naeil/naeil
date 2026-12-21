@@ -1,0 +1,25 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ board/templates/nview.html : 💬 소통창구 > 공지사항 상세
+---------------------------------------------------------------------
+  주소 : /board/notice/번호/        함수 : board/views.py 의 nview()
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/board.css
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  views 에서 받는 값 : n : 공지 하나 (n.title · n.content · n.created_at)
+=====================================================================
+{% endcomment %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/board.css' %}" />{% endblock %}
+{% block tab_title %}{{ n.title }}{% endblock %}
+{% block page_title %}공지사항{% endblock %}
+{% block page_desc %}내일의 집의 새로운 소식을 알려드려요.{% endblock %}
+
+{% block sub_content %}
+<div class="post-head"><h2>{{ n.title }}</h2><p>{{ n.created_at|date:'Y.m.d' }}</p></div>
+<div class="post-body">{{ n.content }}</div>
+<div class="btn-row"><a href="{% url 'board:notice' %}" class="btn">목록</a></div>
+{% endblock %}

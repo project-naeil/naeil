@@ -1,0 +1,68 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ member/templates/mypage.html : 👤 회원 > 마이페이지 (로그인 필요)
+---------------------------------------------------------------------
+  주소 : /member/mypage/        함수 : member/views.py 의 mypage()
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/member.css
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  views 에서 받는 값 : user : 로그인한 회원 / my_questions : 내가 쓴 Q&A 5개
+=====================================================================
+{% endcomment %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/member.css' %}" /><link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+{% block tab_title %}마이페이지{% endblock %}
+{% block page_title %}마이페이지{% endblock %}
+{% block page_desc %}내 정보와 활동을 한눈에 볼 수 있어요.{% endblock %}
+
+{% block sub_content %}
+<div class="my-card">
+  <div class="avatar">{{ user.username|first|upper }}</div>
+  <div><b>{{ user.username }}님</b><p>가입일 {{ user.date_joined|date:'Y.m.d' }}</p></div>
+  <form action="{% url 'member:logout' %}" method="post">{% csrf_token %}<button type="submit" class="btn">로그아웃</button></form>
+</div>
+
+<!-- [추가 2026-12] 나의 생활 프로필(동네궁합테스트 답) · 찜 목록 · 체크 기록 요약 (static/js/naeil.js · store.js) -->
+<div class="ws-grid" id="myLife" style="margin-top:28px"></div>
+
+<h3 class="my-sec-title">내가 쓴 Q&amp;A</h3>
+<ul class="post-list">
+  {% for q in my_questions %}
+  <li><a href="{% url 'board:qview' q.pk %}">
+    <span class="state{% if q.is_answered %} done{% endif %}">{% if q.is_answered %}답변완료{% else %}답변대기{% endif %}</span>
+    <span class="t">{{ q.title }}</span><span class="meta">{{ q.created_at|date:'Y.m.d' }}</span>
+  </a></li>
+  {# empty : 목록이 하나도 없을 때 보여 줄 내용 #}
+  {% empty %}
+  <li><div class="empty">아직 쓴 문의가 없어요</div></li>
+  {% endfor %}
+</ul>
+<div class="btn-row"><a href="{% url 'wish:likes' %}" class="btn">♡ 찜 목록</a></div>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>
+<script src="{% static 'js/naeil.js' %}"></script>
+<script>
+// 나의 생활 프로필 · 찜 요약 (테스트를 안 했으면 테스트 하러 가기)
+(() => {
+  const box = document.getElementById('myLife'); if (!box || !window.NE) return;
+  const st = Store.get(), NE = window.NE, done = Object.values(st.checks).filter(Boolean).length;
+  const { p: prof, sample } = NE.profile(), p = sample ? null : prof;   // 테스트 답 + 기준점 찾기에서 고친 값
+  box.innerHTML = `<section class="ne-card"><h2>나의 생활 프로필</h2>${p ? `<dl class="ne-rows">
+      <div><dt>구분</dt><dd>${NE.WHO[p.who]}</dd></div><div><dt>${p.who === 'student' ? '학교' : '회사'}</dt><dd>${NE.W(p.place).n} ${p.time}</dd></div><div><dt>수단</dt><dd>${NE.MODE[p.mode]}</dd></div>
+      <div><dt>늦은 귀가</dt><dd>${{ 0: '거의 없음', 1: '주 1~2회', 3: '주 3회 이상' }[p.late]}</dd></div>
+      ${p.code ? `<div><dt>동네 MBTI</dt><dd>${p.code} ${NE.nameOf(p.code)}</dd></div>` : ''}</dl>
+      <div class="ws-btns" style="margin-top:12px"><a class="ne-btn" href="${URLS.result}">결과 다시 보기</a><a class="ne-btn" href="${URLS.cbase}">기준점 바꾸기</a><a class="ne-btn" href="${URLS.match}">테스트 다시 하기</a></div>`
+    : `<p class="ne-mute">아직 동네궁합테스트나 기준점 찾기를 하지 않았어요.</p><a class="ne-btn main" style="margin-top:12px" href="${URLS.match}">테스트 하러 가기</a>`}</section>
+    <section class="ne-card"><h2>찜 목록 · 체크 기록</h2><dl class="ne-rows">
+      <div><dt>찜한 매물</dt><dd><a href="${URLS.likes}">${st.likes.length}개</a></dd></div>
+      <div><dt>비교함</dt><dd><a href="${URLS.compare}">${st.cmp.length}개</a></dd></div>
+      <div><dt>비교 기록</dt><dd><a href="${URLS.history}">${st.hist.length}건</a></dd></div>
+      <div><dt>계약·입주 체크</dt><dd><a href="${URLS.checklist}">${done} / 18</a></dd></div></dl></section>`;
+})();
+</script>
+{% endblock %}

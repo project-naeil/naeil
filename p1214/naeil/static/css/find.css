@@ -1,0 +1,301 @@
+/* =====================================================================
+   내일의 집 - [🏠 동네찾기] static/css/find.css
+   ---------------------------------------------------------------------
+   처음 naeil 프로젝트에서 옮겨 온 스타일
+     1. 맞춤매물 지도 페이지  ← score.html 의 <style>        → find/templates/listing.html
+     2. 동네커뮤니티          ← style.css '6. 자취 이야기' · '커뮤니티' + community.html 의 <style>
+     3. 서울 동네 가이드      ← read.css                       → community.html 아래 · find/templates/guide.html
+   ※ static/css/data.css 다음에 불러와야 함 (색 이름 · 카드 · 점수 그래프 스타일을 씀)
+===================================================================== */
+
+/* =====================================================================
+   1. 맞춤매물 지도 페이지 (왼쪽 1 : 가운데 2 : 오른쪽 1)
+===================================================================== */
+/* [추가] 지도 페이지는 화면 전체를 쓰므로 헤더를 처음부터 흰 배경으로 (다른 서브페이지는 스크롤해야 흰색) */
+body.map-body header { background: rgba(255,255,255,.96); box-shadow: 0 1px 0 var(--line); }
+.map-page { padding-top: var(--header-h); background: var(--bg); }
+.mp-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; height: calc(100vh - var(--header-h)); }
+.mp-left, .mp-right { overflow-y: auto; background: #fff; scrollbar-width: thin; }
+.mp-left { padding: 22px 20px; border-right: 1px solid var(--line); }
+.mp-right { padding: 16px; border-left: 1px solid var(--line); background: var(--bg); }
+
+/* 왼쪽 */
+.mpl-head b { display: block; font-size: 22px; font-weight: 800; }
+.mpl-head small { font-size: 13px; color: var(--muted); font-weight: 600; }
+.mpl-tabs { display: flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 12px; background: var(--bg); }
+.mpl-tabs button { flex: 1; padding: 9px 0; border: 0; border-radius: 9px; background: transparent; font-size: 14px; font-weight: 700; color: var(--sub); transition: .2s; }
+.mpl-tabs button.on { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.mpl-sum { display: grid; gap: 8px; margin-top: 14px; }
+.mpl-card { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; text-align: left; transition: .2s; }
+.mpl-card:hover { border-color: var(--main); }
+.mpl-card.on { border-color: var(--main); background: var(--main-soft); }
+.mpl-card .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+.mpl-card b { font-size: 14px; font-weight: 800; }
+.mpl-card small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.mpl-card strong { margin-left: auto; font-size: 18px; font-weight: 800; white-space: nowrap; }
+.mpl-card strong em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 700; margin-left: 2px; }
+.mpl-list-head { margin-top: 22px; font-size: 14px; font-weight: 800; }
+.mpl-list-head span { font-size: 12px; color: var(--main-dark); background: var(--main-soft); padding: 2px 8px; border-radius: 6px; margin-left: 4px; }
+.mpl-list { list-style: none; margin-top: 8px; }
+.mpl-list li { display: flex; align-items: center; gap: 10px; padding: 11px 6px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 8px; transition: background .2s; }
+.mpl-list li:hover, .mpl-list li.on { background: var(--main-soft); }
+.mpl-list li i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.mpl-list li b { font-size: 14px; font-weight: 700; }
+.mpl-list li small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.mpl-list li span { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+
+/* [추가] 왼쪽 : 지역 선택 (서울 → 구 → 동) */
+.rg-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.rg-path small { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
+.rg-path b { display: block; font-size: 22px; font-weight: 800; margin-top: 2px; }
+.rg-acts { display: flex; gap: 6px; flex-shrink: 0; }
+.rg-toggle { flex-shrink: 0; padding: 7px 11px; border-radius: 9px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 700; color: var(--sub); }
+.rg-toggle:hover { border-color: var(--text); color: var(--text); }
+/* [수정] 예전 지역 선택 상자(.rg-box · .rg-cols · .rg-dong ...) 스타일 삭제 → 아래 '지도 왼쪽 위 좁히기 메뉴'로 바뀜 */
+.rg-path { min-width: 0; }
+/* [추가] 서울 → 구 → 동 선택 상자 */
+.rg-selects { display: grid; grid-template-columns: 72px 1fr 1fr; gap: 6px; margin-top: 12px; }
+.rg-selects select { min-width: 0; width: 100%; height: 40px; padding: 0 8px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); }
+.rg-selects select:focus { outline: none; border-color: var(--main); }
+/* [추가] 오른쪽 7개 동 셀렉트는 안 씀 (왼쪽 · 지도에서 고름) */
+.mp-right .sp-select { display: none; }
+/* [추가] 고른 매물 표시 */
+.sp-own { display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 6px; background: var(--main-soft); color: var(--main-dark); font-size: 12px; font-weight: 700; }
+/* [추가] 카카오 지도를 못 불러왔을 때 안내 */
+.no-map { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 24px; text-align: center; background: #eef1f3; color: var(--sub); font-size: 14px; line-height: 1.6; }
+.no-map b { font-size: 16px; color: var(--text); }
+.rg-path b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* [추가] 왼쪽 : 주변 시설 개수 (DB) */
+.nb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 22px; }
+.nb-head h3 { font-size: 15px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-rad { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--bg); flex-shrink: 0; }
+.nb-rad button { padding: 4px 8px; border: 0; border-radius: 7px; background: transparent; font-size: 12px; font-weight: 700; color: var(--sub); }
+.nb-rad button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.mp-left .mpl-tabs { margin-top: 10px; }
+.nb-note { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.nb-note.warn { color: #b07d00; }
+
+/* [수정] 매물 목록 머리 · 항목 */
+.mpl-list-head { display: flex; align-items: center; justify-content: space-between; }
+.mpl-list-head em { font-style: normal; font-size: 12px; color: var(--main-dark); background: var(--main-soft); padding: 2px 8px; border-radius: 6px; margin-left: 4px; }
+/* 예전 .mpl-list-head span(개수 배지) 스타일이 새 글자에 묻지 않게 되돌림 */
+.mpl-list-head > span, .only-prop span { padding: 0; margin: 0; background: none; color: inherit; font-size: inherit; }
+.only-prop { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer; }
+.only-prop input { accent-color: var(--main); }
+.mpl-list li .ty { flex-shrink: 0; margin-left: 0; padding: 3px 7px; border-radius: 6px; background: var(--bg); font-size: 11px; font-weight: 700; color: var(--sub); }
+.mpl-list li.on .ty { background: var(--main); color: #fff; }
+.mpl-list li .go { margin-left: auto; font-size: 12px; color: var(--muted); }
+.mpl-none { padding: 18px 0; text-align: center; font-size: 13px; color: var(--muted); }
+/* [추가] 서울 · 구 단계일 때 매물 목록 자리에 나오는 구 · 동 목록 */
+.mpl-list li.mpl-hint { cursor: default; padding: 8px 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.mpl-list li.mpl-hint:hover { background: none; }
+.mpl-list li.area b { font-size: 14px; }
+.mpl-type { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 700; color: var(--sub); }
+.mpl-type:hover { border-color: var(--text); color: var(--text); }
+
+/* [추가] 지도 왼쪽 위 좁히기 메뉴 (서울 → 구 → 동 → 매물 종류) */
+.mp-filter { position: absolute; top: 14px; left: 14px; right: 60px; z-index: 600; pointer-events: none; }
+.mp-filter > * { pointer-events: auto; }
+.mf-row { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 5px; border-radius: 14px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+.mf-btn { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; color: var(--text); white-space: nowrap; transition: background .15s; }
+.mf-btn small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.mf-btn b { font-weight: 800; }
+.mf-btn i { font-style: normal; font-size: 11px; color: var(--muted); }
+.mf-btn:hover, .mf-btn.on { background: var(--main-soft); }
+.mf-btn.on b, .mf-btn.on i { color: var(--main-dark); }
+.mf-btn:disabled { opacity: .45; cursor: default; background: transparent; }
+.mf-type { margin-left: 4px; border-left: 1px solid var(--line); border-radius: 0 10px 10px 0; padding-left: 12px; }
+.mf-sep { color: #c5ccd3; font-weight: 800; }
+.mf-drop { width: min(430px, 100%); margin-top: 8px; padding: 12px; border-radius: 14px; background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.16); }
+.mf-drop h4 { margin-bottom: 8px; font-size: 13px; font-weight: 800; color: var(--sub); }
+.mf-drop input { width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); font: inherit; font-size: 13px; outline: none; }
+.mf-drop input:focus { border-color: var(--main); }
+.mf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.mf-grid.two { grid-template-columns: 1fr 1fr; }
+.mf-grid button { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; background: var(--bg); font-size: 13px; font-weight: 700; color: var(--text); text-align: left; min-width: 0; }
+.mf-grid button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mf-grid button small { flex-shrink: 0; font-size: 11px; font-weight: 600; color: var(--muted); }
+.mf-grid button:hover { border-color: var(--main); }
+.mf-grid button.on { background: var(--main); color: #fff; }
+.mf-grid button.on small { color: rgba(255,255,255,.8); }
+.mf-grid button:disabled { color: #c5ccd3; cursor: default; border-color: transparent; }
+.mf-none { grid-column: 1 / -1; padding: 14px 0; text-align: center; font-size: 13px; color: var(--muted); }
+/* 지도 위 구 · 동 동그라미 (이름 + 매물 수) */
+.area-pin { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(20,184,166,.92); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.2); border: 2px solid #fff; cursor: pointer; transition: transform .15s; }
+.area-pin:hover { transform: scale(1.08); background: var(--main-dark); }
+.area-pin b { font-size: 12px; font-weight: 800; line-height: 1.2; }
+.area-pin span { font-size: 12px; font-weight: 700; opacity: .9; }
+.area-pin.dong { width: auto; height: auto; padding: 6px 11px; border-radius: 999px; flex-direction: row; gap: 6px; }
+.area-pin.dong b { font-size: 12px; }
+.area-pin.dong span { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.25); }
+
+/* [추가] 오른쪽 : 점수 준비 중 안내 */
+.sp-wait { margin-bottom: 10px; padding: 11px 14px; border-radius: 12px; background: #fff6dc; color: #8a6500; font-size: 13px; font-weight: 600; line-height: 1.5; }
+
+/* [추가] 지도 : 매물 가격 핀 · 누른 위치 표시 · 작은 시설 핀 */
+.home-pin { position: relative; padding: 4px 8px; border-radius: 8px; background: #fff; border: 1.5px solid var(--main); color: var(--main-dark); font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: pointer; margin-bottom: 6px; }
+.home-pin::after { content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--main); border-bottom: 0; }
+.home-pin.on { background: var(--main); color: #fff; }
+.pt-pin { width: 18px; height: 18px; border-radius: 50%; background: var(--text); border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(27,31,36,.18), 0 2px 6px rgba(0,0,0,.3); }
+.fac-pin.sm { width: 20px; height: 20px; border-width: 1.5px; }
+.fac-pin.sm span { font-size: 10px; }
+
+/* 가운데 지도 */
+.mp-map { position: relative; z-index: 0; isolation: isolate; }
+#mpMap { position: absolute; inset: 0; }
+#mpMap img { max-width: none; }   /* 카카오맵 타일이 깨지지 않게 */
+/* [추가] 공통 CSS(img max-width) 때문에 카카오맵 타일이 깨지는 것 방지 */
+/* [수정] 왼쪽 위에 좁히기 메뉴가 생겨서 위치 칩은 왼쪽 아래(범례 위)로 옮김 */
+.mp-chip { position: absolute; bottom: 64px; left: 14px; z-index: 500; padding: 8px 14px; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.mp-legend { position: absolute; left: 14px; bottom: 22px; z-index: 500; display: flex; gap: 10px; background: #fff; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; color: var(--sub); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.mp-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+/* 동네 점수 마커 (다방 숫자 마커처럼) */
+.dong-pin { display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 3px; border-radius: 999px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.2); white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--text); width: max-content; transform: translate(-50%, -50%); cursor: pointer; transition: transform .2s; }
+.dong-pin b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 800; }
+.dong-pin.on { outline: 3px solid var(--text); transform: translate(-50%, -50%) scale(1.12); }
+/* 시설 마커 */
+.fac-pin { width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); cursor: pointer; }
+/* [수정] 끝에 cursor: pointer 추가 (카카오 오버레이는 자동 손가락 커서가 없어서) */
+.fac-pin span { transform: rotate(45deg); font-size: 13px; line-height: 1; }
+.fac-pin.on { outline: 3px solid var(--text); }
+/* 시설 마커 말풍선 (Leaflet 팝업 대신) */
+.fac-pop { margin-bottom: 36px; padding: 8px 12px; border-radius: 10px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.15); font-size: 13px; line-height: 1.5; white-space: nowrap; }
+/* [추가] Leaflet 팝업 대신 쓰는 시설 말풍선 스타일 (핀 위에 뜨도록 아래 여백 36px) / 원래 있던 .leaflet-div-icon 줄은 삭제 */
+
+/* 오른쪽 : 좁은 칸에 맞게 점수 패널 정리 */
+.mp-right .score-panel { max-width: none; padding: 20px 16px; border-radius: 20px; }
+.mp-right .score-main { grid-template-columns: 1fr; gap: 14px; margin-top: 18px; }
+.mp-right .score-legend, .mp-right .reason-box { justify-self: stretch; max-width: none; min-height: 0; }
+.mp-right .score-legend ul { grid-auto-flow: column; }
+.mp-right .score-legend span { display: none; }
+.mp-right .gauge, .mp-right .gauge svg { width: 170px; height: 170px; }
+.mp-right .gauge .n strong { font-size: 46px; }
+.mp-right .pick span { padding: 8px 12px; font-size: 13px; }
+.mp-right .score-tabs { width: 100%; }
+.mp-right .score-tabs button { padding: 9px 11px; font-size: 13px; }
+.mp-right .sp-panel { padding: 16px; }
+.mp-right .sp-bars { grid-template-columns: 1fr; }
+
+/* [추가] 오른쪽 : 내 기준 / 종합 고르기 · 항목 카드 4개 · 한 줄 범례 */
+.mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 12px; background: var(--bg); }
+.mode-tabs button { padding: 10px 0; border: 0; border-radius: 9px; background: transparent; font-size: 14px; font-weight: 800; color: var(--sub); }
+.mode-tabs button.on { background: #fff; color: var(--main-dark); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.sp-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.sp-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.cat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 20px; }
+.cat-head b { font-size: 14px; font-weight: 800; }
+.cat-head small { font-size: 11px; font-weight: 600; color: var(--muted); }
+.cat-tiles { display: grid; gap: 6px; margin-top: 8px; }
+.cat-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; transition: .2s; }
+.cat-tile:hover { border-color: var(--main); }
+.cat-tile.on { border-color: var(--main); background: var(--main-soft); }
+.cat-tile .ic { font-size: 18px; }
+.cat-tile .tx { min-width: 0; }
+.cat-tile b { display: block; font-size: 14px; font-weight: 800; }
+.cat-tile small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-tile strong { margin-left: auto; font-size: 22px; font-weight: 900; }
+.cat-chk { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; cursor: pointer; }
+.cat-chk input { position: absolute; opacity: 0; pointer-events: none; }
+.cat-chk i { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #d1d5db; background: #fff; display: grid; place-content: center; transition: .2s; }
+.cat-chk input:checked + i { background: var(--main); border-color: var(--main); }
+.cat-chk input:checked + i::after { content: ''; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.cat-chk input:focus-visible + i { box-shadow: 0 0 0 4px var(--main-soft); }
+.cat-chk.none { color: #c5ccd3; font-weight: 800; cursor: default; }
+.mp-right .factor { grid-template-columns: 74px 1fr 28px; }
+
+/* 화면이 좁으면 위아래로 쌓기 */
+@media (max-width: 1100px) {
+  .mp-grid { grid-template-columns: 1fr; height: auto; }
+  .mp-map { height: 460px; order: -1; }
+  .mp-left, .mp-right { overflow: visible; border: 0; }
+}
+
+/* =====================================================================
+   2. 동네커뮤니티
+===================================================================== */
+.post { display: grid; grid-template-columns: 24px 1fr 84px; gap: 14px; padding: 18px 22px; border-bottom: 1px solid var(--line); align-items: start; }
+.post:last-of-type { border-bottom: 0; }
+.post .no { font-weight: 700; font-size: 16px; }
+.post h3 { font-size: 15px; font-weight: 700; line-height: 1.45; }
+.post .cat2 { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.post .cat2 b { color: var(--main-dark); font-weight: 600; }
+.post .react { display: flex; gap: 12px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.thumb { width: 84px; height: 84px; border-radius: 12px; display: grid; place-items: center; }
+.guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.guide { overflow: hidden; transition: transform .2s, box-shadow .2s; }
+.guide:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,.07); }
+.guide .img { height: 96px; display: grid; place-items: center; }
+.guide .body { padding: 14px 16px 18px; }
+.guide .label { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: var(--bg); color: var(--sub); }
+.guide h3 { font-size: 14px; font-weight: 700; line-height: 1.45; margin-top: 8px; }
+
+.comm-head { flex-wrap: wrap; gap: 10px; }
+.comm-head .tabs { flex-wrap: wrap; }
+.write-btn { display: inline-block; padding: 9px 16px; border-radius: 10px; border: 0; background: var(--main); color: #fff; font-size: 14px; font-weight: 700; transition: .2s; }
+.write-btn:hover { background: var(--main-dark); }
+.write-hint { text-align: right; font-size: 12px; font-weight: 600; color: var(--coral); height: 0; opacity: 0; transition: opacity .2s; }
+.write-hint.show { height: auto; opacity: 1; margin-bottom: 8px; }
+#postList .empty { display: none; padding: 40px; text-align: center; color: var(--muted); font-size: 14px; }
+/* ===== 커뮤니티 : 동네 선택 + 인기 키워드 ===== */
+.comm-wrap { max-width: 1000px; margin-left: auto; margin-right: auto; }
+.dong-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.dong-title { font-size: 14px; font-weight: 800; margin-right: 4px; }
+.dong-sel { padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
+.dong-bar button { padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 13px; font-weight: 700; color: var(--sub); cursor: pointer; transition: .2s; }
+.dong-bar button.on { border-color: var(--main); background: var(--main-soft); color: var(--main-dark); }
+.dong-sum { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; padding: 12px 16px; border-radius: 14px; background: var(--main-soft); font-size: 14px; }
+.dong-sum em { font-style: normal; font-weight: 800; color: var(--main-dark); }
+.dong-sum a { margin-left: auto; font-weight: 700; color: var(--main-dark); }
+.comm-grid { display: grid; grid-template-columns: 1fr 260px; gap: 20px; align-items: start; }
+.comm-side { position: sticky; top: calc(var(--header-h) + 16px); }
+.side-box { padding: 18px; }
+.side-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+.kw-list { list-style: none; margin: 0; padding: 0; }
+.kw-list li { display: flex; align-items: center; gap: 8px; padding: 9px 8px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s; }
+.kw-list li:hover, .kw-list li.on { background: var(--main-soft); color: var(--main-dark); }
+.kw-list li .rk { width: 20px; font-weight: 800; color: var(--main); }
+.kw-list li small { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; }
+.kw-list li.none { cursor: default; color: var(--muted); }
+.kw-hint { margin-top: 8px; font-size: 12px; color: var(--muted); }
+@media (max-width: 900px) {
+  .comm-grid { grid-template-columns: 1fr; }
+  .comm-side { position: static; order: -1; }
+}
+
+/* =====================================================================
+   3. 서울 동네 가이드 (처음 프로젝트 read.css)
+===================================================================== */
+.guide-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 30px; }
+.guide-grid.sm { grid-template-columns: repeat(4, 1fr); margin-top: 12px; }
+.guide-card { display: block; padding: 20px; border-radius: 16px; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--tc); transition: .25s; }
+.guide-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,.06); }
+.gc-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--tb); font-size: 18px; }
+.guide-card small { display: block; margin-top: 14px; font-size: 11px; font-weight: 700; color: var(--tc); }
+.guide-card b { display: block; margin-top: 4px; font-size: 15px; font-weight: 800; line-height: 1.4; }
+.guide-card p { margin-top: 8px; font-size: 12px; color: var(--sub); line-height: 1.5; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; }
+.about-grid h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+.grade-list { list-style: none; }
+.grade-list li { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.grade-list li em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); }
+.about-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 13px; color: var(--sub); line-height: 1.6; }
+.article { max-width: 760px; margin: 0 auto; }
+.article h1 { margin-top: 8px; font-size: 32px; font-weight: 900; line-height: 1.35; }
+.ar-lead { margin-top: 14px; font-size: 16px; color: var(--sub); line-height: 1.7; }
+.ar-crit { margin-top: 20px; padding: 16px 20px; border-radius: 14px; background: var(--tb); }
+.ar-crit ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 14px; }
+.ar-crit em { font-style: normal; font-weight: 800; color: var(--tc); }
+.ar-list { list-style: none; margin-top: 24px; }
+.ar-list li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.ar-list .no { font-size: 26px; font-weight: 900; color: var(--tc); }
+.ar-list h3 { font-size: 18px; font-weight: 800; }
+.ar-list h3 a:hover { color: var(--tc); }
+.ar-list p { margin-top: 6px; font-size: 15px; color: var(--sub); line-height: 1.65; }
+.ar-faq { margin-top: 30px; }
+.ar-faq h3 { font-size: 17px; font-weight: 800; }
+.ar-cta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 1000px) { .guide-grid { grid-template-columns: repeat(2, 1fr); } .about-grid { grid-template-columns: 1fr; } }
+.guide-sec { margin-top: 72px; }   /* [추가] 커뮤니티 아래 가이드 칸 위쪽 여백 */

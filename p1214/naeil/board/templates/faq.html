@@ -1,0 +1,36 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ board/templates/faq.html : 💬 소통창구 > 자주묻는질문
+---------------------------------------------------------------------
+  주소 : /board/faq/        함수 : board/views.py 의 faq()
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/board.css   JS : static/js/board.js
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  views 에서 받는 값 : faqs : 질문 전체 (누르면 펼치기 = static/js/board.js)
+=====================================================================
+{% endcomment %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/board.css' %}" />{% endblock %}
+{% block tab_title %}자주묻는질문{% endblock %}
+{% block page_title %}자주묻는질문{% endblock %}
+{% block page_desc %}궁금한 질문을 누르면 답변이 펼쳐져요.{% endblock %}
+
+{% block sub_content %}
+<div class="faq">
+  {% for f in faqs %}
+  <div class="faq-item" id="faq{{ f.pk }}">
+    <button type="button" aria-expanded="false"><span class="q">Q</span>{{ f.question }}<i>▼</i></button>
+    <div class="faq-a"><div><p>{{ f.answer }}</p></div></div>
+  </div>
+  {# empty : 목록이 하나도 없을 때 보여 줄 내용 #}
+  {% empty %}
+  <p style="padding:60px 0;text-align:center;color:var(--muted)">등록된 질문이 없어요</p>
+  {% endfor %}
+</div>
+<div class="btn-row"><span style="margin-right:auto;align-self:center;color:var(--sub)">찾는 답이 없나요?</span><a href="{% url 'board:qwrite' %}" class="btn fill">Q&amp;A 문의하기</a></div>
+{% endblock %}
+
+{% block sub_js %}<script src="{% static 'js/board.js' %}"></script>{% endblock %}

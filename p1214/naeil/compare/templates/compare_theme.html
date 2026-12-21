@@ -1,0 +1,42 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ compare/templates/compare_theme.html : ⚖️ 비교 > 테마 전체 순위 (메뉴 X, 테마 카드 · 성적표에서 옴)
+---------------------------------------------------------------------
+  주소 : /compare/theme/?t=safe        함수 : compare/views.py 의 theme()
+  처음 naeil 프로젝트 : home/templates/theme_rank.html (테마 순위)
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/data.css(데이터 페이지 공통) + static/css/compare.css
+  JS   : static/js/data.js(예시 데이터) → static/js/compare.js
+  ★ 빈 칸(id="...")만 있고 내용은 JS 가 그려 넣어요 → id 이름을 바꾸면 JS 쪽 byId('○○') 도 같이 바꾸기
+=====================================================================
+{% endcomment %}
+{% block tab_title %}테마 순위{% endblock %}
+{% block page_title %}테마 전체 순위{% endblock %}
+{% block page_desc %}서울 전체 동을 테마 하나로 줄 세웠어요.{% endblock %}
+{% block sub_css %}
+<link rel="stylesheet" href="{% static 'css/data.css' %}" />
+<link rel="stylesheet" href="{% static 'css/compare.css' %}" />
+{% endblock %}
+
+{% block sub_content %}
+<!-- 테마 탭 · 제목 · 1~3위 · 순위표 · 채점 기준 : static/js/compare.js '5' 가 그림 -->
+<div class="tr-tabs" id="trTabs"></div>
+<div class="tr-head" id="trHead"></div>
+<div class="tr-tools">
+  <div class="seg" id="trMode"><button data-m="dong" class="on">동 순위</button><button data-m="gu">구 순위</button></div>
+  <select id="trGu" aria-label="구 선택"></select>
+</div>
+<div class="podium-row" id="trTop"></div>
+<div class="tr-layout">
+  <div><div class="dr-box" id="trList"></div><button class="dr-btn wide" id="trMore">100위까지 보기</button></div>
+  <aside class="dr-box tr-crit" id="trCrit"></aside>
+</div>
+<p class="dr-note">* 화면 구성용 예시 데이터예요.</p>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>
+<script src="{% static 'js/compare.js' %}"></script>
+{% endblock %}

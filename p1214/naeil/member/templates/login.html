@@ -1,0 +1,32 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ member/templates/login.html : 👤 회원 > 로그인
+---------------------------------------------------------------------
+  주소 : /member/login/        함수 : member/urls.py 의 LoginView (Django 기본 기능)
+  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
+  CSS  : static/css/sub.css(서브 공통) + static/css/member.css
+  채우는 block
+    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
+    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  views 에서 받는 값 : form : 아이디 · 비밀번호 확인은 Django 가 해 줌 / next : 로그인 후 돌아갈 주소
+=====================================================================
+{% endcomment %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/member.css' %}" />{% endblock %}
+{% block tab_title %}로그인{% endblock %}
+{% block page_title %}로그인{% endblock %}
+{% block page_desc %}로그인하면 좋아요 · 마이페이지 · Q&amp;A 를 쓸 수 있어요.{% endblock %}
+
+{% block sub_content %}
+<form method="post" class="form-box">
+  {# csrf_token : POST 로 보내는 form 안에 꼭 넣는 보안 토큰 (없으면 403 에러) #}
+  {% csrf_token %}
+  {% if form.non_field_errors %}<ul class="errorlist" style="margin-bottom:16px"><li>아이디 또는 비밀번호가 맞지 않아요.</li></ul>{% endif %}
+  <input type="hidden" name="next" value="{{ next }}" />
+  <div class="field"><label for="id_username">아이디</label><input type="text" name="username" id="id_username" autofocus required /></div>
+  <div class="field"><label for="id_password">비밀번호</label><input type="password" name="password" id="id_password" required /></div>
+  <button type="submit" class="btn fill">로그인</button>
+  <p class="form-foot">아직 회원이 아니신가요? <a href="{% url 'member:join' %}">회원가입</a></p>
+</form>
+{% endblock %}
