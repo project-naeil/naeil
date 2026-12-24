@@ -7,7 +7,7 @@
 #  통합데이터.json 모양 : [ {대분류, 데이터종류, 시도, 시군구, 이름, 주소, 위도, 경도, 좌표확인필요, 상세정보: {...}}, ... ]
 #     한 줄에 한 건씩 들어 있어서, 330MB 파일도 한 줄씩 읽으면 메모리를 적게 씀
 #  넣는 기준
-#     - 서울특별시 데이터만 (맞춤매물 지도가 서울만 다룸)
+#     - [수정 2026-12-24] 전국 데이터 모두 (예전에는 서울특별시만 넣었음)
 #     - 위도 · 경도가 없거나 '좌표확인필요' 가 Y 인 줄은 건너뜀 (지도에 엉뚱하게 찍히지 않게)
 #     - 중복은 한 건만 : 종류 · 이름 · 좌표 · 개수가 같고, 원본 상세 항목도 '관리번호'만 빼고 모두 같은 줄
 #       (원본 상가정보 · CCTV 에 같은 시설이 두 번 등록된 경우. 같은 위치라도 목적 · 설치연월이 다른 CCTV 는 따로 셈)
@@ -15,7 +15,8 @@
 #     kind 는 find/models.py 의 Facility.KINDS 에 있는 값이어야 함 (+ 화면 카드는 static/js/find.js 의 CATS)
 #  ★ 경찰서 · 지구대 (kind = police)
 #     통합데이터.json 의 '지구대·파출소' 는 주소만 있고 위도 · 경도가 없음
-#     → 카카오 지도 주소 검색으로 좌표를 붙여 둔 data/지구대파출소_좌표.json (서울 242곳) 을 따로 읽어서 넣음
+#     → 카카오 지도 주소 검색으로 좌표를 붙여 둔 data/지구대파출소_좌표.json (지금은 서울 242곳) 을 따로 읽어서 넣음
+#       전국으로 넓히려면 이 파일에 같은 모양 {이름, 위도, 경도} 으로 다른 지역을 추가하면 됨
 #       (원본 243곳 중 '양천 신월2지구대' 1곳은 주소 · 이름 모두 검색이 안 돼서 뺌)
 #     경찰서만 다시 넣기 :  python manage.py load_json --police-only   (큰 JSON 을 안 읽어서 빠름)
 # =====================================================================
@@ -23,6 +24,7 @@ import json
 from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from find.models import Facility
 
 # JSON 의 '데이터종류'  →  Facility 의 kind
@@ -67,6 +69,7 @@ class Command(BaseCommand):
         parser.add_argument('--police-only', action='store_true',
                             help='경찰서 · 지구대(data/지구대파출소_좌표.json)만 다시 넣기')
 
+    @transaction.atomic      # 중간에 오류가 나면 기존 데이터를 그대로 둠
     def handle(self, *args, **options):
         if options['police_only']:
             objs = police_objs()
@@ -81,35 +84,53 @@ class Command(BaseCommand):
         if not path.exists():
             raise CommandError(f'{path} 파일이 없어요. --path 로 위치를 알려 주세요')
 
+        # 전국은 수백만 건이라 한꺼번에 들고 있지 않고 5,000건씩 나눠서 저장 (메모리 절약)
         objs, skip, dup = [], 0, 0
-        seen = set()   # 이미 넣은 줄의 '지문' (set : 같은 값은 한 번만 들어가는 묶음)
+        count, sidos = {}, {}   # 종류별 건수, 시도별 건수
+        seen = set()   # 이미 넣은 줄의 '지문' (hash = 긴 내용을 숫자 하나로 줄인 값)
         for row in read_rows(path):
             kind = KIND_MAP.get(row.get('데이터종류'))
-            if not kind or row.get('시도') != '서울특별시':
+            if not kind:
                 continue
-            la, ln = row.get('위도'), row.get('경도')
-            if la is None or ln is None or row.get('좌표확인필요'):
+            try:
+                la, ln = float(row.get('위도')), float(row.get('경도'))
+            except (TypeError, ValueError):
+                la = ln = 0
+            if not (33 < la < 39 and 124 < ln < 132) or row.get('좌표확인필요'):   # 좌표가 없거나 한국 밖이면 건너뜀
                 skip += 1
                 continue
             qty = 1
             if kind == 'cctv':   # CCTV 는 한 위치에 카메라가 여러 대 → 개수(qty)에 카메라 대수
                 try:
                     qty = max(int(float(row.get('상세정보', {}).get('카메라대수', 1))), 1)
-                except ValueError:
+                except (TypeError, ValueError):
                     pass
             name = row.get('이름') or row.get('주소') or ''
             detail = {k: v for k, v in row.get('상세정보', {}).items() if k != '관리번호'}
-            key = (row['데이터종류'], name, la, ln, qty, json.dumps(detail, sort_keys=True, ensure_ascii=False))
+            key = hash((row['데이터종류'], name, la, ln, qty, json.dumps(detail, sort_keys=True, ensure_ascii=False)))
             if key in seen:   # 똑같은 줄이 또 나오면 건너뜀
                 dup += 1
                 continue
             seen.add(key)
+            if kind not in count:   # 이 종류가 처음 나오면 예전 데이터를 지움 = DELETE FROM find_facility WHERE kind = ...
+                Facility.objects.filter(kind=kind).delete()
+                count[kind] = 0
+            count[kind] += 1
+            sido = row.get('시도') or '시도 없음'
+            sidos[sido] = sidos.get(sido, 0) + 1
             objs.append(Facility(kind=kind, name=name[:200], lat=la, lng=ln, qty=qty))
-        objs += police_objs()   # 경찰서 · 지구대는 좌표 파일에서 따로
-
-        kinds = sorted({o.kind for o in objs})
-        Facility.objects.filter(kind__in=kinds).delete()   # = DELETE FROM find_facility WHERE kind IN (...)
+            if len(objs) >= 5000:
+                Facility.objects.bulk_create(objs, batch_size=2000)
+                objs = []
         Facility.objects.bulk_create(objs, batch_size=2000)
-        for k in kinds:
-            self.stdout.write(f'{k} : {sum(o.kind == k for o in objs):,}건')
-        self.stdout.write(self.style.SUCCESS(f'완료 : 시설 {len(objs):,}건 저장 / 좌표 없음 · 이상 {skip:,}건 · 중복 {dup:,}건 건너뜀'))
+
+        police = police_objs()   # 경찰서 · 지구대는 좌표 파일에서 따로
+        if police:
+            Facility.objects.filter(kind='police').delete()
+            Facility.objects.bulk_create(police, batch_size=2000)
+            count['police'] = len(police)
+
+        for k in sorted(count):
+            self.stdout.write(f'{k} : {count[k]:,}건')
+        self.stdout.write('시도별 : ' + ' · '.join(f'{k} {v:,}' for k, v in sorted(sidos.items())))   # 빠진 지역이 없는지 확인용
+        self.stdout.write(self.style.SUCCESS(f'완료 : 시설 {sum(count.values()):,}건 저장 / 좌표 없음 · 이상 {skip:,}건 · 중복 {dup:,}건 건너뜀'))
