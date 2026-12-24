@@ -101,7 +101,7 @@
     <!-- 행정동 = nation.js + data.js 개수 / 학교 · 회사 = places.js + PLACES 개수 (목록을 바꾸면 data-to 도 고치기) -->
     <div class="stats{% if not facility_cnt %} three{% endif %}" data-reveal>
       <div class="stat"><strong><span class="count" data-to="3554">0</span><small>개 동</small></strong><p>지도에서 찾아볼 수 있는 전국 행정동</p></div>
-      {% if facility_cnt %}<div class="stat"><strong><span class="count" data-to="{{ facility_cnt }}">0</span><small>건</small></strong><p>CCTV · 보안등 · 편의시설 위치 데이터</p></div>{% endif %}   {# find 앱의 Facility DB 개수 #}
+      {% if facility_cnt %}<div class="stat"><strong><span class="count" data-to="{{ facility_man|default:facility_cnt }}">0</span><small>{% if facility_man %}만건{% else %}건{% endif %}</small></strong><p>CCTV · 보안등 · 편의시설 위치 데이터</p></div>{% endif %}   {# find 앱의 Facility DB 개수 #}
       <div class="stat"><strong><span class="count" data-to="194">0</span><small>곳</small></strong><p>이름으로 찾을 수 있는 학교 · 회사</p></div>
       <div class="stat"><strong><span class="count" data-to="6">0</span><small>가지</small></strong><p>동네를 보는 기준 : 통근 · 편의 · 안전 · 여가 · 가성비 · 자연</p></div>
     </div>
