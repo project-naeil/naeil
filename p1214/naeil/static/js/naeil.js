@@ -10,14 +10,14 @@
      - 생활 프로필 = 동네궁합테스트 답 + 생활맞춤 '기준점 설정' 에서 고친 값 (Store 의 prof)
    ★ 수정 포인트
      - 기준점 목록 (회사 · 학교) : PLACES (이름 · 시도 · 위도 · 경도)
-     - 매물                    : DB 에 넣으면 그것만 씀 (/admin/ → 매물 · find/models.py 의 Listing). 비어 있을 때만 아래 예시 LISTINGS
+     - 매물 · 동네 데이터      : DB 에 넣은 것만 보임 (find/models.py 의 Listing · DongStat). 예시 데이터는 없음
      - 출근 시간 · 교통비 계산 : trip() · fare() (지금은 직선거리로 추정, 나중에 길찾기 API 로 교체)
      - 등기 점수 규칙          : reg()
      - 테스트 질문 '나의 하루' : DQ  (성향 질문 MB_QS 는 예전 recommend.js 그대로 옮김)
 ===================================================================== */
 (() => {
 if (!window.DR) return;
-const { DONGS, findDong, lim, esc } = window.DR;
+const { DONGS, findDong, lim, esc, ok, scoreAll, metricsOf } = window.DR;
 
 /* ---------- 기준점 : 회사(업무지구) · 학교 ---------- */
 // type : worker 직장인 / student 대학생   sido : 그 기준점이 있는 지역 → 그 지역 동네만 비교
@@ -49,8 +49,8 @@ const placesOf = who => who === 'etc' ? PLACES : PLACES.filter(w => w.type === w
 const WORK = PLACES;   // 예전 이름 (다른 파일에서 NE.WORK 를 써도 동작하게)
 const WHO = { worker: '직장인', student: '대학생', etc: '그 외' };
 const REGIONS = Object.keys(window.NATION_DONGS || { 서울: 1 });   // 전국 17개 시도
-// 지하철 막차 (예시, 분) ★ 실제 노선 시간표로 바꾸기
-const LAST = { 서울: 24 * 60, 부산: 23 * 60 + 30, 대구: 23 * 60 + 30, 대전: 23 * 60 + 30 };
+// 지하철 막차 (분, 예 : 서울: 24 * 60) ★ 실제 시간표를 넣으면 '22시 뒤 막차' 칸이 채워짐. 비어 있으면 '-'
+const LAST = {};
 const MODE = { pt: '대중교통', car: '자차', walk: '자전거 · 도보' };
 const HOB = { gym: '헬스', park: '공원 산책', cafe: '카페', lib: '도서관' };
 
@@ -138,44 +138,25 @@ const profLine = p => `${WHO[p.who]} · ${W(p.place).n} ${p.time} · ${MODE[p.mo
 
 /* ---------- 동네 : 서울 = data.js / 그 밖 = nation.js ---------- */
 DONGS.forEach(d => { if (!d.sido) d.sido = '서울'; });
-// 전국 행정동 (nation.js) : 서울 말고는 점수 데이터가 없어서 비슷한 규모의 서울 동네 점수를 본뜬 예시
-//   SIDO_P = 월세 · 전세 배율 (서울 = 1, 예시)  ★ 전국 실데이터를 넣으면 이 부분을 바꾸기
-const SIDO_P = { 부산: .68, 대구: .6, 인천: .72, 광주: .55, 대전: .6, 울산: .58, 세종: .68, 경기: .82, 강원: .52, 충북: .5, 충남: .52, 전북: .48, 전남: .45, 경북: .47, 경남: .52, 제주: .68 };
-const NO_MAP = { 성수동: '성수2가3동', 화곡동: '화곡1동', 잠실동: '잠실3동' };   // 행정동이 아닌 이름 → 지도 경계에서 묶을 행정동
+// 전국 행정동 (nation.js) : 이름 · 좌표는 실제 값, 시설 · 시세 · 점수는 DB 에 있는 것만
+const NO_MAP = {};      // 행정동이 아닌 이름 → 지도에서 묶을 행정동 (지금은 없음)
 const CENTER = {};   // 실제 행정동 가운데 좌표
 (() => {
-  const seoul = DONGS.filter(d => d.sido === '서울'), calm = seoul.filter(d => d.pct.conv > 65), had = new Set(DONGS.map(d => d.id));
+  const seoul = DONGS.filter(d => d.sido === '서울'), rest = [];
   Object.entries(window.NATION_DONGS || {}).forEach(([sido, gus]) => Object.entries(gus).forEach(([gu, list]) => list.split(';').forEach(t => {
     const [dong, lat, lng] = t.split(','), at = { lat: +lat, lng: +lng };
     if (sido === '서울') { CENTER[`${gu} ${dong}`] = at; return; }
-    const id = `${sido} ${gu} ${dong}`; if (had.has(id)) return;
-    const h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7), rural = /[읍면]$/.test(dong), from = rural ? calm : seoul, b = from[h % from.length], q = .88 + (h >> 5) % 25 / 100, f = SIDO_P[sido] * (rural ? .85 : 1);
-    const monthly = Math.round(55 * f * q), s = { ...b.s, afford: lim(b.s.afford + Math.round((b.m.monthly - monthly) * .6), 0, 100) };
-    DONGS.push({ ...b, id, sido, gu, dong, ...at, example: true, reg: undefined, s, m: { ...b.m, monthly, jeonse: Math.round(21000 * f * q / 100) * 100, deposit: Math.round(b.m.deposit * f / 10) * 10 } });
+    rest.push({ id: `${sido} ${gu} ${dong}`, sido, gu, dong, ...at, m: metricsOf(sido, gu, dong), s: {}, rank: {}, pct: {}, grade: {} });
   })));
+  scoreAll(rest, seoul.some(d => ok(d.s.total)) ? seoul : rest);   // 서울 점수가 있으면 같은 기준으로
+  DONGS.push(...rest);
 })();
 const sidoOf = d => (d && d.sido) || '서울';
 const dongsIn = sido => DONGS.filter(d => sidoOf(d) === sido);
 
 /* ---------- 동네 좌표 (출근 시간 계산용) ---------- */
-// 구 중심 좌표 (대략) + 동 이름으로 만든 작은 오차 → 동마다 조금씩 다른 위치
-// ★ 행정동 중심 좌표 파일(공공데이터)을 구하면 DONG_C 에 채우거나 이 함수만 바꾸면 됨
-const GU_C = {
-  종로구: [37.594, 126.977], 중구: [37.560, 126.996], 용산구: [37.531, 126.981], 성동구: [37.551, 127.041], 광진구: [37.546, 127.086],
-  동대문구: [37.581, 127.055], 중랑구: [37.598, 127.093], 성북구: [37.589, 127.017], 강북구: [37.640, 127.011], 도봉구: [37.669, 127.032],
-  노원구: [37.652, 127.075], 은평구: [37.619, 126.927], 서대문구: [37.578, 126.937], 마포구: [37.560, 126.908], 양천구: [37.524, 126.856],
-  강서구: [37.551, 126.849], 구로구: [37.494, 126.856], 금천구: [37.460, 126.900], 영등포구: [37.522, 126.910], 동작구: [37.498, 126.951],
-  관악구: [37.467, 126.945], 서초구: [37.473, 127.031], 강남구: [37.496, 127.063], 송파구: [37.505, 127.115], 강동구: [37.550, 127.147],
-};
-const DONG_C = {};   // 매물이 있는 동은 매물 좌표로 채움 (아래 LISTINGS 다음)
-const hashOf = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483647, 7);
-function coordOf(d) {
-  if (d.lat) return { lat: d.lat, lng: d.lng };
-  if (DONG_C[d.id]) return DONG_C[d.id];
-  if (CENTER[d.id]) return CENTER[d.id];   // [추가 2026-12-24] 실제 행정동 가운데 좌표 (nation.js)
-  const c = GU_C[d.gu] || [37.55, 126.98], h = hashOf(d.id);
-  return { lat: c[0] + ((h % 100) / 100 - 0.5) * 0.024, lng: c[1] + ((Math.floor(h / 100) % 100) / 100 - 0.5) * 0.03 };
-}
+// 실제 행정동 가운데 좌표 (nation.js)
+const coordOf = d => d.lat ? { lat: d.lat, lng: d.lng } : CENTER[d.id] || { lat: 37.5665, lng: 126.978 };
 
 /* ---------- 출근 시간 · 교통비 (직선거리로 추정) ---------- */
 // 대중교통 = 15분(역까지 + 대기 + 역에서 회사) + 거리 × 2.6분 / 자차 = 8분 + 거리 × 4.2분 / 자전거 = 4분 + 거리 × 5.2분
@@ -196,7 +177,7 @@ const estFare = (pt, p, m = p.mode) => {   // 거리로 추정한 한 달 교통
 const fare = (pt, p, m = p.mode) => p.daily && p.daily[m] != null ? r1(p.daily[m] * days(p) / 10000) : estFare(pt, p, m);
 const walkMin = m => Math.max(1, Math.round(m / 67));   // 걸음 분속 67m (약 4km/h)
 // 밤 10시에 회사 · 학교에서 출발했을 때 막차까지 남는 시간 (분, 대중교통만 · 아니면 null)
-const margin = (pt, p) => p.mode !== 'pt' ? null : (LAST[regionOf(p)] || 23 * 60 + 30) - 22 * 60 - trip(pt, p);
+const margin = (pt, p) => p.mode !== 'pt' || !LAST[regionOf(p)] ? null : LAST[regionOf(p)] - 22 * 60 - trip(pt, p);
 const mm = v => v >= 60 ? `${Math.floor(v / 60)}시간${v % 60 ? ' ' + (v % 60) + '분' : ''}` : `${v}분`;
 
 /* ---------- 생활만족도 : 가중치 · 점수 (동네궁합테스트 결과 · 생활맞춤 페이지가 같이 씀) ---------- */
@@ -217,94 +198,24 @@ function weightsOf(p) {
   [...(p.code || '')].forEach(c => Object.entries(WEIGHT[c]).forEach(([k, v]) => w[k] = (w[k] || 0) + v));
   return w;
 }
+//   데이터가 없는 값은 null : sc 는 점수가 있는 항목만, tot 는 점수가 하나도 없으면 null, cost 는 월세가 없으면 null
 function scoreOf(d, p, w) {
-  const pt = coordOf(d), t = trip(pt, p);
-  const sc = { c: lim(Math.round(100 * (1 - (t - 15) / 75)), 0, 100) };
-  Object.keys(w).forEach(k => { if (k !== 'c') sc[k] = d.s[k]; });
-  const sum = Object.values(w).reduce((a, b) => a + b, 0);
-  return { t, sc, rent: d.m.monthly, fee: 7, fare: fare(pt, p), tot: Math.round(Object.entries(w).reduce((a, [k, v]) => a + v * sc[k], 0) / sum), cost: r1(d.m.monthly + 7 + fare(pt, p)) };
+  const pt = coordOf(d), t = trip(pt, p), sc = { c: lim(Math.round(100 * (1 - (t - 15) / 75)), 0, 100) };
+  Object.keys(w).forEach(k => { if (k !== 'c' && ok(d.s[k])) sc[k] = d.s[k]; });
+  const ks = Object.keys(sc), sum = ks.reduce((a, k) => a + (w[k] || 0), 0), rent = ok(d.m.monthly) ? Math.round(d.m.monthly) : null, fee = ok(d.m.fee) ? r1(d.m.fee) : 0, f = fare(pt, p);
+  return { t, sc, rent, fee, fare: f, tot: ks.length > 1 && sum ? Math.round(ks.reduce((a, k) => a + (w[k] || 0) * sc[k], 0) / sum) : null, cost: rent === null ? null : r1(rent + fee + f) };
 }
+const byBest = (a, b) => (b.tot ?? -1) - (a.tot ?? -1) || a.t - b.t;   // 점수 높은 순, 점수가 없으면 가까운 순
+const nz = (v, unit = '') => v == null ? '-' : v + unit;                  // 값이 없으면 '-'
 
-/* ---------- 매물 (DB 가 비어 있을 때 쓰는 예시) ---------- */
-// gu · dong 은 data.js · nation.js 의 동 이름과 같아야 함 (동네 점수 · 시세를 찾음)
-// sido : 서울 밖 매물만 적기 / tags : '단기' 단기 계약 가능, '셰어' 셰어하우스
-// dep 보증금 · rent 월세 · fee 관리비 (만원) / mort 근저당 · market 매매 시세 (만원) / f 등기부 확인 결과
-const F0 = { owner: true, seize: false, trust: false, recent: false, ins: true };
-// [추가 2026-12-24] DB 매물 (find/views.py 의 listings_js)
-const DB = (window.DB_LISTINGS || []).map(l => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/[<>]/g, '') : v])));   // 꺾쇠는 빼서 화면이 깨지지 않게
-const LISTINGS = DB.length ? DB : [
-  { id: 1, gu: '관악구', dong: '신림동', kind: '월세', type: '원룸', dep: 500, rent: 45, fee: 7, area: 23, floor: 3, built: 2016, st: '신림역', walk: 6, lat: 37.4846, lng: 126.9293, mort: 12000, market: 32000, f: F0, note: '역에서 오르막길', dir: '남향', road: 50, opt: '도어락 · CCTV' },
-  { id: 2, gu: '관악구', dong: '신림동', kind: '월세', type: '원룸', dep: 1000, rent: 42, fee: 6, area: 20, floor: 2, built: 2006, st: '신림역', walk: 11, lat: 37.4872, lng: 126.9255, mort: 8000, market: 26000, f: F0, dir: '동향', road: 200, opt: '도어락' },
-  { id: 3, gu: '관악구', dong: '청룡동', kind: '월세', type: '원룸', dep: 300, rent: 52, fee: 8, area: 26, floor: 5, built: 2019, st: '서울대입구역', walk: 4, lat: 37.4790, lng: 126.9530, mort: 0, market: 30000, f: F0, dir: '남향', road: 120, opt: '도어락 · 공동현관' },
-  { id: 4, gu: '마포구', dong: '망원1동', kind: '월세', type: '원룸', dep: 1000, rent: 58, fee: 8, area: 24, floor: 4, built: 2015, st: '망원역', walk: 7, lat: 37.5560, lng: 126.9030, mort: 10000, market: 35000, f: F0, dir: '남동향', road: 300, opt: '도어락 · CCTV' },
-  { id: 5, gu: '성동구', dong: '성수동', kind: '월세', type: '오피스텔', dep: 1000, rent: 72, fee: 12, area: 27, floor: 9, built: 2021, st: '성수역', walk: 5, lat: 37.5446, lng: 127.0560, mort: 0, market: 38000, f: F0, dir: '서향', road: 40, opt: '경비실 · CCTV' },
-  { id: 6, gu: '동대문구', dong: '회기동', kind: '월세', type: '원룸', dep: 500, rent: 40, fee: 5, area: 19, floor: -1, built: 1998, st: '회기역', walk: 8, lat: 37.5895, lng: 127.0575, mort: 15000, market: 24000, f: { ...F0, recent: true }, dir: '북향', road: 150, opt: '없음' },
-  { id: 7, gu: '강서구', dong: '화곡동', kind: '전세', type: '투룸', dep: 18000, rent: 0, fee: 6, area: 38, floor: 3, built: 2012, st: '화곡역', walk: 9, lat: 37.5413, lng: 126.8400, mort: 9000, market: 24000, f: { ...F0, ins: false }, dir: '남향', road: 250, opt: '도어락' },
-  { id: 8, gu: '동작구', dong: '상도1동', kind: '월세', type: '원룸', dep: 1000, rent: 46, fee: 7, area: 22, floor: 2, built: 2010, st: '장승배기역', walk: 6, lat: 37.5040, lng: 126.9405, mort: 6000, market: 27000, f: F0, dir: '남서향', road: 180, opt: '도어락' },
-  { id: 9, gu: '노원구', dong: '공릉1동', kind: '월세', type: '원룸', dep: 500, rent: 38, fee: 6, area: 21, floor: 3, built: 2013, st: '공릉역', walk: 5, lat: 37.6255, lng: 127.0730, mort: 5000, market: 25000, f: F0, dir: '동향', road: 90, opt: '도어락 · 공동현관' },
-  { id: 10, gu: '종로구', dong: '혜화동', kind: '전세', type: '원룸', dep: 14000, rent: 0, fee: 7, area: 23, floor: 4, built: 2017, st: '혜화역', walk: 6, lat: 37.5862, lng: 127.0018, mort: 0, market: 22000, f: F0, dir: '남향', road: 220, opt: '도어락 · CCTV' },
-  { id: 11, gu: '송파구', dong: '잠실동', kind: '월세', type: '오피스텔', dep: 2000, rent: 85, fee: 14, area: 30, floor: 12, built: 2020, st: '잠실새내역', walk: 4, lat: 37.5085, lng: 127.0830, mort: 0, market: 52000, f: F0, dir: '남향', road: 60, opt: '경비실 · CCTV' },
-  { id: 12, gu: '관악구', dong: '대학동', kind: '월세', type: '원룸', dep: 300, rent: 39, fee: 6, area: 18, floor: 2, built: 2008, st: '신림역', walk: 14, lat: 37.4700, lng: 126.9370, mort: 4000, market: 21000, f: F0, note: '역까지 버스 이용', dir: '남향', road: 400, opt: '도어락', tags: ['단기'] },
-  { id: 13, gu: '성북구', dong: '안암동', kind: '월세', type: '원룸', dep: 300, rent: 45, fee: 6, area: 17, floor: 3, built: 2012, st: '안암역', walk: 4, lat: 37.5862, lng: 127.0290, mort: 3000, market: 22000, f: F0, dir: '동향', road: 150, opt: '도어락', tags: ['단기'] },
-  { id: 14, gu: '서대문구', dong: '신촌동', kind: '월세', type: '원룸', dep: 1000, rent: 55, fee: 7, area: 20, floor: 4, built: 2017, st: '신촌역', walk: 6, lat: 37.5592, lng: 126.9370, mort: 9000, market: 33000, f: F0, dir: '남향', road: 80, opt: '도어락 · CCTV' },
-  { id: 15, gu: '서대문구', dong: '신촌동', kind: '월세', type: '셰어하우스', dep: 100, rent: 38, fee: 5, area: 12, floor: 2, built: 2010, st: '신촌역', walk: 8, lat: 37.5610, lng: 126.9395, mort: 0, market: 40000, f: F0, dir: '서향', road: 200, opt: '공용 주방 · 세탁기', tags: ['셰어', '단기'] },
-  { id: 23, gu: '양천구', dong: '목3동', kind: '전세', type: '빌라', dep: 23200, rent: 0, fee: 5, area: 49, floor: 1, built: 2014, st: '가까운 역', walk: 9, lat: 37.5460, lng: 126.8640, mort: 0, market: 34000, f: F0, dir: '남향', road: 160, opt: '도어락 · 공동현관' },
-  { id: 24, gu: '양천구', dong: '목3동', kind: '월세', type: '원룸', dep: 800, rent: 51, fee: 6, area: 19, floor: 3, built: 2017, st: '가까운 역', walk: 7, lat: 37.5472, lng: 126.8655, mort: 5000, market: 26000, f: F0, dir: '남동향', road: 210, opt: '도어락 · CCTV' },
-  { id: 25, gu: '양천구', dong: '목3동', kind: '월세', type: '빌라', dep: 2800, rent: 64, fee: 7, area: 59, floor: 5, built: 2016, st: '가까운 역', walk: 10, lat: 37.5452, lng: 126.8662, mort: 7000, market: 38000, f: F0, dir: '남향', road: 90, opt: '도어락' },
-  { id: 26, gu: '양천구', dong: '목3동', kind: '월세', type: '빌라', dep: 2700, rent: 62, fee: 8, area: 59, floor: 2, built: 2011, st: '가까운 역', walk: 8, lat: 37.5480, lng: 126.8632, mort: 9000, market: 36000, f: F0, dir: '동향', road: 130, opt: '도어락' },
-  { id: 27, gu: '양천구', dong: '목3동', kind: '전세', type: '투룸', dep: 26400, rent: 0, fee: 6, area: 43, floor: 4, built: 2018, st: '가까운 역', walk: 6, lat: 37.5466, lng: 126.8622, mort: 0, market: 39000, f: F0, dir: '남향', road: 240, opt: '도어락 · CCTV' },
-];
-LISTINGS.forEach(l => { l.sido = l.sido || '서울'; l.tags = l.tags || []; const d = l.sido === '서울' ? findDong(l.gu, l.dong) : DONGS.find(x => x.id === `${l.sido} ${l.gu} ${l.dong}`); l.d = d; if (d && l.lat == null) Object.assign(l, coordOf(d)); if (d && !DONG_C[d.id]) DONG_C[d.id] = { lat: l.lat, lng: l.lng }; });
-
-/* ---------- [추가 2026-12-24] 서울 전체 예시 매물 10,034건 ----------
-   맞춤매물 지도에서 구 · 동별 매물 수를 보여 주려고 규칙으로 만든 예시 (위 LISTINGS 의 서울 매물 포함)
-   같은 번호는 항상 같은 매물 (동 이름과 순서로 시드를 정함) · 시세는 data.js 의 동 월세 · 전세 중간값 기준
-   ★ 매물 모델(DB)을 만들면 allSeoul() 을 JSON API 로 바꾸기 / 구별 개수는 GU_CNT */
-const GU_CNT = { 종로구: 395, 중구: 329, 용산구: 369, 성동구: 433, 광진구: 393, 동대문구: 347, 중랑구: 411, 성북구: 444, 강북구: 306, 도봉구: 291, 노원구: 435, 은평구: 356, 서대문구: 315, 마포구: 384, 양천구: 419, 강서구: 450, 구로구: 369, 금천구: 240, 영등포구: 403, 동작구: 366, 관악구: 496, 서초구: 424, 강남구: 596, 송파구: 638, 강동구: 425 };
-let ALL = null;
-function allSeoul() {
-  if (ALL) return ALL;
-  if (DB.length) return ALL = allHomes().filter(l => l.sido === '서울');
-  ALL = LISTINGS.filter(l => l.sido === '서울');
-  let id = 1000;
-  Object.entries(GU_CNT).forEach(([gu, cnt]) => {
-    const ds = DONGS.filter(d => d.gu === gu && d.sido === '서울' && !NO_MAP[d.dong]);
-    let seed = hashOf(gu + '매물') || 1; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    for (let n = cnt - ALL.filter(l => l.gu === gu).length; n > 0; n--) {
-      const d = ds[Math.floor(r() * ds.length)], c = coordOf(d), t = r();
-      const [type, a0, a1, k] = t < .46 ? ['원룸', 16, 27, 1] : t < .66 ? ['오피스텔', 20, 33, 1.25] : t < .84 ? ['빌라', 36, 60, 1.18] : ['투룸', 32, 48, 1.3];
-      const q = .86 + r() * .3, je = r() < .3, area = Math.round(a0 + r() * (a1 - a0)), jeonse = Math.round(d.m.jeonse * k * q * .85 / 100) * 100;
-      const dep = je ? jeonse : [300, 500, 800, 1000, 1000, 2000, 3000][Math.floor(r() * 7)], market = Math.round(jeonse * (1.25 + r() * .5) / 100) * 100;
-      const l = { id: ++id, sido: '서울', gu, dong: d.dong, kind: je ? '전세' : '월세', type, dep, rent: je ? 0 : Math.round(d.m.monthly * k * q - (dep - 1000) * .0045), fee: 4 + Math.floor(r() * (type === '오피스텔' ? 9 : 5)), area,
-        floor: r() < .04 ? -1 : 1 + Math.floor(r() * (type === '오피스텔' ? 14 : 5)), built: 1995 + Math.floor(r() * 30), st: '가까운 역', walk: Math.max(2, Math.round(d.m.subway / 67 + (r() - .5) * 5)),
-        lat: c.lat + (r() - .5) * .008, lng: c.lng + (r() - .5) * .01, mort: r() < .45 ? 0 : Math.round(market * r() * .3 / 100) * 100, market, f: { ...F0, recent: r() < .04, ins: r() > .06 },
-        dir: ['남향', '남동향', '동향', '서향', '북향'][Math.floor(r() * 5)], road: 30 + Math.floor(r() * 37) * 10, opt: ['도어락', '도어락 · CCTV', '도어락 · 공동현관', '없음'][Math.floor(r() * 4)], tags: r() < .05 ? ['단기'] : [], d };
-      ALL.push(l);
-    }
-  });
-  return ALL;
-}
-// 전국 예시 매물 : 서울 10,034건 + 다른 시도는 동마다 3~13건 (번호는 20001 부터)
-let NATION_L = null;
-function allHomes() {
-  if (NATION_L) return NATION_L;
-  if (DB.length) return NATION_L = LISTINGS.filter(l => l.d || console.warn(`매물 ${l.id} : '${l.sido} ${l.gu} ${l.dong}' 동네를 찾지 못해 지도에서 뺐어요`));
-  NATION_L = [...allSeoul(), ...LISTINGS.filter(l => l.sido !== '서울')];
-  let id = 20000;
-  DONGS.forEach(d => {
-    if (d.sido === '서울' || NO_MAP[d.dong]) return;
-    let seed = hashOf(d.id + '매물') || 1; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    for (let n = 3 + Math.floor(r() * 11); n > 0; n--) {
-      const t = r(), [type, a0, a1, k] = t < .46 ? ['원룸', 16, 27, 1] : t < .62 ? ['오피스텔', 20, 33, 1.25] : t < .82 ? ['빌라', 36, 60, 1.18] : ['투룸', 32, 48, 1.3];
-      const q = .86 + r() * .3, je = r() < .3, jeonse = Math.round(d.m.jeonse * k * q * .85 / 100) * 100, dep = je ? jeonse : [200, 300, 500, 500, 1000, 1000, 2000][Math.floor(r() * 7)], market = Math.round(jeonse * (1.25 + r() * .5) / 100) * 100;
-      NATION_L.push({ id: ++id, sido: d.sido, gu: d.gu, dong: d.dong, kind: je ? '전세' : '월세', type, dep, rent: je ? 0 : Math.max(12, Math.round(d.m.monthly * k * q - (dep - 500) * .0045)), fee: 3 + Math.floor(r() * (type === '오피스텔' ? 8 : 4)), area: Math.round(a0 + r() * (a1 - a0)),
-        floor: r() < .03 ? -1 : 1 + Math.floor(r() * (type === '오피스텔' ? 14 : 5)), built: 1995 + Math.floor(r() * 30), st: '가까운 정류장', walk: 2 + Math.floor(r() * 9), lat: d.lat + (r() - .5) * .008, lng: d.lng + (r() - .5) * .01,
-        mort: r() < .45 ? 0 : Math.round(market * r() * .3 / 100) * 100, market, f: { ...F0, recent: r() < .04, ins: r() > .06 }, dir: ['남향', '남동향', '동향', '서향', '북향'][Math.floor(r() * 5)], road: 30 + Math.floor(r() * 37) * 10, opt: ['도어락', '도어락 · CCTV', '도어락 · 공동현관', '없음'][Math.floor(r() * 4)], tags: r() < .05 ? ['단기'] : [], d });
-    }
-  });
-  return NATION_L;
-}
-const L = id => LISTINGS.find(l => l.id === +id) || (+id > 1000 ? allSeoul().find(l => l.id === +id) : undefined) || (+id > 20000 ? allHomes().find(l => l.id === +id) : undefined);
+/* ---------- 매물 (DB) ---------- */
+// 넣는 곳 : 관리자 페이지 /admin/ → 매물, 또는 python manage.py load_listing 매물.csv  (find/models.py 의 Listing)
+// 한 줄 : { id, sido, gu, dong, kind, type, dep 보증금, rent 월세, fee 관리비(만원), area, floor, built, st 역, walk, lat, lng, mort 근저당, market 시세, f 등기 확인, dir, road, opt, tags }
+const LISTINGS = (window.DB_LISTINGS || []).map(l => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/[<>]/g, '') : v])));   // 꺾쇠는 빼서 화면이 깨지지 않게
+LISTINGS.forEach(l => { l.d = DONGS.find(d => sidoOf(d) === l.sido && d.gu === l.gu && d.dong === l.dong); if (l.d && l.lat == null) Object.assign(l, coordOf(l.d)); });
+const HOMES = LISTINGS.filter(l => l.d || console.warn(`매물 ${l.id} : '${l.sido} ${l.gu} ${l.dong}' 동네를 찾지 못해 뺐어요`));
+const allHomes = () => HOMES;
+const L = id => HOMES.find(l => l.id === +id);
 
 /* ---------- 매물 계산 ---------- */
 const man = v => v >= 10000 ? (v % 10000 ? r1(v / 10000) + '억' : v / 10000 + '억') : v.toLocaleString() + '만';
@@ -313,7 +224,7 @@ const price = l => `${man(l.dep)}${l.rent ? ' / ' + l.rent : ''}`;
 const eqRent = l => l.kind === '전세' ? r1(l.dep * 0.045 / 12) : l.rent;
 const lCost = (l, p, m) => r1(eqRent(l) + l.fee + fare(l, p, m));
 // 같은 동 월세 중간값(data.js 의 m.monthly)과 차이 (전세는 null)
-const gapOf = l => l.kind === '월세' && l.d ? l.rent - l.d.m.monthly : null;
+const gapOf = l => l.kind === '월세' && l.d && ok(l.d.m.monthly) ? l.rent - Math.round(l.d.m.monthly) : null;
 // 등기 점수 : 100점에서 시작해서 위험 신호마다 감점 ★ 규칙은 팀에서 정해서 바꾸기
 function reg(l) {
   const ratio = Math.round((l.mort + l.dep) / l.market * 100);
@@ -339,5 +250,5 @@ const photoOf = l => `${(window.URLS || {}).img || ''}${{ 원룸: 'room_one', �
 const tagTxt = t => t === '셰어' ? '셰어하우스' : '단기 계약 가능';
 const regBadge = l => { const g = reg(l); return `<span class="ne-bd ${g.cls}">등기 ${g.lv} ${g.s}점</span>`; };
 
-window.NE = { fromDB: DB.length > 0, around, allHomes, FINDER, TASTE, placesOf, allSeoul, NO_MAP, GU_C, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, days, estFare, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
+window.NE = { around, allHomes, byBest, nz, FINDER, TASTE, placesOf, NO_MAP, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, days, estFare, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
 })();

@@ -17,10 +17,10 @@
 {% endblock %}
 
 {% block sub_js %}
+<script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
 <script src="{% static 'js/data.js' %}"></script>
 <script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 #}
 <script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
-<script src="{% url 'find:listings_js' %}"></script>  {# DB 매물 (없으면 예시 매물) #}
 <script src="{% static 'js/naeil.js' %}"></script>   {# 기준점 목록 (PLACES) · 내 회사 · 학교 #}
 {{ rooms|json_script:"bdData" }}
 <script src="{% static 'js/community.js' %}"></script>

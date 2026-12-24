@@ -19,18 +19,19 @@ const NO = Object.keys(window.NATION_DONGS), G = { sido: null, gu: null, dong: {
 const load = (k, f, put) => { if (wait[k]) return wait[k]; return wait[k] = fetch(URLS.geo + f).then(r => r.json()).then(put); };
 const idGeo = (s, k) => { const [g, d] = k.split('|'); return s === '서울' ? `${g} ${d}` : `${s} ${g} ${d}`; };   // 경계 이름 → naeil.js 동네 id
 
-function mount(el, { p, rows, all, link, listLink }) {
+function mount(el, { p, rows, all, link, listLink, sel }) {
   const pl = NE.W(p.place), go = NE.goWord(p);
   const key = [p.place, pl.lat, p.mode, p.maxT, p.budget, p.time].join();
-  if (keep.key !== key) Object.assign(keep, { key, view: null, sel: rows[0].d.id });
+  if (keep.key !== key) Object.assign(keep, { key, view: null, sel: rows.some(x => x.d.id === sel) ? sel : rows[0].d.id });   // sel : 주소의 ?dong= 으로 고른 동네
   const by = new Map(all.map((x, i) => [x.d.id, { ...x, no: i + 1, at: NE.coordOf(x.d) }]));
-  const lo = Math.min(...all.map(x => x.tot)), hi = Math.max(...all.map(x => x.tot), lo + 1);
+  const scored = all.some(x => x.tot !== null), sv = x => scored ? x.tot ?? 0 : -x.t;   // 점수가 없으면 가까울수록 진하게
+  const lo = Math.min(...all.map(sv)), hi = Math.max(...all.map(sv), lo + 1);
   const tone = s => { const t = (s - lo) / (hi - lo); return `hsl(${150 - t * 4} ${40 + t * 16}% ${88 - t * 30}%)`; };
   const reach = Math.max(0, p.mode === 'car' ? (p.maxT - 8) / 4.2 : p.mode === 'walk' ? (p.maxT - 4) / 5.2 : (p.maxT - 15) / 2.6);
   const sidos = [...new Set(all.map(x => NE.sidoOf(x.d)))];
   el.innerHTML = `<svg aria-hidden="true"><g></g></svg><div class="dm-pins"></div>
     <div class="mz"><button type="button" data-dz="1.5" aria-label="지도 확대">+</button><button type="button" data-dz="0.667" aria-label="지도 축소">−</button><button type="button" data-dz="0" aria-label="처음 위치로" title="처음 위치로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="kr" data-dz="kr">전국</button></div>
-    <div class="dm-key"><span><i class="me"></i>${esc(pl.n)}</span><span><i class="ring"></i>편도 ${p.maxT}분</span><span><i class="tone"></i>생활점수</span></div>
+    <div class="dm-key"><span><i class="me"></i>${esc(pl.n)}</span><span><i class="ring"></i>편도 ${p.maxT}분</span><span><i class="tone"></i>${scored ? '생활점수' : '가까울수록 진하게'}</span></div>
     <div class="dm-card" aria-live="polite"></div><p class="msrc">통계청 SGIS · vuski/admdongkor CC BY 4.0 · 경계 단순화</p>`;
   const g = el.querySelector('svg g'), pins = el.querySelector('.dm-pins'), box = el.querySelector('.dm-card');
   let v = keep.view, hot = '';
@@ -38,11 +39,11 @@ function mount(el, { p, rows, all, link, listLink }) {
   function shapes() {
     let h = '';
     if (G.sido) h += Object.entries(G.sido).map(([k, o]) => G.dong[k] && sidos.includes(k) ? '' : `<path class="far" d="${path(o.r)}"/>`).join('');
-    sidos.filter(k => G.dong[k]).forEach(k => { h += Object.entries(G.dong[k]).map(([n, o]) => { const id = idGeo(k, n), x = by.get(id); return `<path class="${x ? 'in' : 'out'}"${x ? ` data-dong="${esc(id)}" style="fill:${tone(x.tot)}"` : ''} d="${path(o.r)}"/>`; }).join(''); });
+    sidos.filter(k => G.dong[k]).forEach(k => { h += Object.entries(G.dong[k]).map(([n, o]) => { const id = idGeo(k, n), x = by.get(id); return `<path class="${x ? 'in' : 'out'}"${x ? ` data-dong="${esc(id)}" style="fill:${tone(sv(x))}"` : ''} d="${path(o.r)}"/>`; }).join(''); });
     if (G.gu) h += Object.entries(G.gu).filter(([k]) => sidos.includes(k.split('|')[0])).map(([, o]) => `<path class="gu" d="${path(o.r)}"/>`).join('');
     g.innerHTML = h + `<circle class="reach" cx="${X(pl.lng)}" cy="${Y(pl.lat)}" r="${reach}"/>`;
   }
-  pins.innerHTML = rows.map(x => `<button type="button" class="dm-pin" data-dong="${esc(x.d.id)}" aria-label="${by.get(x.d.id).no}위 ${esc(x.d.dong)} 편도 ${x.t}분 월 ${x.cost}만원">${by.get(x.d.id).no}</button>`).join('') + `<span class="dm-me">${esc(pl.n)}</span>`;
+  pins.innerHTML = rows.map(x => `<button type="button" class="dm-pin" data-dong="${esc(x.d.id)}" aria-label="${by.get(x.d.id).no}위 ${esc(x.d.dong)} 편도 ${x.t}분${x.cost === null ? '' : ` 월 ${x.cost}만원`}">${by.get(x.d.id).no}</button>`).join('') + `<span class="dm-me">${esc(pl.n)}</span>`;
 
   function place() {
     const w = el.clientWidth, h = el.clientHeight, P = (a) => [w / 2 + (X(a.lng) - v.x) * v.k, h / 2 + (Y(a.lat) - v.y) * v.k];
@@ -64,7 +65,7 @@ function mount(el, { p, rows, all, link, listLink }) {
   }
   function card(id) {
     const x = by.get(id); if (!x) return;
-    box.innerHTML = `<div><b>${x.no}. ${esc(x.d.dong)}</b><small>${NE.sidoOf(x.d) === '서울' ? '' : x.d.sido + ' '}${x.d.gu}</small></div><dl><div><dt>편도 ${go}</dt><dd>${x.t}분</dd></div><div><dt>월 예상비용</dt><dd>${x.cost}만</dd></div><div><dt>생활점수</dt><dd>${x.tot}점</dd></div></dl><p><a href="${listLink(x.d)}">매물 보기</a><a href="${link(x.d)}">자취생활 미리보기</a></p>`;
+    box.innerHTML = `<div><b>${x.no}. ${esc(x.d.dong)}</b><small>${NE.sidoOf(x.d) === '서울' ? '' : x.d.sido + ' '}${x.d.gu}</small></div><dl><div><dt>편도 ${go}</dt><dd>${x.t}분</dd></div><div><dt>월 예상비용</dt><dd>${NE.nz(x.cost, '만')}</dd></div><div><dt>생활점수</dt><dd>${NE.nz(x.tot, '점')}</dd></div></dl><p><a href="${listLink(x.d)}">매물 보기</a><a href="${link(x.d)}">자취생활 미리보기</a></p>`;
   }
   const table = el.closest('.ne-card');
   const each = (id, fn) => { if (id) table.querySelectorAll('[data-dong]').forEach(e => { if (e.dataset.dong === id) fn(e); }); };

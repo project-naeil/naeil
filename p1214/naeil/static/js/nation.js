@@ -4,7 +4,7 @@
    전국 행정동 이름과 가운데 좌표 : { 시도: { '시·군·구': '동,위도,경도;동,위도,경도;…' } }
    원자료 통계청 SGIS 행정동 경계 (공공누리 제1유형) · vuski/admdongkor ver20250401 (CC BY 4.0)
    경계 그림 : static/json/korea_sido.json · korea_gu.json + static/json/dong/01~17.json (동, 아래 시도 순서)
-   ※ data.js 다음, naeil.js 앞에 불러와야 함 / 점수 · 시세 · 매물은 naeil.js 가 예시로 만듦
+   ※ data.js 다음, naeil.js 앞에 불러와야 함 / 점수 · 시세 · 매물은 DB 에서 옴
 ===================================================================== */
 window.NATION_DONGS = {
 서울: {

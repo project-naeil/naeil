@@ -8,7 +8,7 @@
               시·도 → 시·군·구 → 동 순서로 누르면 매물 수가 보이고, 동까지 고르면 매물 가격 핀
               경계 : static/json/korea_sido.json · korea_gu.json · dong/01~17.json (필요할 때만 불러옴)
      카카오맵 키(.env 의 KAKAO_MAP_KEY)가 있으면 오른쪽 위에 '거리 지도' 버튼이 생겨 실제 지도 위에서도 볼 수 있음
-   매물은 static/js/naeil.js 의 NE.allHomes() (전국 예시. 서울 10,034건 포함)
+   매물은 static/js/naeil.js 의 NE.allHomes() (DB 에 넣은 것만)
    ※ data.js → naeil.js 다음에 불러와야 함
    ★ 수정 포인트
      - 목록에 한 번에 보여 줄 개수 : PAGE_N        - 가격 핀 개수 : PIN_N
@@ -68,10 +68,10 @@ if (+PARAM.get('max') >= 40) F.max = Math.min(+PARAM.get('max'), COST_MAX);
 
 /* ---------- 매물 고르기 ---------- */
 const pool = NE.allHomes;
-const safeOf = l => l.d ? l.d.s.safe : 0;
+const safeOf = l => l.d ? l.d.s.safe ?? null : null;   // 안전 점수가 없으면 null
 const mapDong = l => NE.NO_MAP[l.dong] || l.dong;          // 지도에서 묶을 행정동 이름
 const SORTS = {
-  safe: ['안전점수순', (l) => -safeOf(l)], cost: ['비용 낮은순', (l, p) => NE.lCost(l, p)],
+  safe: ['안전점수순', (l) => -(safeOf(l) ?? -1)], cost: ['비용 낮은순', (l, p) => NE.lCost(l, p)],
   trip: ['이동 짧은순', (l, p) => NE.sameRegion(l, p) ? NE.trip(l, p) : 999], reg: ['등기점수순', l => -NE.reg(l).s],
 };
 // 지역을 뺀 조건 (구 · 동별 개수를 셀 때 같이 씀)
@@ -127,10 +127,10 @@ function drawList() {
   const { ls, p } = cache, where = F.dong || F.gu || F.sido || '전국';
   $('lsCount').innerHTML = `${esc(where)} <b>${ls.length.toLocaleString()}</b>건`;
   listEl.innerHTML = ls.slice(0, shown).map(l => { const s = safeOf(l); return `<li><a class="lp-item${hot === l.id ? ' on' : ''}" href="${NE.detailUrl(l.id)}" data-id="${l.id}">
-      <span class="lp-where">${l.sido === '서울' || F.sido ? '' : l.sido + ' '}${l.gu} ${esc(l.dong)} · ${l.type}</span><span class="lp-safe ${sCls(s)}">안전 ${s}</span>
+      <span class="lp-where">${l.sido === '서울' || F.sido ? '' : l.sido + ' '}${l.gu} ${esc(l.dong)} · ${l.type}</span>${s === null ? '' : `<span class="lp-safe ${sCls(s)}">안전 ${s}</span>`}
       <strong>${price(l)}<small>만원</small></strong>
       <span class="lp-spec">${l.area}m² · ${l.floor < 0 ? '반지하' : l.floor + '층'} · 관리비 ${l.fee}만원${F.sort === 'cost' ? ` · 한 달 약 ${Math.round(NE.lCost(l, p))}만` : F.sort === 'trip' ? ` · ${NE.tripTxt(l, p)}` : F.sort === 'reg' ? ` · 등기 ${NE.reg(l).s}점` : ''}</span><span class="lp-go">상세 보기</span></a></li>`; }).join('')
-    || `<li class="lp-empty"><b>조건에 맞는 매물이 없어요</b><span>비용을 올리거나 지역을 넓혀 보세요.</span><button type="button" class="ne-btn" data-reset>조건 초기화</button></li>`;
+    || (!pool().length ? '<li class="lp-empty"><b>아직 등록된 매물이 없어요</b><span>매물이 올라오면 여기와 지도에 함께 보여 드려요.</span></li>' : '') || `<li class="lp-empty"><b>조건에 맞는 매물이 없어요</b><span>비용을 올리거나 지역을 넓혀 보세요.</span><button type="button" class="ne-btn" data-reset>조건 초기화</button></li>`;
   $('lsMore').hidden = ls.length <= shown;
   $('lsMore').textContent = `매물 더 보기 (${Math.min(shown, ls.length)} / ${ls.length.toLocaleString()})`;
 }
@@ -147,9 +147,11 @@ const boxOf = rs => { const xs = rs.flat().map(c => X(c[0])), ys = rs.flat().map
 // 한강 (약식) : 서쪽 → 동쪽
 const HAN = [[126.812, 37.586], [126.852, 37.572], [126.883, 37.556], [126.905, 37.545], [126.932, 37.534], [126.95, 37.519], [126.975, 37.51], [126.995, 37.514], [127.013, 37.53], [127.04, 37.536], [127.062, 37.527], [127.083, 37.521], [127.102, 37.527], [127.114, 37.543], [127.135, 37.558], [127.172, 37.574]];
 // 지역 평균 안전점수 → 색 (지금 보이는 지역들 사이에서 진할수록 높음)
-const meanOf = {}; { const n = {}; window.DR.DONGS.forEach(d => { [NE.sidoOf(d), `${NE.sidoOf(d)}|${d.gu}`].forEach(k => { meanOf[k] = (meanOf[k] || 0) + d.s.safe; n[k] = (n[k] || 0) + 1; }); }); Object.keys(n).forEach(k => { meanOf[k] /= n[k]; }); }
-const dongSafe = (() => { const m = new Map(window.DR.DONGS.map(d => [`${NE.sidoOf(d)}|${d.gu}|${d.dong}`, d.s.safe])); return (s, g, d) => m.get(`${s}|${g}|${d}`) ?? 50; })();
-const toner = vs => { const lo = Math.min(...vs), hi = Math.max(...vs); return v => { const t = hi > lo ? (v - lo) / (hi - lo) : .4; return `hsl(${150 - t * 4} ${42 + t * 14}% ${91 - t * 24}%)`; }; };
+const meanOf = {}; { const n = {}; window.DR.DONGS.forEach(d => { [NE.sidoOf(d), `${NE.sidoOf(d)}|${d.gu}`].forEach(k => { if (d.s.safe == null) return; meanOf[k] = (meanOf[k] || 0) + d.s.safe; n[k] = (n[k] || 0) + 1; }); }); Object.keys(n).forEach(k => { meanOf[k] /= n[k]; }); }
+$('lsKey').hidden = !Object.keys(meanOf).length;   // 안전 점수가 하나도 없으면 색 설명을 숨김
+const dongSafe = (() => { const m = new Map(window.DR.DONGS.map(d => [`${NE.sidoOf(d)}|${d.gu}|${d.dong}`, d.s.safe])); return (s, g, d) => m.get(`${s}|${g}|${d}`) ?? null; })();
+const toner = all => { const vs = all.filter(v => v != null); if (!vs.length) return () => 'hsl(149 46% 86%)';   // 점수가 없으면 한 가지 색
+  const lo = Math.min(...vs), hi = Math.max(...vs); return v => { const t = v != null && hi > lo ? (v - lo) / (hi - lo) : .4; return `hsl(${150 - t * 4} ${42 + t * 14}% ${91 - t * 24}%)`; }; };
 const dongGeo = () => Object.entries(G.dong[F.sido] || {}).filter(([k]) => k.startsWith(F.gu + '|')).map(([k, o]) => [k.slice(F.gu.length + 1), o]);
 const guGeo = () => Object.entries(G.gu || {}).filter(([k]) => k.startsWith(F.sido + '|')).map(([k, o]) => [k.slice(F.sido.length + 1), o]);
 
@@ -158,7 +160,7 @@ function drawShapes() {
   const sd = Object.entries(G.sido), t0 = toner(sd.map(([k]) => meanOf[k]));
   let h = sd.map(([k, o]) => k === F.sido && G.gu ? '' : `<path class="mg${F.sido ? ' dimmed' : ''}" data-msido="${k}" d="${path(o.r)}" style="fill:${F.sido ? '' : t0(meanOf[k])}"/>`).join('');
   if (F.sido) { const ls = guGeo(), t1 = toner(ls.map(([g]) => meanOf[`${F.sido}|${g}`])); h += ls.map(([g, o]) => `<path class="mg${F.gu === g ? ' cur' : F.gu ? ' dimmed' : ''}" data-mgu="${g}" d="${path(o.r)}" style="fill:${F.gu ? '' : t1(meanOf[`${F.sido}|${g}`])}"/>`).join(''); }
-  if (F.gu) { const ls = dongGeo(), t2 = toner([...ls.map(([d]) => dongSafe(F.sido, F.gu, d)), 40, 80]); h += `<g class="mo">${ls.map(([, o]) => `<path d="${path(o.r)}"/>`).join('')}</g>` + ls.map(([d, o]) => `<path class="md${F.dong === d ? ' cur' : ''}" data-mdong="${d}" d="${path(o.r)}" style="fill:${t2(dongSafe(F.sido, F.gu, d))}"/>`).join(''); }
+  if (F.gu) { const ls = dongGeo(), t2 = toner(ls.map(([d]) => dongSafe(F.sido, F.gu, d))); h += `<g class="mo">${ls.map(([, o]) => `<path d="${path(o.r)}"/>`).join('')}</g>` + ls.map(([d, o]) => `<path class="md${F.dong === d ? ' cur' : ''}" data-mdong="${d}" d="${path(o.r)}" style="fill:${t2(dongSafe(F.sido, F.gu, d))}"/>`).join(''); }
   if (F.sido === '서울') h += `<polyline class="han" points="${HAN.map(([a, b]) => `${X(a).toFixed(2)},${Y(b).toFixed(2)}`).join(' ')}"/>`;
   gAll.innerHTML = h;
 }
@@ -167,28 +169,17 @@ const AT = { 경기: [127.33, 37.2], 인천: [126.5, 37.5], 충남: [126.75, 36.
 function drawLabels() {
   let h = '';
   const tag = (lng, lat, cls, attr, html, aria) => `<button type="button" class="${cls}" ${attr} data-x="${X(lng)}" data-y="${Y(lat)}" aria-label="${aria}">${html}</button>`;
-  const lb = (cls, attr, n, o, c) => tag(...(AT[n] && attr === 'msido' ? AT[n] : o.c), cls, `data-${attr}="${n}"`, `${n.replace(/^.+시 /, '')}<b>${(c || 0).toLocaleString()}</b>`, `${n} 매물 ${c || 0}건`);
+  const lb = (cls, attr, n, o, c) => tag(...(AT[n] && attr === 'msido' ? AT[n] : o.c), cls, `data-${attr}="${n}"`, `${n.replace(/^.+시 /, '')}${pool().length ? `<b>${(c || 0).toLocaleString()}</b>` : ''}`, pool().length ? `${n} 매물 ${c || 0}건` : n);
   if (!F.sido) h = Object.entries(G.sido || {}).map(([n, o]) => lb('mlb', 'msido', n, o, cache.sido[n])).join('');
   else if (!F.gu) h = guGeo().map(([n, o]) => lb('mlb', 'mgu', n, o, cache.gu[n])).join('');
   else {
     h = dongGeo().filter(([n]) => n !== F.dong).map(([n, o]) => lb('mlb sm', 'mdong', n, o, cache.dong[n])).join('');
-    if (F.dong) h += cache.ls.slice(0, PIN_N).map((l, i) => { const [a, b] = pinPos(l, i); return tag(a, b, 'mpin' + (hot === l.id ? ' on' : ''), `data-pin="${l.id}"`, pinTxt(l), `${l.type} ${price(l)}만원`); }).join('');
+    if (F.dong) h += cache.ls.slice(0, PIN_N).map((l, i) => { const [a, b] = pinPos(l); return tag(a, b, 'mpin' + (hot === l.id ? ' on' : ''), `data-pin="${l.id}"`, pinTxt(l), `${l.type} ${price(l)}만원`); }).join('');
   }
   labels.innerHTML = h; hotArea = ''; place();
 }
 const pinTxt = l => l.kind === '전세' ? `전 ${NE.man(l.dep)}` : `${l.dep.toLocaleString()}/${l.rent}`;
-// 가격 핀 자리 : 예시 매물은 정확한 주소가 없어서 동 경계 안에 고르게 흩어 놓음
-let spots = { k: '', at: [] };
-function pinPos(l, i) {
-  const o = (G.dong[F.sido] || {})[`${F.gu}|${F.dong}`]; if (!o) return [l.lng, l.lat];
-  if (spots.k !== F.sido + F.gu + F.dong) {
-    const r = o.r[0], xs = r.map(c => c[0]), ys = r.map(c => c[1]), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], at = [];
-    const inside = (x, y) => { let c = false; for (let a = 0, b = r.length - 1; a < r.length; b = a++) if ((r[a][1] > y) !== (r[b][1] > y) && x < (r[b][0] - r[a][0]) * (y - r[a][1]) / (r[b][1] - r[a][1]) + r[a][0]) c = !c; return c; };
-    for (let n = 4; n < 16 && at.length < PIN_N; n++) { at.length = 0; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const x = x0 + (x1 - x0) * (b + (a % 2 ? .75 : .25)) / n, y = y1 - (y1 - y0) * (a + .5) / n; if (inside(x, y)) at.push([x, y]); } }
-    spots = { k: F.sido + F.gu + F.dong, at };
-  }
-  return spots.at[i * 7 % spots.at.length] || o.c;
-}
+const pinPos = l => [l.lng, l.lat];   // 매물 좌표 (비워 둔 매물은 동 가운데)
 function place() {
   const w = mapEl.clientWidth, h = mapEl.clientHeight;
   gAll.setAttribute('transform', `translate(${w / 2 - view.x * view.k} ${h / 2 - view.y * view.k}) scale(${view.k})`);
@@ -241,7 +232,7 @@ function draw(refit) {
   compute(); drawConds(); drawList(); drawShapes(); drawLabels(); drawStreet();
   const crumb = [['', '전국'], ['sido', F.sido], ['gu', F.gu], ['dong', F.dong]].filter(([, t]) => t);
   $('lsCrumb').innerHTML = crumb.map(([k, t], i) => `<button type="button" data-up="${k}"${i === crumb.length - 1 ? ' aria-current="true"' : ''}>${esc(t)}</button>`).join('<i>›</i>');
-  $('lsHint').textContent = !F.sido ? '시·도를 선택해 매물을 확인하세요 · 예시 매물' : !F.gu ? '시·군·구를 선택해 동별 매물을 확인하세요 · 예시 매물' : !F.dong ? '동을 선택하면 매물 가격이 보여요 · 예시 매물' : `${SORTS[F.sort][0]} 매물 ${Math.min(PIN_N, cache.ls.length)}개 · 핀 위치는 예시예요`;
+  $('lsHint').textContent = !F.sido ? '시·도를 선택해 매물을 확인하세요' : !F.gu ? '시·군·구를 선택해 동별 매물을 확인하세요' : !F.dong ? '동을 선택하면 매물 가격이 보여요' : `${SORTS[F.sort][0]} 매물 ${Math.min(PIN_N, cache.ls.length)}개`;
   $('lsProf').innerHTML = `비용은 ${cache.sample ? '예시' : '내'} 이동 조건(${esc(NE.W(cache.p.place).n)} · ${NE.MODE[cache.p.mode]}) 기준 · <a href="${URLS.cbase}">바꾸기</a>`;
   if (refit === true) { listEl.parentElement.scrollTop = 0; fit(); }
   need();
@@ -327,7 +318,7 @@ const sug = Suggest.attach($('lsQ'), {
   empty: '예상되는 지역이 없어요. 도로명 주소는 검색을 눌러 찾아요.',
   find: q => AREAS.map(x => { const a = Suggest.match(q, x.t), b = x.lv ? Suggest.match(q, `${x.sido} ${x.gu} ${x.dong}`) : Suggest.match(q, x.sido); return { x, m: a >= 0 ? a : b >= 0 ? 50 + b : -1 }; })
     .filter(o => o.m >= 0).sort((a, b) => a.m - b.m || a.x.lv - b.x.lv || (b.x.sido === '서울') - (a.x.sido === '서울') || a.x.t.localeCompare(b.x.t, 'ko', { numeric: true })).slice(0, 8)
-    .map(({ x }) => ({ ...x, s: `${x.s} · 매물 ${cntOf(x)}건` })),
+    .map(({ x }) => ({ ...x, s: `${x.s}${pool().length ? ` · 매물 ${cntOf(x)}건` : ''}` })),
   pick: x => { Object.assign(F, { sido: x.sido, gu: x.gu, dong: x.dong }); $('lsMsg').textContent = ''; draw(true); },
 });
 $('lsZip').addEventListener('click', () => postcode(''));

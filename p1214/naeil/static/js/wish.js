@@ -49,9 +49,9 @@ function drawCompare() {
     const ds = [...new Set(ls.map(l => l.d).filter(Boolean))];
     const KS = [['safe', '안심 귀가'], ['conv', '슬세권'], ['commute', '교통'], ['afford', '가성비'], ['green', '숲세권']];
     h += `<div class="ws-grid">${ds.map(d => `<section class="ne-card"><h3>${NE.sidoOf(d)} ${d.gu} ${esc(d.dong)}</h3>
-      <div class="ne-mets two"><div><span>종합 점수</span><b>${d.s.total}점</b></div><div><span>월세 중간값</span><b>${d.m.monthly}만</b></div></div>
-      ${KS.map(([k, n]) => `<div class="rs-bar"><span>${n}</span><div><i style="width:${d.s[k]}%"></i></div><b>${d.s[k]}</b></div>`).join('')}
-      <p class="ne-note">${d.example ? '서울 밖 예시 동네 (비슷한 서울 동네 점수를 본뜸)' : `서울 상위 ${d.pct.total}% · 등급 ${d.grade.total}`}</p></section>`).join('')}</div>`;
+      <div class="ne-mets two"><div><span>종합 점수</span><b>${NE.nz(d.s.total, '점')}</b></div><div><span>월세 중간값</span><b>${d.m.monthly == null ? '-' : Math.round(d.m.monthly) + '만'}</b></div></div>
+      ${KS.map(([k, n]) => `<div class="rs-bar"><span>${n}</span><div><i style="width:${d.s[k] || 0}%"></i></div><b>${NE.nz(d.s[k])}</b></div>`).join('')}
+      <p class="ne-note">${d.pct.total ? `서울 상위 ${d.pct.total}% · 등급 ${d.grade.total}` : d.s.total == null ? '동네 점수를 준비하고 있어요' : ''}</p></section>`).join('')}</div>`;
   }
   cmpBox.innerHTML = h;
 }

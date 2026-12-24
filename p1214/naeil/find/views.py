@@ -15,7 +15,7 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings   # settings.SEOUL_API_KEY 처럼 .env 의 API 키를 꺼낼 때 사용
-from .models import Facility, Listing
+from .models import DongStat, Facility, Listing
 
 
 def listing(request):
@@ -33,10 +33,15 @@ def detail(request, pk):
 
 
 def listings_js(request):
-    """[추가 2026-12-24] DB 매물 → 자바스크립트 한 줄 (window.DB_LISTINGS = [...])
-    naeil.js 보다 먼저 불러와서, DB 에 매물이 한 건이라도 있으면 예시 매물 대신 씀"""
+    """[추가 2026-12-24] DB 매물 · 동네 데이터 → 자바스크립트 (window.DB_LISTINGS · window.DB_DONG)
+    data.js 보다 먼저 불러옴. DB 가 비어 있으면 화면도 비어 있음 (예시 데이터 없음)"""
     rows = [x.as_js() for x in Listing.objects.filter(is_active=True)]
-    res = HttpResponse(f'window.DB_LISTINGS = {json.dumps(rows)};', content_type='application/javascript; charset=utf-8')
+    cols = [(f, js) for _, f, js in DongStat.COLS]
+    dongs = {}                         # { '서울|관악구|신림동': { conv: 77, … }, … }  빈 칸은 뺌
+    for r in DongStat.objects.values('sido', 'gu', 'dong', *[f for f, _ in cols]):
+        dongs[f"{r['sido']}|{r['gu']}|{r['dong']}"] = {js: r[f] for f, js in cols if r[f] is not None}
+    body = f'window.DB_LISTINGS = {json.dumps(rows)};\nwindow.DB_DONG = {json.dumps(dongs, separators=(",", ":"))};'
+    res = HttpResponse(body, content_type='application/javascript; charset=utf-8')
     res['Cache-Control'] = 'no-cache'   # 관리자에서 고치면 바로 보이게
     return res
 

@@ -100,33 +100,7 @@
 .more .arr { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--text); display: grid; place-items: center; transition: .3s; }
 .more:hover .arr { background: var(--main); border-color: var(--main); color: #fff; transform: translateX(6px); }
 
-/* 미니 UI : 맞춤매물 카드 */
-.mock-list { width: 74%; display: grid; gap: 14px; }
-.m-item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 20px; padding: 14px; box-shadow: 0 12px 30px rgba(15,127,73,.08); }
-.m-item:nth-child(2) { margin-left: 34px; }
-.m-thumb { width: 72px; height: 72px; border-radius: 14px; flex-shrink: 0; background: linear-gradient(135deg, #cfe9da, #9fd6b8); position: relative; }
-img.m-thumb { object-fit: cover; }
-.m-thumb::after { content: ""; position: absolute; inset: 20px 18px 14px; border-radius: 4px; background: rgba(255,255,255,.7); }
-.m-item b { display: block; font-size: 15px; }
-.m-item small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
-.m-item .safe { margin-left: auto; flex-shrink: 0; text-align: center; padding: 8px 10px; border-radius: 12px; background: var(--main); color: #fff; font-size: 11px; font-weight: 700; }
-.m-item .safe strong { display: block; font-size: 20px; }
-.m-item .safe.mid { background: #f2b51d; }
-.m-chips { display: flex; gap: 6px; margin-top: 8px; }
-.m-chips span { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 10px; background: var(--main-soft); color: var(--main-dark); }
-
-/* 미니 UI : 구별비교 막대 */
-.mock-bars { width: 76%; background: #fff; border-radius: 24px; padding: 28px; box-shadow: 0 12px 30px rgba(30,90,130,.08); }
-.mock-bars .mb-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; }
-.mock-bars .mb-top span { font-size: 12px; font-weight: 600; color: var(--muted); }
-.mb-row { display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; font-weight: 700; }
-.mb-row .bar { height: 12px; border-radius: 6px; background: #eef1f3; overflow: hidden; }
-.mb-row .bar i { display: block; height: 100%; border-radius: 6px; background: var(--main); width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
-.mb-row.b .bar i { background: #4aa8f0; }
-.mb-row em { font-style: normal; text-align: right; color: var(--sub); }
-.mb-legend { display: flex; gap: 14px; margin-top: 20px; font-size: 12px; color: var(--muted); font-weight: 600; }
-.mb-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--main); margin-right: 6px; }
-.mb-legend span.b::before { background: #4aa8f0; }
+.svc-photo { width: 100%; height: 100%; object-fit: cover; }
 
 /* 미니 UI : 궁합테스트 */
 .mock-quiz { width: 70%; background: #fff; border-radius: 24px; padding: 30px; box-shadow: 0 12px 30px rgba(140,110,20,.08); }

@@ -47,7 +47,7 @@
     <nav class="mcrumb" id="lsCrumb" aria-label="지도 지역"></nav>
     <div class="mz"><button type="button" data-zoom="1.5" aria-label="확대">+</button><button type="button" data-zoom="0.667" aria-label="축소">−</button></div>
     <button type="button" class="ne-btn sm" id="lsStreet" hidden>거리 지도</button>
-    <div class="mkey"><span>안전점수</span><i></i><span>높음</span></div>
+    <div class="mkey" id="lsKey"><span>안전점수</span><i></i><span>높음</span></div>
     <p class="mhint" id="lsHint" role="status"></p>
     <span class="mscale" id="lsScale"></span>
     <p class="msrc">통계청 SGIS · <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">vuski/admdongkor</a> CC BY 4.0 · 경계 단순화</p>
@@ -58,11 +58,11 @@
 {% block extra_js %}
 {% if KAKAO_MAP_KEY %}<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ KAKAO_MAP_KEY }}&autoload=false"></script>{% endif %}
 <script>window.LS_Q = "{{ q|escapejs }}";</script>   {# 메인 검색 · 테스트 결과에서 넘어온 동네 이름 #}
-<script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
+<script src="{% static 'js/data.js' %}"></script>    {# 동네 이름 · 점수 계산 #}
 <script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 #}
 <script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
-<script src="{% url 'find:listings_js' %}"></script>  {# DB 매물 (없으면 예시 매물) #}
-<script src="{% static 'js/naeil.js' %}"></script>   {# 매물 예시 · 출근 시간 · 교통비 · 등기 점수 계산 #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 매물 · 출근 시간 · 교통비 · 등기 점수 계산 #}
 <script src="{% static 'js/suggest.js' %}"></script>  {# 구 · 동 자동완성 #}
 <script src="{% static 'js/listing.js' %}"></script>
 {% endblock %}

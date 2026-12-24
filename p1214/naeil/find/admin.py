@@ -3,7 +3,7 @@
 #   처음 naeil 프로젝트 home/admin.py 그대로
 # =====================================================================
 from django.contrib import admin
-from .models import Facility, Listing
+from .models import DongStat, Facility, Listing
 
 
 @admin.register(Facility)
@@ -18,3 +18,10 @@ class ListingAdmin(admin.ModelAdmin):
     list_display = ('id', 'sido', 'gu', 'dong', 'kind', 'room_type', 'deposit', 'rent', 'is_active')
     list_filter = ('sido', 'kind', 'room_type', 'is_active')
     search_fields = ('gu', 'dong')
+
+
+@admin.register(DongStat)
+class DongStatAdmin(admin.ModelAdmin):
+    list_display = ('code', 'sido', 'gu', 'dong', 'monthly', 'conv', 'cctv', 'updated_at')
+    list_filter = ('sido',)
+    search_fields = ('gu', 'dong', 'code')

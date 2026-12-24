@@ -48,25 +48,7 @@
 
     <!-- 1. 맞춤매물 : 전국 지도 → 매물 상세 (등기 사전 분석 · 한 달 비용) -->
     <div class="svc" data-reveal>
-      <div class="svc-visual">
-        <div class="mock-list">
-          <div class="m-item">
-            <img class="m-thumb" src="{% static 'images/life/room_one.webp' %}" alt="" loading="lazy">
-            <div><b>월세 500 / 45</b><small>서울 관악구 신림동 · 원룸</small><div class="m-chips"><span>한 달 약 58만</span><span>출근 38분</span></div></div>
-            <div class="safe"><strong>92</strong>등기 안심</div>
-          </div>
-          <div class="m-item">
-            <img class="m-thumb" src="{% static 'images/life/room_officetel.webp' %}" alt="" loading="lazy">
-            <div><b>월세 200 / 32</b><small>부산 금정구 장전동 · 원룸</small><div class="m-chips"><span>한 달 약 42만</span><span>부산대 도보</span></div></div>
-            <div class="safe"><strong>92</strong>등기 안심</div>
-          </div>
-          <div class="m-item">
-            <img class="m-thumb" src="{% static 'images/life/room_two.webp' %}" alt="" loading="lazy">
-            <div><b>전세 1억 8천</b><small>서울 강서구 화곡동 · 투룸</small><div class="m-chips"><span>보증보험 확인 필요</span></div></div>
-            <div class="safe mid"><strong>62</strong>등기 주의</div>
-          </div>
-        </div>
-      </div>
+      <div class="svc-visual"><img class="svc-photo" src="{% static 'images/life/room_one.webp' %}" alt="" loading="lazy" width="666" height="372"></div>
       <div class="svc-txt">
         <span class="tag">맞춤매물</span>
         <h3>전국 지도에서 고르고<br/>한 달 비용까지 한눈에</h3>
@@ -76,19 +58,9 @@
       </div>
     </div>
 
-    <!-- 2. 생활맞춤 : 통근 동네 찾기 → 지도에서 자세히 보기 → 가성비 매물  (막대는 static/js/main.js 가 data-w % 만큼 늘림) -->
+    <!-- 2. 생활맞춤 : 통근 동네 찾기 → 지도에서 자세히 보기 → 가성비 매물 -->
     <div class="svc rev" data-reveal>
-      <div class="svc-visual v2">
-        <div class="mock-bars" id="bars">
-          <div class="mb-top">강남 · 역삼 출근 60분 안 <span>가성비 지수 예시 · 예산 70만</span></div>
-          <div class="mb-row"><span>대학동</span><div class="bar"><i data-w="94"></i></div><em>117</em></div>
-          <div class="mb-row"><span>신림동</span><div class="bar"><i data-w="91"></i></div><em>114</em></div>
-          <div class="mb-row"><span>봉천동</span><div class="bar"><i data-w="91"></i></div><em>114</em></div>
-          <div class="mb-row b"><span>성수동</span><div class="bar"><i data-w="72"></i></div><em>90</em></div>
-          <div class="mb-row b"><span>잠실동</span><div class="bar"><i data-w="64"></i></div><em>80</em></div>
-          <div class="mb-legend"><span>예산 안 추천</span><span class="b">비교용</span></div>
-        </div>
-      </div>
+      <div class="svc-visual v2"><img class="svc-photo" src="{% static 'images/life/top_life.webp' %}" alt="" loading="lazy"></div>
       <div class="svc-txt">
         <span class="tag">생활맞춤</span>
         <h3>회사나 학교에서 시작하는<br/>동네 찾기</h3>
@@ -128,10 +100,10 @@
     <h2 data-reveal>청년 자취에 필요한 공공데이터를 모아<br/>동네의 하루를 숫자로 보여드려요</h2>
     <!-- 행정동 = nation.js + data.js 개수 / 학교 · 회사 = places.js + PLACES 개수 (목록을 바꾸면 data-to 도 고치기) -->
     <div class="stats{% if not facility_cnt %} three{% endif %}" data-reveal>
-      <div class="stat"><strong><span class="count" data-to="3554">0</span><small>개 동</small></strong><p>생활만족도를 계산한 행정동</p></div>
+      <div class="stat"><strong><span class="count" data-to="3554">0</span><small>개 동</small></strong><p>지도에서 찾아볼 수 있는 전국 행정동</p></div>
       {% if facility_cnt %}<div class="stat"><strong><span class="count" data-to="{{ facility_cnt }}">0</span><small>건</small></strong><p>CCTV · 보안등 · 편의시설 위치 데이터</p></div>{% endif %}   {# find 앱의 Facility DB 개수 #}
       <div class="stat"><strong><span class="count" data-to="194">0</span><small>곳</small></strong><p>이름으로 찾을 수 있는 학교 · 회사</p></div>
-      <div class="stat"><strong><span class="count" data-to="6">0</span><small>가지</small></strong><p>통근 · 편의 · 안전 · 여가 · 가성비 · 자연</p></div>
+      <div class="stat"><strong><span class="count" data-to="6">0</span><small>가지</small></strong><p>동네를 보는 기준 : 통근 · 편의 · 안전 · 여가 · 가성비 · 자연</p></div>
     </div>
   </div>
 </section>

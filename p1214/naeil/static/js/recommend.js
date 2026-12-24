@@ -29,22 +29,23 @@ const NE = window.NE;
 const TOP_N = 5;
 
 /* ---------- 3단계 : 안 맞는 동네 거르기 (예전 그대로) ---------- */
-const FQ = [
-  { id: 'night', icon: '🌙', why: '밤길 불안', q: '밤길이 불안한 동네는 빼 드릴까요?', sub: 'CCTV · 가로등 · 지구대로 본 안심 귀가 점수가 서울 하위 30%인 곳',
+const ALL_FQ = [
+  { id: 'night', on: d => d.pct.safe, icon: '🌙', why: '밤길 불안', q: '밤길이 불안한 동네는 빼 드릴까요?', sub: 'CCTV · 가로등 · 지구대로 본 안심 귀가 점수가 서울 하위 30%인 곳',
     opts: [['네, 빼 주세요', d => d.pct.safe > 70], ['상관없어요', null]] },
-  { id: 'subway', icon: '🚇', why: '역이 멀어요', q: '지하철역까지 몇 분까지 걸을 수 있어요?', sub: '동네 중심에서 가장 가까운 역까지 (걸음 1분 = 80m)',
+  { id: 'subway', on: d => d.m.subway != null, icon: '🚇', why: '역이 멀어요', q: '지하철역까지 몇 분까지 걸을 수 있어요?', sub: '동네 중심에서 가장 가까운 역까지 (걸음 1분 = 80m)',
     opts: [['10분 넘으면 빼기', d => d.m.subway > 800], ['15분 넘으면 빼기', d => d.m.subway > 1200], ['상관없어요', null]] },
-  { id: 'rent', icon: '💸', why: '예산 초과', q: '월세는 얼마까지 낼 수 있어요?', sub: '동네 월세 중간값이 예산보다 비싸면 빼요',
+  { id: 'rent', on: d => d.m.monthly != null, icon: '💸', why: '예산 초과', q: '월세는 얼마까지 낼 수 있어요?', sub: '동네 월세 중간값이 예산보다 비싸면 빼요',
     opts: [['50만원까지', d => d.m.monthly > 50], ['60만원까지', d => d.m.monthly > 60], ['70만원까지', d => d.m.monthly > 70], ['상관없어요', null]] },
-  { id: 'loud', icon: '🍻', why: '시끄러운 번화가', q: '밤늦게까지 북적이는 번화가는요?', sub: '편의점 · 카페가 가장 몰린 서울 상위 10% 동네',
+  { id: 'loud', on: d => d.pct.conv, icon: '🍻', why: '시끄러운 번화가', q: '밤늦게까지 북적이는 번화가는요?', sub: '편의점 · 카페가 가장 몰린 서울 상위 10% 동네',
     opts: [['싫어요, 빼 주세요', d => d.pct.conv <= 10], ['상관없어요', null]] },
-  { id: 'conv', icon: '🏪', why: '편의시설 부족', q: '편의점 · 세탁소가 멀면 곤란한가요?', sub: '생활 편의 점수가 서울 하위 25%인 곳',
+  { id: 'conv', on: d => d.pct.conv, icon: '🏪', why: '편의시설 부족', q: '편의점 · 세탁소가 멀면 곤란한가요?', sub: '생활 편의 점수가 서울 하위 25%인 곳',
     opts: [['네, 빼 주세요', d => d.pct.conv > 75], ['상관없어요', null]] },
-  { id: 'green', icon: '🌳', why: '공원 부족', q: '공원 · 산책길이 가까이 있어야 하나요?', sub: '숲세권 점수가 서울 하위 25%인 곳',
+  { id: 'green', on: d => d.pct.green, icon: '🌳', why: '공원 부족', q: '공원 · 산책길이 가까이 있어야 하나요?', sub: '숲세권 점수가 서울 하위 25%인 곳',
     opts: [['네, 빼 주세요', d => d.pct.green > 75], ['상관없어요', null]] },
-  { id: 'pet', icon: '🐾', why: '반려동물 여건', q: '반려동물과 같이 살 건가요?', sub: '동물병원 · 산책 여건이 서울 하위 25%인 곳을 빼요',
+  { id: 'pet', on: d => d.pct.pet, icon: '🐾', why: '반려동물 여건', q: '반려동물과 같이 살 건가요?', sub: '동물병원 · 산책 여건이 서울 하위 25%인 곳을 빼요',
     opts: [['네, 빼 주세요', d => d.pct.pet > 75], ['아니요', null]] },
 ];
+const FQ = ALL_FQ.filter(q => window.DR.DONGS.some(q.on));   // 데이터가 있는 조건만 물어봄
 const ruleOf = (q, i) => (i == null ? null : q.opts[i][1]);
 const reasonsOf = (d, f, except) => FQ.filter(q => q.id !== except && ruleOf(q, f[q.id]) && ruleOf(q, f[q.id])(d)).map(q => q.why);
 
@@ -99,10 +100,10 @@ if (rcBox) {
   }
 
   byId('rcStart').onclick = () => start('full');
-  byId('rcFilterStart').onclick = () => start('filter');
+  byId('rcFilterStart').onclick = () => start('filter'); byId('rcFilterStart').hidden = !FQ.length;
   const q = new URLSearchParams(location.search), saved = Store.get().ans;
-  if (q.get('start') === 'filter') start('filter');
-  else if (q.get('step') === 'filter' && saved && saved.taste) start(saved.mode2 || 'full', saved);   // 결과에서 '거르기 조건 바꾸기'
+  if (q.get('start') === 'filter' && FQ.length) start('filter');
+  else if (q.get('step') === 'filter' && FQ.length && saved && saved.taste) start(saved.mode2 || 'full', saved);   // 결과에서 '거르기 조건 바꾸기'
 }
 
 /* =====================================================================
@@ -111,16 +112,16 @@ if (rcBox) {
 const rsBox = byId('rsBox');
 if (rsBox) {
   const { p, ans, sample, noTest } = NE.profile();
-  const w = weightsOf(p), wsum = Object.values(w).reduce((x, y) => x + y, 0), f = ans.f || {};
+  const w = weightsOf(p), f = ans.f || {};
   const region = `${NE.W(p.place).n}에서 60분 안`, DONGS = NE.around(p), N = DONGS.length, go = NE.goWord(p), st = p.who === 'student';
   const out = DONGS.map(d => ({ d, why: reasonsOf(d, f) })).filter(x => x.why.length);
   const pool = DONGS.filter(d => !reasonsOf(d, f).length);
-  const ranked = (pool.length ? pool : DONGS).map(d => ({ d, ...scoreOf(d, p, w) })).sort((x, y) => y.tot - x.tot);
+  const ranked = (pool.length ? pool : DONGS).map(d => ({ d, ...scoreOf(d, p, w) })).sort(NE.byBest);
   const top = ranked.slice(0, TOP_N);
   const want = new URLSearchParams(location.search).get('dong');   // 매물 상세의 '이 동네 미리보기'
   const wantD = want && window.DR.DONGS.find(d => d.id === want);
   let pick = want ? (top.find(x => x.d.id === want) || ranked.find(x => x.d.id === want) || (wantD && { d: wantD, ...scoreOf(wantD, p, w) })) || top[0] : top[0];
-  const ks = Object.keys(w).sort((x, y) => w[y] - w[x]);
+  const ks = Object.keys(w).filter(k => pick && pick.sc[k] != null).sort((x, y) => w[y] - w[x]);   // 점수가 있는 항목만
   const hm = (t, add) => { const [h, m] = t.split(':').map(Number), v = (h * 60 + m + add + 1440) % 1440; return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; };
 
   // AI 생활분석 (지금은 규칙으로 만든 문장 · 실제 서비스에서는 이 숫자를 LLM 에 넘겨서 문장만 만들게 하기)
@@ -128,12 +129,12 @@ if (rsBox) {
     const best = ks.reduce((b, k) => x.sc[k] * w[k] > x.sc[b] * w[b] ? k : b, ks[0]), worst = ks.reduce((b, k) => x.sc[k] < x.sc[b] ? k : b, ks[0]);
     const tips = { c: `${go} 시간대를 10분 앞당기면 덜 붐비고 여유가 생겨요.`, safe: '밤에는 큰길 위주로 다니고, 계약 전 저녁에 귀갓길을 직접 걸어 보세요.', conv: '대형마트는 온라인 배송을 같이 쓰면 생활 편의를 보완할 수 있어요.', afford: '관리비 포함 항목을 꼼꼼히 비교하면 실제 생활비를 줄일 수 있어요.', beauty: '퇴근길 동선에 있는 동네의 미용실 · 드럭스토어를 같이 찾아보세요.', wellness: '근처 구민체육센터 프로그램을 찾아보면 자기관리 점수를 채울 수 있어요.', green: '가까운 한강이나 근린공원 산책길을 지도에서 미리 찾아 두세요.', pet: '동물병원 위치를 미리 저장해 두면 급할 때 든든해요.', total: '동네 성적표에서 약한 테마를 한 번 더 확인해 보세요.' };
     const why = ((p.taste || []).length ? `'${NE.TASTE[0].opts[p.taste[0]][0]}' 마음이 놓인다고 해서 그 점수를 크게 봤어요. ` : '') + (st ? '대학생이라 가성비를 조금 더 크게 봤고, ' : '') + (p.code ? `${NE.nameOf(p.code)} 유형이라 ${[...p.code].flatMap(c => Object.keys(WEIGHT[c])).map(k => LBL[k]).filter((v, i, s) => s.indexOf(v) === i).join(', ')} 비중을 높였고, ` : '') + (p.late === '3' ? '늦은 귀가가 잦아서 안심 귀가도 크게 봤어요. ' : p.remote >= 3 ? '재택이 많아서 슬세권을 크게 봤어요. ' : '');
-    const alt = top.find(o => o.d !== x.d && (o.cost < x.cost - 3 || o.t < x.t - 5));
-    return `${why}${esc(x.d.dong)}은(는) ${LBL[best]} 점수가 ${x.sc[best]}점으로 특히 잘 맞아요. 다만 ${LBL[worst]}은(는) ${x.sc[worst]}점으로 상대적으로 낮아요. ${tips[worst]}${alt ? ` 비슷한 만족도로 ${alt.cost < x.cost - 3 ? '생활비를 줄이고' : go + '을 줄이고'} 싶다면 ${esc(alt.d.dong)}도 같이 비교해 보세요.` : ''}`;
+    const alt = top.find(o => o.d !== x.d && ((x.cost !== null && o.cost !== null && o.cost < x.cost - 3) || o.t < x.t - 5));
+    return `${why}${esc(x.d.dong)}은(는) ${LBL[best]} 점수가 ${x.sc[best]}점으로 특히 잘 맞아요. 다만 ${LBL[worst]}은(는) ${x.sc[worst]}점으로 상대적으로 낮아요. ${tips[worst]}${alt ? ` 비슷한 만족도로 ${alt.cost !== null && alt.cost < x.cost - 3 ? '생활비를 줄이고' : go + '을 줄이고'} 싶다면 ${esc(alt.d.dong)}도 같이 비교해 보세요.` : ''}`;
   }
 
   function draw() {
-    const x = pick, d = x.d, lc = NE.allHomes().filter(l => l.d === d).length, sw = NE.walkMin(d.m.subway), mg = NE.margin(NE.coordOf(d), p);
+    const x = pick, d = x.d, lc = NE.allHomes().filter(l => l.d === d).length, sw = d.m.subway == null ? null : NE.walkMin(d.m.subway), mg = NE.margin(NE.coordOf(d), p);
     rsBox.innerHTML = `
     ${noTest ? `<div class="rs-sample">아직 테스트를 하지 않아서 <b>예시 답변</b>으로 보여 드려요. <a href="${URLS.match}">테스트 하러 가기</a></div>` : sample ? `<div class="rs-sample">이동 시간은 예시 조건(강남 출근)으로 계산했어요. <a href="${URLS.cbase}">내 회사 · 학교 정하기</a></div>` : ''}
     <p class="rs-prof">${NE.profLine(p)} · ${st ? '밤 10시 넘은 귀가' : '야근'} ${{ 0: '거의 없음', 1: '주 1~2회', 3: '주 3회 이상' }[p.late]}${p.hobby.length ? ` · 쉬는 날 ${p.hobby.map(k => NE.HOB[k]).join(', ')}` : ''}</p>
@@ -142,28 +143,28 @@ if (rsBox) {
       <ul class="mb-axes">${[...p.code].map(c => `<li><b>${c}</b>${NE.DESC[c]}</li>`).join('')}</ul></div>` : ''}
     <div class="fq-sum">${region} 동네 <b>${N}곳</b> 중 안 맞는 <b class="cut">${out.length}곳</b>을 빼고 <b>${pool.length}곳</b>이 남았어요${pool.length ? '' : ` · 조건을 다 맞추는 동네가 없어서 ${region} 전체에서 골랐어요`}</div>
     <h3 class="rp-h">잘 맞는 동네 TOP ${top.length} <small>누르면 아래 미리보기가 바뀌어요</small></h3>
-    <div class="rs-top">${top.map((o, i) => `<button class="${o.d === d ? 'on' : ''}" data-pick="${esc(o.d.id)}"><span class="no">${i + 1}</span><b>${esc(o.d.dong)}</b><small>${o.d.gu}</small><em>${o.tot}점 · ${grade(o.tot)}</em><span class="ne-mute">한 달 약 ${Math.round(o.cost)}만 · ${go} ${o.t}분</span></button>`).join('')}</div>
+    <div class="rs-top">${top.map((o, i) => `<button class="${o.d === d ? 'on' : ''}" data-pick="${esc(o.d.id)}"><span class="no">${i + 1}</span><b>${esc(o.d.dong)}</b><small>${o.d.gu}</small><em>${o.tot}점 · ${grade(o.tot)}</em><span class="ne-mute">${o.cost === null ? '' : `한 달 약 ${Math.round(o.cost)}만 · `}${go} ${o.t}분</span></button>`).join('')}</div>
 
     <section class="ne-card rs-main">
       <div class="rs-head"><div class="dt-score ok"><b>${x.tot}</b><span>${grade(x.tot)}</span></div>
-        <div><h2>${NE.sidoOf(d)} ${d.gu} ${esc(d.dong)}에 살면</h2><p class="ne-mute">${x.sc.c < 60 ? go + '은 조금 멀지만, ' : go + '도 무난하고, '}${p.late === '3' ? '밤늦게 귀가하는 생활패턴에 ' : ''}${d.s.safe >= 60 ? '안심 귀가가 든든한 동네예요' : '생활 편의를 먼저 볼 만한 동네예요'}</p></div></div>
+        <div><h2>${NE.sidoOf(d)} ${d.gu} ${esc(d.dong)}에 살면</h2><p class="ne-mute">${x.sc.c < 60 ? go + '은 조금 멀지만, ' : go + '도 무난하고, '}${p.late === '3' ? '밤늦게 귀가하는 생활패턴에 ' : ''}${d.s.safe >= 60 ? '안심 귀가가 든든한 동네예요' : '생활 편의도 함께 살펴보세요'}</p></div></div>
       <div class="ne-mets">
         <div><span>편도 ${go} (${NE.MODE[p.mode]})</span><b>약 ${x.t}분</b></div>
-        <div><span>가까운 역</span><b>도보 약 ${sw}분</b></div>
-        <div><span>${st ? '밤 11시 귀갓길' : '22시 퇴근 막차'}</span><b>${st ? (d.s.safe >= 60 ? '큰길 위주로 안전' : '골목 주의') : mg === null ? '-' : NE.mm(Math.max(0, mg)) + ' 여유'}</b></div>
-        <div><span>한 달 생활비</span><b>약 ${Math.round(x.cost)}만</b></div>
+        <div><span>가까운 역</span><b>${sw === null ? '-' : `도보 약 ${sw}분`}</b></div>
+        <div><span>${st ? '밤 11시 귀갓길' : '22시 퇴근 막차'}</span><b>${st ? (d.s.safe == null ? '-' : d.s.safe >= 60 ? '큰길 위주로 안전' : '골목 주의') : mg === null ? '-' : NE.mm(Math.max(0, mg)) + ' 여유'}</b></div>
+        <div><span>한 달 생활비</span><b>${x.cost === null ? '-' : `약 ${Math.round(x.cost)}만`}</b></div>
       </div>
     </section>
 
     <div class="rs-two">
       <section class="ne-card"><h2>생활만족도 <small class="ne-mute">내 답변으로 정한 가중치</small></h2>
-        ${ks.map(k => `<div class="rs-bar"><span>${LBL[k]} <i>${Math.round(w[k] / wsum * 100)}%</i></span><div><i style="width:${x.sc[k]}%"></i></div><b>${x.sc[k]}</b></div>`).join('')}
+        ${ks.map(k => `<div class="rs-bar"><span>${LBL[k]} <i>${Math.round(w[k] / ks.reduce((a, q) => a + w[q], 0) * 100)}%</i></span><div><i style="width:${x.sc[k]}%"></i></div><b>${x.sc[k]}</b></div>`).join('')}
       </section>
       <section class="ne-card"><h2>나의 하루 미리보기</h2>
         <ol class="rs-tl">
-          <li><b>${hm(p.time, -x.t - 5)}</b><span>집 출발${p.mode === 'pt' ? ` → 가까운 역까지 도보 약 ${sw}분` : ''}</span></li>
+          <li><b>${hm(p.time, -x.t - 5)}</b><span>집 출발${p.mode === 'pt' && sw !== null ? ` → 가까운 역까지 도보 약 ${sw}분` : ''}</span></li>
           <li><b>${hm(p.time, -5)}</b><span>${NE.W(p.place).n} 도착 · 여유 5분</span></li>
-          <li><b>${p.late === '0' ? (st ? '18:00' : '19:30') : (st ? '23:00' : '22:40')}</b><span>${st ? '수업 · 알바 끝나고' : '퇴근 후'} 귀가 · 안심 귀가 ${d.s.safe}점${d.example ? '' : ` (서울 상위 ${d.pct.safe}%)`}</span></li>
+          <li><b>${p.late === '0' ? (st ? '18:00' : '19:30') : (st ? '23:00' : '22:40')}</b><span>${st ? '수업 · 알바 끝나고' : '퇴근 후'} 귀가${d.s.safe == null ? '' : ` · 안심 귀가 ${d.s.safe}점${d.pct.safe ? ` (서울 상위 ${d.pct.safe}%)` : ''}`}</span></li>
           ${p.hobby.length ? `<li><b>${p.late === '0' ? '20:30' : '주말'}</b><span>${p.hobby.map(k => NE.HOB[k]).join(' · ')}</span></li>` : ''}
         </ol>
       </section>
@@ -180,7 +181,13 @@ if (rsBox) {
       <a class="dr-btn" href="${URLS.match}">↺ 처음부터</a>
       ${noTest ? '' : `<a class="dr-btn" href="${URLS.match}?step=filter">🚫 거르기 조건 바꾸기</a>`}
     </div>
-    <p class="dr-note">답은 이 브라우저에만 저장돼요. 점수 · 시세 · 시간은 화면 구성용 예시 데이터예요${d.example ? ' (서울 밖 동네는 서울 동네 점수를 본뜬 예시)' : ''}.</p>`;
+    <p class="dr-note">답은 이 브라우저에만 저장돼요. 이동 시간은 직선거리로 추정한 값이에요.</p>`;
+  }
+  // 동네 점수가 하나도 없으면 : 고른 취향만 보여 주고 이동 시간으로 찾게 안내
+  if (!ranked.some(x => x.tot !== null)) {
+    rsBox.innerHTML = `${(p.taste || []).length && !noTest ? `<ul class="rs-taste">${p.taste.map((k, i) => `<li><img src="${URLS.img}${NE.TASTE[i].opts[k][1]}.webp" alt="" width="442" height="246"><span>${NE.TASTE[i].opts[k][0]}</span></li>`).join('')}</ul>` : ''}
+      <div class="ne-card ne-empty"><h2>동네 점수를 준비하고 있어요</h2><p>${noTest ? '취향을 먼저 골라 두면' : '고른 취향은 저장해 뒀어요.'} 동네 데이터가 모이면 잘 맞는 동네와 하루를 미리 보여 드려요.</p><a class="ne-btn main" href="${URLS.cbase}">이동 시간으로 동네 찾기</a></div>`;
+    return;
   }
   rsBox.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; pick = top.find(o => o.d.id === b.dataset.pick); draw(); });
   draw();

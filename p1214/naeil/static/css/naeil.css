@@ -435,7 +435,7 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .dm-map .far { fill: #e4eae7; stroke: #c3cec8; stroke-width: 1; pointer-events: none; } .dm-map .mz .kr { font-size: 13px; font-weight: 700; } .dm-table .no i { width: 26px; }
 
 /* [추가 2026-12-24] 생활맞춤 2단계 · 하루 이동비 · 마이페이지 저장 */
-#cmR, #cmN { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+#cmN { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .cm-daily { margin: 24px 0 0; padding: 20px 0 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
 .cm-daily legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 700; }
 .cm-daily > div { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -445,9 +445,6 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .cm-daily input { flex: 1; min-width: 0; width: 100%; height: 44px; padding: 0 12px; border: 1px solid #d9deda; border-radius: 10px; background: #fff; font: inherit; font-size: 16px; font-weight: 700; text-align: right; color: var(--text); }
 .cm-daily input::placeholder { font-weight: 500; color: #7d8883; }
 .cm-calc { margin-top: 12px; font-size: 14px; color: var(--sub); } .cm-calc b { color: var(--main-dark); }
-.cm-top { list-style: none; margin-top: 14px; } .cm-top li { display: grid; grid-template-columns: 26px auto minmax(0, 1fr) 90px 90px 60px; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); font-size: 15px; }
-.cm-top li:last-child { border: 0; padding-bottom: 0; } .cm-top i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--main-dark); color: #fff; font-style: normal; font-size: 13px; font-weight: 800; }
-.cm-top b a { color: var(--main-dark); font-weight: 800; } .cm-top small { color: var(--sub); font-size: 13px; } .cm-top span { text-align: right; font-weight: 600; }
 .cm-saved { font-weight: 700; } .cm-saved:empty { display: none; } .cm-next .cm-saved { color: var(--main-dark); } .cm-saved a { text-decoration: underline; text-underline-offset: 3px; }
 .cm-filter { margin-bottom: 18px; } .cm-filter i { width: 1px; height: 20px; background: var(--line); }
 .cm-pair.even { grid-template-columns: 1fr 1fr; }
@@ -457,8 +454,24 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .my-life { margin-bottom: 28px; } .my-life .ws-btns { margin-top: 16px; } .my-life dd span { display: block; }
 @media (max-width: 640px) {
   .cm-daily > div { grid-template-columns: 1fr; } .cm-daily label { grid-template-columns: 1fr 150px; align-items: center; }
-  .cm-top li { grid-template-columns: 26px auto minmax(0, 1fr) auto; } .cm-top span { grid-row: 2; text-align: left; font-size: 13px; color: var(--sub); } .cm-top span:nth-of-type(1) { grid-column: 2; } .cm-top span:nth-of-type(2) { grid-column: 3; } .cm-top span:nth-of-type(3) { grid-column: 4; }
   .cm-next .cm-btns { width: 100%; } .cm-filter i { display: none; }
 }
 .cm-steps.two .wrap { grid-template-columns: 1fr 1fr; } .cm-steps.two a { flex: 1; }
 .dt-h + .cm-filter { margin-top: 14px; } #myLife + .my-sec-title { margin-top: 40px; }
+
+/* [추가 2026-12-24] 다음 단계 띠 : 조건을 고르는 동안 화면 아래에 계속 보임 */
+.cm-next.dock { position: sticky; bottom: 16px; z-index: 30; align-self: end; flex-wrap: nowrap; padding: 18px 20px 18px 28px; background: var(--main-dark); color: #fff; box-shadow: 0 14px 36px rgba(8,60,34,.32); }
+.dock h2 em { font-style: normal; font-size: 1.2em; color: #ffe37a; } .cm-next.dock p { color: #d5efe0; } .cm-next.dock .cm-saved, .dock .cm-saved a { color: #fff; }
+.dock .cm-btns { flex: none; flex-wrap: nowrap; }
+.cm-save { min-height: 60px; padding: 0 16px; font-size: 15px; font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: 4px; } .cm-save:hover { color: #ffe37a; }
+.cm-go-next { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 0 28px; border-radius: 14px; background: #fff; color: var(--main-dark); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; transition: background .2s; }
+.cm-go-next:hover { background: #ffe37a; color: #0b3d25; } .cm-go-next svg { transition: transform .2s; } .cm-go-next:hover svg { transform: translateX(5px); }
+.cm-go-next.bump { animation: cmBump .45s; } @keyframes cmBump { 40% { transform: scale(1.06); } }
+#cmBox[data-page="base"] .cm-step:focus-within { z-index: 35; } #cmBox[data-page="base"] input, #cmBox[data-page="base"] select { scroll-margin-bottom: 140px; }
+@media (max-width: 1000px) { .cm-next.dock p:not(.cm-saved) { display: none; } .cm-save span { display: none; } .cm-next.dock h2 { font-size: 18px; } }
+@media (max-width: 640px) {
+  .cm-next.dock { display: grid; gap: 10px; bottom: 8px; padding: 14px; border-radius: 16px; } .cm-next.dock h2 { font-size: 15px; text-align: center; } .cm-next .cm-saved { margin: 4px 0 0; font-size: 13px; text-align: center; }
+  .cm-next.dock .cm-btns { gap: 4px; } .cm-go-next { flex: 1; min-height: 52px; padding: 0 10px; font-size: 17px; gap: 6px; } .cm-save { min-height: 52px; padding: 0 10px; }
+}
+@media (max-width: 860px) { .cm-steps.two a { padding: 16px 2px; } .cm-steps.two b { font-size: 15px; } }
+.cm-steps.two a { justify-content: center; text-align: center; }

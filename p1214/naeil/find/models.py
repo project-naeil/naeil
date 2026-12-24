@@ -150,3 +150,72 @@ class Listing(models.Model):
                 'st': self.station or '가까운 역', 'walk': self.walk, 'lat': self.lat, 'lng': self.lng, 'mort': self.mortgage, 'market': self.market,
                 'f': {'owner': self.owner_ok, 'seize': self.seized, 'trust': self.trust, 'recent': self.recent, 'ins': self.insurable},
                 'dir': self.direction or '-', 'road': self.road, 'opt': self.options or '없음', 'note': self.note, 'tags': tags}
+
+
+# =====================================================================
+# [추가 2026-12-24] 동네 데이터 표 : 행정동 하나 = 한 줄 (시설 수 · 시세 · 점수)
+#  - 빈 칸(null) = 아직 데이터 없음 → 화면에는 '-' 로 보임. 0 은 '0개' 라는 뜻이라 빈 칸과 다름
+#  - 넣는 법 : python manage.py load_dong 동네데이터.csv   /   상가 CSV 는 python manage.py count_dong
+#  - COLS : (CSV 열 이름, 필드 이름, 자바스크립트 이름)  ★ 열을 추가하면 아래 필드 · data.js 의 RECIPE 도 같이
+# =====================================================================
+class DongStat(models.Model):
+    COLS = [
+        ('면적_km2', 'area', 'area'), ('인구', 'pop', 'pop'),
+        ('CCTV', 'cctv', 'cctv'), ('가로등_보안등', 'lamp', 'lamp'), ('지구대거리_m', 'police_dist', 'policeDist'),
+        ('편의점', 'conv', 'conv'), ('카페', 'cafe', 'cafe'), ('세탁소', 'laundry', 'laundry'),
+        ('드럭스토어', 'olive', 'olive'), ('미용실', 'hair', 'hair'), ('네일샵', 'nail', 'nail'),
+        ('병원_의원', 'hospital', 'hospital'), ('헬스장', 'gym', 'gym'), ('공원', 'park', 'park'), ('녹지비율_퍼센트', 'green', 'green'),
+        ('동물병원', 'vet', 'vet'), ('펫샵', 'petshop', 'petshop'),
+        ('지하철역수', 'stations', 'stations'), ('역까지거리_m', 'subway', 'subway'),
+        ('전세중간값_만원', 'jeonse', 'jeonse'), ('월세중간값_만원', 'monthly', 'monthly'), ('월세보증금평균_만원', 'deposit', 'deposit'),
+        ('제곱미터당월세_만원', 'per_m2', 'perM2'), ('관리비평균_만원', 'fee', 'fee'),
+        # 점수를 직접 계산했으면 여기에 (0~100). 비워 두면 위 값으로 화면에서 계산 (static/js/data.js)
+        ('점수_안심귀가', 's_safe', 's_safe'), ('점수_슬세권', 's_conv', 's_conv'), ('점수_뷰티', 's_beauty', 's_beauty'), ('점수_역세권', 's_commute', 's_commute'),
+        ('점수_가성비', 's_afford', 's_afford'), ('점수_자기관리', 's_wellness', 's_wellness'), ('점수_숲세권', 's_green', 's_green'), ('점수_반려동물', 's_pet', 's_pet'), ('점수_종합', 's_total', 's_total'),
+    ]
+    code = models.CharField('행정동코드', max_length=10, unique=True)   # 10자리 (예 : 1162069500)
+    sido = models.CharField('시도', max_length=10)
+    gu = models.CharField('시군구', max_length=30)
+    dong = models.CharField('행정동', max_length=30)
+    # 숫자 열은 모두 소수 칸(FloatField) · 비워 둘 수 있음
+    area = models.FloatField('면적 (km²)', null=True, blank=True)
+    pop = models.FloatField('인구', null=True, blank=True)
+    cctv = models.FloatField('CCTV (대)', null=True, blank=True)
+    lamp = models.FloatField('가로등 · 보안등', null=True, blank=True)
+    police_dist = models.FloatField('지구대까지 (m)', null=True, blank=True)
+    conv = models.FloatField('편의점', null=True, blank=True)
+    cafe = models.FloatField('카페', null=True, blank=True)
+    laundry = models.FloatField('세탁소', null=True, blank=True)
+    olive = models.FloatField('드럭스토어', null=True, blank=True)
+    hair = models.FloatField('미용실', null=True, blank=True)
+    nail = models.FloatField('네일샵', null=True, blank=True)
+    hospital = models.FloatField('병원 · 의원', null=True, blank=True)
+    gym = models.FloatField('헬스장', null=True, blank=True)
+    park = models.FloatField('공원', null=True, blank=True)
+    green = models.FloatField('녹지 비율 (%)', null=True, blank=True)
+    vet = models.FloatField('동물병원', null=True, blank=True)
+    petshop = models.FloatField('펫샵', null=True, blank=True)
+    stations = models.FloatField('지하철역 수', null=True, blank=True)
+    subway = models.FloatField('가까운 역까지 (m)', null=True, blank=True)
+    jeonse = models.FloatField('전세 중간값 (만원)', null=True, blank=True)
+    monthly = models.FloatField('월세 중간값 (만원)', null=True, blank=True)
+    deposit = models.FloatField('월세 보증금 평균 (만원)', null=True, blank=True)
+    per_m2 = models.FloatField('㎡당 월세 (만원)', null=True, blank=True)
+    fee = models.FloatField('관리비 평균 (만원)', null=True, blank=True)
+    s_safe = models.FloatField('점수 안심 귀가', null=True, blank=True)
+    s_conv = models.FloatField('점수 슬세권', null=True, blank=True)
+    s_beauty = models.FloatField('점수 뷰티', null=True, blank=True)
+    s_commute = models.FloatField('점수 역세권', null=True, blank=True)
+    s_afford = models.FloatField('점수 가성비', null=True, blank=True)
+    s_wellness = models.FloatField('점수 자기관리', null=True, blank=True)
+    s_green = models.FloatField('점수 숲세권', null=True, blank=True)
+    s_pet = models.FloatField('점수 반려동물', null=True, blank=True)
+    s_total = models.FloatField('점수 종합', null=True, blank=True)
+    updated_at = models.DateTimeField('고친 때', auto_now=True)
+
+    class Meta:
+        ordering = ['code']
+        verbose_name = verbose_name_plural = '동네 데이터'
+
+    def __str__(self):
+        return f'{self.sido} {self.gu} {self.dong}'

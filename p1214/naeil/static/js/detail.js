@@ -4,7 +4,7 @@
    순서 : 기본 정보 · 배지 → 숫자 4개 → 비용(출퇴근 방법 고르기) → 귀갓길 안전 → 등기부등본 사전 분석
           → 생활 편의 → 입주 전 진단 → '이 동네 자취생활 미리보기' · '근처 비슷한 매물'
    생활 편의 · 귀갓길은 DB(Facility)에 시설 데이터가 있으면 /find/api/nearby/ 로 진짜 거리 · 개수를 받아서 바꿔 끼움
-   (python manage.py load_json 을 안 했으면 data.js 의 동네 예시 수치로 보여 줌)
+   (python manage.py load_json 을 안 했으면 data.js 의 동네 데이터(DongStat)로, 그것도 없으면 '-')
    [수정 2026-12 · 3차] 직장인 / 대학생 문구, 다른 지역 매물(내 회사 · 학교와 다른 시도)은 교통비 · 시간을 빼고 계산, 단기 · 셰어 배지
    [수정 2026-12-24] PDF '매물 상세' 에 맞춤 : 보는 기준(대학생 · 직장인 · 그 외) · 이동수단 선택 상자(프로필에 저장) · 안심 귀가 점수 원그래프
                     · 귀갓길 약도 · '계약 전에 한 번 더'(제휴 · 유료, static/js/partner.js) · 사진은 방 유형별 AI 예시 이미지
@@ -32,11 +32,11 @@ function route(k) {
   let dots = '';
   const dot = (x, y, c) => { if (x > 8 && x < 472 && y > 8 && y < 256) dots += `<circle class="${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${c === 'p' ? 5 : 3}"/>`; };
   if (k) [['lamp', 'l'], ['cctv', 'c'], ['police', 'p']].forEach(([n, c]) => k[n].points.slice(0, 90).forEach(([la, ln]) => dot(hx + (ln - l.lng) * 88200 * sc, hy - (la - l.lat) * 111000 * sc, c)));
-  else { const g = d ? d.s.safe : 50; for (let i = 0; i < 8 + g / 6; i++) dot(sx + r() * (hx - sx + 90), hy + (r() - .5) * 190, 'l'); for (let i = 0; i < 2 + g / 14; i++) dot(sx + r() * (hx - sx + 70), hy + (r() - .5) * 150, 'c'); }
+  else return '';   // 시설 데이터가 없으면 약도를 그리지 않음
   const grid = [38, 92, 150, 206].map(y => `<path d="M0 ${y}H480"/>`).join('') + [70, 150, 236, 296, 384, 440].map(x => `<path d="M${x} 0V264"/>`).join('');
   return `<figure class="dt-route"><svg viewBox="0 0 480 264" role="img" aria-label="${esc(l.st)}에서 집까지 도보 ${l.walk}분 약도"><g class="road">${grid}</g><circle class="rad" cx="${hx}" cy="${hy}" r="118"/>${dots}
     <path class="way" d="M${sx} ${sy}H${mx}V${hy}H${hx}"/><g class="st"><circle cx="${sx}" cy="${sy}" r="8"/><text x="${sx}" y="${sy - 15}">${esc(l.st)}</text></g><g class="hm"><path d="M${hx - 12} ${hy + 10}v-12l12-10 12 10v12z"/><text x="${hx}" y="${hy + 28}">집</text></g></svg>
-    <figcaption><span class="l">보안등</span><span class="c">CCTV</span>${k ? '<span class="p">지구대</span>' : ''}<em>${k ? '시설은 실제 위치, 길은 약도예요' : '약도와 시설 배치는 예시예요'}</em></figcaption></figure>`;
+    <figcaption><span class="l">보안등</span><span class="c">CCTV</span>${k ? '<span class="p">지구대</span>' : ''}<em>${k ? '시설은 실제 위치, 길은 약도예요' : ''}</em></figcaption></figure>`;
 }
 
 const two = rows => `<dl class="ne-rows two">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
@@ -48,7 +48,7 @@ function draw() {
   const fr = same ? NE.fare(l, p, m) : 0, total = NE.r1(NE.eqRent(l) + l.fee + fr), mg = NE.margin(l, p);
   const on = st.cmp.includes(l.id), lk = st.likes.includes(l.id), age = new Date().getFullYear() - l.built;
   const k = near && !near.db_empty ? near.kinds : null;   // DB 결과 (반경 500m)
-  const pctSafe = d ? d.pct.safe : 50;
+  const dm = (key, unit) => d && d.m[key] != null ? `동 안 ${Math.round(d.m[key]).toLocaleString()}${unit}` : '-';   // 동네 데이터가 없으면 '-'
 
   box.innerHTML = `
   <section class="ne-card dt-top">
@@ -57,7 +57,7 @@ function draw() {
     <div>
       <div class="dt-title"><h1>${l.dong} ${l.type} · ${NE.price(l)}</h1>
         <span class="dt-acts"><button class="ne-btn" data-like aria-pressed="${lk}">${lk ? '찜함' : '좋아요'}</button><button class="ne-btn" data-add aria-pressed="${on}">${on ? '비교함에 담김' : '비교에 담기'}</button></span></div>
-      <p class="ne-mute">${l.sido} ${l.gu} · ${l.kind} · ${l.type} · ${l.area}㎡ · ${l.floor < 0 ? '반지하' : l.floor + '층'} · ${l.built}년 준공 · 등록 중개사무소 ○○부동산 (예시)</p>
+      <p class="ne-mute">${l.sido} ${l.gu} · ${l.kind} · ${l.type} · ${l.area}㎡ · ${l.floor < 0 ? '반지하' : l.floor + '층'} · ${l.built}년 준공</p>
       <div class="ne-badges">${NE.regBadge(l)}${NE.gapBadge(l)}${l.note ? `<span class="ne-bd warn">${l.note}</span>` : ''}${l.floor < 0 ? '<span class="ne-bd bad">반지하</span>' : ''}${l.tags.map(t => `<span class="ne-bd soft">${NE.tagTxt(t)}</span>`).join('')}</div>
     </div>
   </section>
@@ -65,35 +65,35 @@ function draw() {
   <div class="ne-mets">
     <div><span>한 달 총비용</span><b>약 ${Math.round(total)}만</b></div>
     <div><span>등기 안심 점수</span><b>${g.s}점</b></div>
-    <div><span>주변 시세 대비</span><b>${gap === null ? '전세' : gap > 0 ? '+' + gap + '만' : gap + '만'}</b></div>
+    <div><span>주변 시세 대비</span><b>${gap === null ? '-' : gap > 0 ? '+' + gap + '만' : gap + '만'}</b></div>
     <div><span>${l.st}까지</span><b>도보 ${l.walk}분</b></div>
   </div>
 
   <section class="ne-card"><h2>비용</h2>
     <dl class="ne-rows">
-      <div><dt>${l.kind === '전세' ? '보증금 이자 환산 (연 4.5% 예시)' : '월세'}</dt><dd>${NE.eqRent(l)}만</dd></div>
+      <div><dt>${l.kind === '전세' ? '보증금 이자 환산 (연 4.5% 가정)' : '월세'}</dt><dd>${NE.eqRent(l)}만</dd></div>
       <div><dt>관리비</dt><dd>${l.fee}만</dd></div>
       ${same ? `<div><dt class="dt-mode">이동수단 <select data-mode aria-label="이동수단">${Object.entries(NE.MODE).map(([key, v]) => `<option value="${key}"${m === key ? ' selected' : ''}>${v}</option>`).join('')}</select></dt><dd>${fr ? fr + '만' : '0원'}</dd></div>`
         : `<div><dt>교통비</dt><dd class="ne-mute">내 회사 · 학교(${NE.W(p.place).n})에서 40km보다 멀어서 빼고 계산했어요</dd></div>`}
       <div class="sum"><dt>한 달 합계</dt><dd>${total}만</dd></div>
     </dl>
-    <p class="ne-note">${same ? `${NE.W(p.place).n}까지 ${m === 'car' ? '자차 (유류비 · 주차비 예시)' : m === 'walk' ? '자전거 · 도보' : '대중교통 (정기권 예시)'} 기준 · 편도 약 ${NE.trip(l, p, m)}분 · ` : ''}${d ? `같은 동 월세 중간값 ${d.m.monthly}만` : ''}${same ? ' · 이동수단은 내 생활 프로필에 저장돼서 다른 화면에도 같이 쓰여요' : ''}</p>
+    <p class="ne-note">${same ? `${NE.W(p.place).n}까지 ${m === 'car' ? '자차' : m === 'walk' ? '자전거 · 도보' : '대중교통'} 기준 · 편도 약 ${NE.trip(l, p, m)}분 · ` : ''}${d && d.m.monthly != null ? `같은 동 월세 중간값 ${Math.round(d.m.monthly)}만` : ''}${same ? ' · 이동수단은 내 생활 프로필에 저장돼서 다른 화면에도 같이 쓰여요' : ''}</p>
   </section>
 
   <section class="ne-card"><h2>귀갓길 안전 : ${l.st} → 집</h2>
     <div class="dt-way">
-      ${route(k)}${d ? ring(d.s.safe, d.example ? '예시 점수' : `서울 상위 ${pctSafe}% · ${d.grade.safe}`) : ''}
+      ${route(k)}${d && d.s.safe != null ? ring(d.s.safe, d.pct.safe ? `서울 상위 ${d.pct.safe}% · ${d.grade.safe}` : '동네 점수') : ''}
       <dl class="ne-rows">
-        <div><dt>보안등 · 가로등</dt><dd>${k ? (k.lamp.count ? `반경 500m ${k.lamp.count.toLocaleString()}개` : '<span class="ne-mute">이 구는 아직 데이터 없음</span>') : d ? `동 안 ${d.m.lamp.toLocaleString()}개` : '-'}</dd></div>
-        <div><dt>CCTV</dt><dd>${k ? `반경 500m ${k.cctv.count.toLocaleString()}대` : d ? `동 안 ${d.m.cctv.toLocaleString()}대` : '-'}</dd></div>
-        <div><dt>지구대 · 파출소</dt><dd>${k && k.police.nearest != null ? m2(k.police.nearest) : d ? `${d.m.policeDist.toLocaleString()}m` : '-'}</dd></div>
-        <div><dt>${p.who === 'student' ? '밤 11시 귀가' : '22시 퇴근 후 막차'}</dt><dd>${p.who === 'student' ? (d && d.s.safe >= 60 ? '큰길 위주로 안전' : '골목 주의') : same && mg !== null ? NE.mm(Math.max(0, mg)) + ' 여유' : '-'}</dd></div>
+        <div><dt>보안등 · 가로등</dt><dd>${k ? (k.lamp.count ? `반경 500m ${k.lamp.count.toLocaleString()}개` : '<span class="ne-mute">이 구는 아직 데이터 없음</span>') : dm('lamp', '개')}</dd></div>
+        <div><dt>CCTV</dt><dd>${k ? `반경 500m ${k.cctv.count.toLocaleString()}대` : dm('cctv', '대')}</dd></div>
+        <div><dt>지구대 · 파출소</dt><dd>${k && k.police.nearest != null ? m2(k.police.nearest) : d && d.m.policeDist != null ? `${Math.round(d.m.policeDist).toLocaleString()}m` : '-'}</dd></div>
+        <div><dt>${p.who === 'student' ? '밤 11시 귀가' : '22시 퇴근 후 막차'}</dt><dd>${p.who === 'student' ? (!d || d.s.safe == null ? '-' : d.s.safe >= 60 ? '큰길 위주로 안전' : '골목 주의') : same && mg !== null ? NE.mm(Math.max(0, mg)) + ' 여유' : '-'}</dd></div>
       </dl>
     </div>
-    <p class="ne-note">${k ? 'DB 시설 데이터 기준 (반경 500m)' : '동네 예시 수치 · python manage.py load_json 으로 DB를 채우면 실제 거리로 바뀌어요'}</p>
+    <p class="ne-note">${k ? '반경 500m 시설 기준' : '비어 있는 칸은 데이터를 준비하고 있어요'}</p>
   </section>
 
-  <section class="ne-card"><div class="dt-h"><h2>등기부등본 사전 분석</h2><span class="ne-note">분석일 2026-12-15 · 중개사 등록 시점</span></div>
+  <section class="ne-card"><div class="dt-h"><h2>등기부등본 사전 분석</h2></div>
     <div class="dt-reg"><div class="dt-score ${g.cls}"><b>${g.s}</b><span>${g.lv}</span></div>
       <p>근저당과 보증금을 합치면 시세의 ${g.ratio}% 수준이에요. ${g.s >= 85 ? '큰 위험 신호는 없지만, 계약 직전 최신 등기부를 한 번 더 확인하세요.' : `위험 신호가 있어요. 계약 전에 <a href="${URLS.selfcheck}">전세 자가진단</a>과 전문가 상담을 함께 해 보세요.`}</p></div>
     ${two([['소유자 = 임대인 일치', yes(l.f.owner)], ['압류 · 가압류', yes(!l.f.seize)], ['신탁 등기', yes(!l.f.trust)], ['근저당 설정', l.mort ? `<span class="c-warn">1건 · ${NE.man(l.mort)}</span>` : '없음'], ['(근저당+보증금) ÷ 시세', g.ratio + '%'], ['보증보험 가입 가능', yes(l.f.ins)]])}
@@ -102,8 +102,8 @@ function draw() {
 
   <section class="ne-card"><h2>생활 편의</h2>
     ${k ? two([['편의점', `${m2(k.conv.nearest)} · ${k.conv.places}곳`], ['세탁소 · 코인세탁', `${m2(k.laundry.nearest)} · ${k.laundry.places}곳`], ['약국', `${m2(k.pharmacy.nearest)} · ${k.pharmacy.places}곳`], ['카페', `반경 500m ${k.cafe.places}곳`], ['미용실', `반경 500m ${k.hair.places}곳`], ['지하철역', `${l.st} 도보 ${l.walk}분`]])
-      : two([['편의점', d ? `동 안 ${d.m.conv}곳` : '-'], ['세탁소 · 코인세탁', d ? `동 안 ${d.m.laundry}곳` : '-'], ['병원 · 의원', d ? `동 안 ${d.m.hospital}곳` : '-'], ['카페', d ? `동 안 ${d.m.cafe}곳` : '-'], ['헬스장', d ? `동 안 ${d.m.gym}곳` : '-'], ['지하철역', `${l.st} 도보 ${l.walk}분`]])}
-    <p class="ne-note">${k ? 'DB 시설 데이터 기준 (반경 500m)' : '동네 예시 수치'}</p>
+      : two([['편의점', dm('conv', '곳')], ['세탁소 · 코인세탁', dm('laundry', '곳')], ['병원 · 의원', dm('hospital', '곳')], ['카페', dm('cafe', '곳')], ['헬스장', dm('gym', '곳')], ['지하철역', `${l.st} 도보 ${l.walk}분`]])}
+    <p class="ne-note">${k ? '반경 500m 시설 기준' : '비어 있는 칸은 데이터를 준비하고 있어요'}</p>
   </section>
 
   <section class="ne-card"><h2>입주 전 진단</h2>
@@ -137,6 +137,6 @@ box.addEventListener('click', e => {
 box.addEventListener('change', e => { if (e.target.hasAttribute('data-mode')) { NE.setLife('mode', e.target.value); draw(); box.querySelector('[data-mode]').focus(); } });
 
 draw();
-// DB 시설 데이터로 바꿔 끼우기 (실패하면 예시 수치 그대로)
+// DB 시설 데이터로 바꿔 끼우기 (실패하면 그대로)
 if (l.sido === '서울') fetch(`${URLS.nearby}?lat=${l.lat}&lng=${l.lng}&r=500`).then(r => r.ok ? r.json() : null).then(j => { if (j && !j.db_empty) { near = j; draw(); } }).catch(() => {});
 })();
