@@ -20,7 +20,7 @@
 
 /* 버튼 */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 13px 24px; border-radius: 12px; font-size: 15px; font-weight: 700; border: 1px solid var(--line); background: #fff; transition: .2s; cursor: pointer; }
-.btn:hover { border-color: var(--main); color: var(--main-dark); }
+.btn:hover { border-color: #b7c1bc; color: var(--main-dark); }
 .btn.fill { background: var(--text); border-color: var(--text); color: #fff; }
 .btn.fill:hover { background: var(--main-dark); border-color: var(--main-dark); color: #fff; }
 .btn.green { background: var(--main); border-color: var(--main); color: #fff; }
@@ -56,7 +56,7 @@
 .field label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
 .field input, .field textarea, .field select { width: 100%; padding: 15px 16px; border-radius: 12px; border: 1px solid #ddd; font: inherit; font-size: 16px; outline: none; transition: .2s; }
 .field textarea { min-height: 240px; resize: vertical; }
-.field input:focus, .field textarea:focus { border-color: var(--main); box-shadow: 0 0 0 4px var(--main-soft); }
+.field input:focus, .field textarea:focus { border-color: #b7c1bc;  }
 .field .help { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
 .field .help ul { padding-left: 16px; list-style: disc; }
 .errorlist { margin-top: 6px; font-size: 13px; color: #e5484d; }

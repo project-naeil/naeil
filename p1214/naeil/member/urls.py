@@ -17,5 +17,6 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),   # /member/logout/
     path('join/', views.join, name='join'),                            # /member/join/     회원가입
     path('mypage/', views.mypage, name='mypage'),                      # /member/mypage/   마이페이지
+    path('life/', views.life, name='life'),                            # /member/life/     [추가] 나의 이동 기준 저장 (JSON)
     path('likes/', views.likes, name='likes'),                         # /member/likes/    좋아요
 ]

@@ -29,13 +29,15 @@ function badge(s = get()) {
 // 배열에 있으면 빼고 없으면 넣기 (찜 · 담기 버튼)
 const toggle = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); return i < 0; };
 
-// [추가 2026-12-24] 생활맞춤 2단계 이름 : 직장인 = 통근 동네 / 대학생 = 통학 동네 / 그 외 = 가까운 동네
-//   단계 표시 · 전체 메뉴 · 브라우저 탭 제목을 같이 바꿈 (서버는 누가 보는지 몰라서 html 에는 '통근 동네' 로 적혀 있음)
-const STEP2 = { worker: '통근 동네', student: '통학 동네', etc: '가까운 동네' };
+// [수정 2026-12-24] 생활맞춤 1단계 이름 : 직장인 = 통근 동네 찾기 / 대학생 = 통학 동네 찾기 / 그 외 = 가까운 동네 찾기
+//   단계 표시 · 전체 메뉴 · 페이지 제목 · 브라우저 탭 제목을 같이 바꿈 (서버는 누가 보는지 몰라서 html 에는 '통근 동네' 로 적혀 있음)
+const DONG_NAME = { worker: '통근 동네', student: '통학 동네', etc: '가까운 동네' };
 function stepName() {
-  const s = get(), name = STEP2[(s.prof && s.prof.who) || (s.ans && s.ans.who)] || STEP2.worker, url = (window.URLS || {}).cdong;
-  document.querySelectorAll(`.cm-steps a[href="${url}"] b, .dr-sub a[href="${url}"]`).forEach(e => { e.textContent = name; });
-  if (location.pathname === url) document.title = document.title.replace(/^.*?(?= \|)/, name);
+  const s = get(), U = window.URLS || {}, name = DONG_NAME[(s.prof && s.prof.who) || (s.ans && s.ans.who)] || DONG_NAME.worker;
+  const put = e => { if (e) e.firstChild.nodeValue = name + ' 찾기 '; };   // 뒤에 붙은 '메인' 표시는 그대로
+  put(document.querySelector(`.cm-steps a[href="${U.cbase}"] b`)); put(document.querySelector(`.dr-sub a[href="${U.cbase}"]`));
+  const t = location.pathname === U.cbase ? name + ' 찾기' : location.pathname === U.cdong ? name : '';
+  if (t) { document.title = document.title.replace(/^.*?(?= \|)/, t); const h = document.querySelector('.sub-top h1'); if (h) h.textContent = t; }
   return name;
 }
 

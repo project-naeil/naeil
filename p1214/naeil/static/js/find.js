@@ -793,7 +793,7 @@ addEventListener('load', () => {
   const GU = ['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구',
               '서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'];
   const posts = [...document.querySelectorAll('#postList .post')];
-  if (!posts.length) return;   // 커뮤니티 페이지가 아니면 건너뜀
+  if (!document.getElementById('postList')) return;   // 커뮤니티 페이지가 아니면 건너뜀 (글이 0개여도 구 목록 · 안내는 보여 줌)
   const empty = document.getElementById('postEmpty');
   const guSel = document.getElementById('guSel'), dongSel = document.getElementById('dongSel');
 

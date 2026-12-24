@@ -6,8 +6,8 @@ from . import views
 
 app_name = 'commute'
 urlpatterns = [
-    path('base/', views.base, name='base'),     # /commute/base/   기준점 설정
-    path('dong/', views.dong, name='dong'),     # /commute/dong/   통근 동네
-    path('value/', views.value, name='value'),  # /commute/value/  가성비 비교
-    path('near/', views.near, name='near'),     # /commute/near/   근처 매물
+    path('base/', views.base, name='base'),     # /commute/base/   통근 동네 찾기
+    path('dong/', views.dong, name='dong'),     # /commute/dong/   통근 동네 지도
+    path('value/', views.value, name='value'),  # /commute/value/  가성비 매물
+    path('near/', views.near, name='near'),     # /commute/near/   (합침) → /commute/value/
 ]

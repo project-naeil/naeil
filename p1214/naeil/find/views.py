@@ -9,12 +9,13 @@
 #  화면 내용은 JS 가 그림 : static/js/data.js (서울 동 예시 점수) + static/js/naeil.js (매물 예시 · 계산) + listing.js / detail.js
 #  CSS : static/css/naeil.css
 # =====================================================================
+import json
 import math
 from django.shortcuts import render, redirect
 from django.urls import reverse
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.conf import settings   # settings.SEOUL_API_KEY 처럼 .env 의 API 키를 꺼낼 때 사용
-from .models import Facility
+from .models import Facility, Listing
 
 
 def listing(request):
@@ -29,6 +30,15 @@ def detail(request, pk):
     """[추가] 매물 상세 : 기본 정보 · 숫자 4개 · 비용 · 귀갓길 · 등기부 분석 · 생활 편의 · 입주 전 진단
     지금 매물은 static/js/naeil.js 의 LISTINGS (예시 데이터) → 매물 모델을 만들면 여기서 get_object_or_404 로 꺼내기"""
     return render(request, 'detail.html', {'pk': pk})
+
+
+def listings_js(request):
+    """[추가 2026-12-24] DB 매물 → 자바스크립트 한 줄 (window.DB_LISTINGS = [...])
+    naeil.js 보다 먼저 불러와서, DB 에 매물이 한 건이라도 있으면 예시 매물 대신 씀"""
+    rows = [x.as_js() for x in Listing.objects.filter(is_active=True)]
+    res = HttpResponse(f'window.DB_LISTINGS = {json.dumps(rows)};', content_type='application/javascript; charset=utf-8')
+    res['Cache-Control'] = 'no-cache'   # 관리자에서 고치면 바로 보이게
+    return res
 
 
 def community(request):

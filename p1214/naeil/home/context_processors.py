@@ -26,14 +26,14 @@ MENU = [
         ('find:listing', '맞춤매물', True),
     ]},
     {'key': 'commute', 'en': 'MY LIFE', 'name': '생활맞춤', 'items': [
-        ('commute:base', '기준점 설정', True),
-        ('commute:dong', '통근 동네', False),
-        ('commute:value', '가성비 비교', False),
-        ('commute:near', '근처 매물', False),
+        # [수정 2026-12-24] 기준점 설정 + 통근 동네 → '통근 동네 찾기' / 가성비 비교 + 근처 매물 → '가성비 매물'
+        #   대학생은 '통학 동네 찾기', 그 외는 '가까운 동네 찾기' 로 보임 (static/js/store.js 의 stepName)
+        ('commute:base', '통근 동네 찾기', True),
+        ('commute:value', '가성비 매물', False),
     ]},
     {'key': 'recommend', 'en': 'MATCH', 'name': '동네궁합', 'items': [
         ('recommend:match', '동네궁합', True),
-        ('recommend:result', '결과 · 미리보기', False),
+        ('recommend:result', '자취생활 미리보기', False),
     ]},
     # [추가 2026-12-24] main 에 있던 구별비교 · 동별비교를 전체 메뉴(햄버거)에 다시 넣음 (헤더에도 보이게 하려면 False → True)
     {'key': 'compare', 'en': 'COMPARE', 'name': '구별비교', 'items': [

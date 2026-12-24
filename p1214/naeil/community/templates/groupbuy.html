@@ -15,5 +15,6 @@
 {% endblock %}
 
 {% block sub_js %}
+{{ items|json_script:"gbData" }}
 <script src="{% static 'js/community.js' %}"></script>
 {% endblock %}

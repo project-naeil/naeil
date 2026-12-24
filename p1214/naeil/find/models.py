@@ -1,6 +1,7 @@
 # =====================================================================
 # find/models.py : 🏠 동네찾기 DB 테이블
 # ---------------------------------------------------------------------
+#  Listing  : [추가 2026-12-24] 매물 (맨 아래)
 #  Facility : CCTV · 가로등 · 편의점 · 카페 · 세탁소 · 약국 ... 의 위치(위도 · 경도)
 #    → 맞춤매물 지도에서 누른 곳 반경 안 시설 개수를 셀 때 씀 (find/views.py 의 nearby)
 #  처음 naeil 프로젝트 home/models.py 의 Facility 를 그대로 옮김 (앱 이름만 home → find)
@@ -93,3 +94,59 @@ class Facility(models.Model):
         cls.objects.bulk_create(objs, batch_size=2000)   # = INSERT 를 2000줄씩 묶어서 한 번에 (하나씩 save() 보다 훨씬 빠름)
         print(f'{kind} : {len(objs)}건 저장 / {skip}건 건너뜀 (좌표 없음)')
         return len(objs)
+
+
+# =====================================================================
+# [추가 2026-12-24] 매물 표 : 맞춤매물 · 가성비 매물 · 매물 상세가 같이 씀
+#  - 넣는 곳 : 관리자 페이지 /admin/ → 매물
+#  - 한 건이라도 있으면 예시 매물은 모두 사라지고 여기 넣은 매물만 보임 (find/views.py 의 listings_js → static/js/naeil.js)
+#  - 시도 · 구 · 동 이름은 static/js/nation.js 와 같아야 지도에 보임 (예 : 서울 / 관악구 / 신림동)
+# =====================================================================
+class Listing(models.Model):
+    KIND = [(k, k) for k in ('월세', '전세')]
+    TYPE = [(t, t) for t in ('원룸', '투룸', '오피스텔', '빌라', '셰어하우스')]
+
+    sido = models.CharField('시도', max_length=10, default='서울')
+    gu = models.CharField('시군구', max_length=30)
+    dong = models.CharField('행정동', max_length=30)
+    kind = models.CharField('거래', max_length=5, choices=KIND, default='월세')
+    room_type = models.CharField('방 종류', max_length=10, choices=TYPE, default='원룸')
+    deposit = models.PositiveIntegerField('보증금 (만원)')
+    rent = models.PositiveIntegerField('월세 (만원)', default=0, help_text='전세면 0')
+    fee = models.PositiveIntegerField('관리비 (만원)', default=0)
+    area = models.PositiveIntegerField('면적 (㎡)')
+    floor = models.SmallIntegerField('층', default=1, help_text='반지하는 -1')
+    built = models.PositiveSmallIntegerField('준공 연도')
+    station = models.CharField('가까운 역', max_length=30, blank=True)
+    walk = models.PositiveSmallIntegerField('역까지 도보 (분)', default=0)
+    lat = models.FloatField('위도', null=True, blank=True, help_text='비워 두면 동네 가운데에 표시')
+    lng = models.FloatField('경도', null=True, blank=True)
+    # 등기부 확인 결과 → 등기 점수 (naeil.js 의 reg)
+    mortgage = models.PositiveIntegerField('근저당 (만원)', default=0)
+    market = models.PositiveIntegerField('매매 시세 (만원)')
+    owner_ok = models.BooleanField('소유자 확인됨', default=True)
+    seized = models.BooleanField('압류 있음', default=False)
+    trust = models.BooleanField('신탁 있음', default=False)
+    recent = models.BooleanField('최근 소유자 바뀜', default=False)
+    insurable = models.BooleanField('보증보험 가능', default=True)
+    direction = models.CharField('방향', max_length=10, blank=True)
+    road = models.PositiveIntegerField('큰길까지 (m)', default=0)
+    options = models.CharField('보안 · 옵션', max_length=100, blank=True)
+    note = models.CharField('메모', max_length=100, blank=True)
+    short_term = models.BooleanField('단기 계약 가능', default=False)
+    is_active = models.BooleanField('화면에 보이기', default=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = '매물'
+
+    def __str__(self):
+        return f'{self.sido} {self.gu} {self.dong} · {self.room_type} {self.deposit}/{self.rent}'
+
+    def as_js(self):
+        """static/js/naeil.js 의 매물 한 줄과 같은 모양"""
+        tags = (['셰어'] if self.room_type == '셰어하우스' else []) + (['단기'] if self.short_term else [])
+        return {'id': self.pk, 'sido': self.sido, 'gu': self.gu, 'dong': self.dong, 'kind': self.kind, 'type': self.room_type,
+                'dep': self.deposit, 'rent': self.rent, 'fee': self.fee, 'area': self.area, 'floor': self.floor, 'built': self.built,
+                'st': self.station or '가까운 역', 'walk': self.walk, 'lat': self.lat, 'lng': self.lng, 'mort': self.mortgage, 'market': self.market,
+                'f': {'owner': self.owner_ok, 'seize': self.seized, 'trust': self.trust, 'recent': self.recent, 'ins': self.insurable},
+                'dir': self.direction or '-', 'road': self.road, 'opt': self.options or '없음', 'note': self.note, 'tags': tags}

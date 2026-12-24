@@ -76,11 +76,11 @@
       </div>
     </div>
 
-    <!-- 2. 생활맞춤 : 기준점 설정 → 통근 동네 → 가성비 비교 → 근처 매물  (막대는 static/js/main.js 가 data-w % 만큼 늘림) -->
+    <!-- 2. 생활맞춤 : 통근 동네 찾기 → 지도에서 자세히 보기 → 가성비 매물  (막대는 static/js/main.js 가 data-w % 만큼 늘림) -->
     <div class="svc rev" data-reveal>
       <div class="svc-visual v2">
         <div class="mock-bars" id="bars">
-          <div class="mb-top">강남 · 역삼 출근 60분 안 <span>가성비 지수 · 예산 70만</span></div>
+          <div class="mb-top">강남 · 역삼 출근 60분 안 <span>가성비 지수 예시 · 예산 70만</span></div>
           <div class="mb-row"><span>대학동</span><div class="bar"><i data-w="94"></i></div><em>117</em></div>
           <div class="mb-row"><span>신림동</span><div class="bar"><i data-w="91"></i></div><em>114</em></div>
           <div class="mb-row"><span>봉천동</span><div class="bar"><i data-w="91"></i></div><em>114</em></div>
@@ -126,10 +126,10 @@
 <section class="stats-sec">
   <div class="wrap">
     <h2 data-reveal>청년 자취에 필요한 공공데이터를 모아<br/>동네의 하루를 숫자로 보여드려요</h2>
-    <!-- ★ 숫자는 실제 넣은 데이터 개수에 맞춰 data-to 를 고치기 (지금은 서울 DB + 기준점 예시 기준) -->
-    <div class="stats" data-reveal>
+    <!-- 행정동 = nation.js + data.js 개수 / 학교 · 회사 = places.js + PLACES 개수 (목록을 바꾸면 data-to 도 고치기) -->
+    <div class="stats{% if not facility_cnt %} three{% endif %}" data-reveal>
       <div class="stat"><strong><span class="count" data-to="3554">0</span><small>개 동</small></strong><p>생활만족도를 계산한 행정동</p></div>
-      <div class="stat"><strong><span class="count" data-to="12800">0</span><small>건</small></strong><p>CCTV · 보안등 · 편의시설 · 실거래 데이터</p></div>
+      {% if facility_cnt %}<div class="stat"><strong><span class="count" data-to="{{ facility_cnt }}">0</span><small>건</small></strong><p>CCTV · 보안등 · 편의시설 위치 데이터</p></div>{% endif %}   {# find 앱의 Facility DB 개수 #}
       <div class="stat"><strong><span class="count" data-to="194">0</span><small>곳</small></strong><p>이름으로 찾을 수 있는 학교 · 회사</p></div>
       <div class="stat"><strong><span class="count" data-to="6">0</span><small>가지</small></strong><p>통근 · 편의 · 안전 · 여가 · 가성비 · 자연</p></div>
     </div>

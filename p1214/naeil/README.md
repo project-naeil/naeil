@@ -25,12 +25,31 @@ python -m venv .venv
 | 자동완성 | 학교 · 회사 이름(초성도 됨), 맞춤매물 구 · 동 검색 | `static/js/suggest.js` · `places.js` (학교 100 · 회사 77곳, 대략 좌표) |
 | 통근 · 통학 동네 지도 | 추천 동네를 지도에 순위 핀으로 표시, 표와 같이 반응. 2단계 이름이 직장인 · 대학생에 따라 바뀜 | `static/js/dongmap.js` · `store.js` 의 `stepName` |
 | 전국 기준 | 모든 지도 · 검색 · 동네 추천이 17개 시·도 3,554개 동 기준. 서울 밖 점수 · 시세 · 매물은 서울 동네를 본뜬 예시 | `static/js/nation.js` · `naeil.js` · `board/migrations/0003_nationwide_faq.py` |
+| **기준점 설정 + 통근 동네 → 통근 동네 찾기** | 기준을 고르면 같은 화면에 조건에 맞는 동네가 바로 나옴. 대학생은 통학 동네 찾기, 그 외는 가까운 동네 찾기. '내 동네 후보 N곳 펼쳐보기' 버튼 → 지도 `/commute/dong/` | `commute/` · `static/js/commute.js` · `store.js` 의 `stepName` |
+| 마이페이지에 저장 | 회사 · 학교, 이동수단, 하루 이동비, 예산을 회원별로 DB 에 저장 · 불러오기 · 지우기 | `member/models.py` 의 `LifeProfile` · `member/views.py` 의 `life` |
+| 하루 이동비 입력 | 이동수단별 하루 금액(원) × 한 달 이동일로 교통비 계산. 비우면 거리로 추정 | `naeil.js` 의 `fare` |
+| **가성비 비교 + 근처 매물 → 가성비 매물** | 그래프 · TOP 3 아래 근처 매물 3개, '매물 더보기' 로 6개씩 | `commute.js` 의 `value` · `near` (`/commute/near/` 는 자동 이동) |
+| 결과 · 미리보기 → 자취생활 미리보기 | 이름 변경 | `home/context_processors.py` |
+| 초록 테두리 선 | 마우스를 올리거나 누를 때 나오던 선을 전체 페이지에서 뺌 | `static/css/common.css` 맨 아래 |
 | 실행 | `start.bat` · `.env.example` 추가 | |
 
 - 앱 폴더 · 주소는 `commute` 그대로예요. 화면 이름만 `home/context_processors.py` 의 `MENU` 에서 바꿨어요.
 - `static/images/life/` 의 사진 17장은 Nano Banana 3 로 만든 예시 이미지예요. 실제 매물 사진이 아니에요.
-- 매물 전국 35,081건(서울 10,034건) · 점수 · 시세 · 이동 시간은 **예시 데이터**예요 (`naeil.js` 의 `allSeoul` · `allHomes`). 지도 경계는 통계청 SGIS · vuski/admdongkor (CC BY 4.0) 이고 출처 표시를 지우면 안 돼요.
+- 매물 전국 35,074건(서울 10,034건) · 점수 · 시세 · 이동 시간은 **예시 데이터**예요 (`naeil.js` 의 `allSeoul` · `allHomes`). 지도 경계는 통계청 SGIS · vuski/admdongkor (CC BY 4.0) 이고 출처 표시를 지우면 안 돼요.
 - 제휴 · 유료 버튼은 안내 창만 열려요. 신청 · 결제 기능은 없어요.
+
+### DB 에 넣을 칸 (예시를 지우고 비워 둔 곳)
+관리자 페이지 `/admin/` 에서 넣으면 화면에 바로 나와요. 비어 있으면 '아직 없어요' 안내가 보여요.
+
+| 관리자 메뉴 | 보이는 곳 | 모델 |
+|---|---|---|
+| 매물 | 맞춤매물 · 가성비 매물 · 매물 상세. **한 건이라도 넣으면 예시 매물은 모두 사라져요** | `find/models.py` 의 `Listing` |
+| 게시글 | 동네 이야기 · 학교 · 회사 글 (`학교 · 회사 방` 칸을 적으면 그 방) | `community/models.py` 의 `Post` |
+| 자취생 공구 · 우리동네 소식 | 커뮤니티 | `community/models.py` 의 `GroupBuy` · `News` |
+| 시설 위치 | 메인 숫자 칸 · 매물 상세 | `find/models.py` 의 `Facility` |
+
+- 뺀 예시 : 동네 이야기 글 8개, 학교 · 회사 글, 공구 3개, 소식 6개, 메인의 '12,800건', 서울 밖 손으로 적은 동네 · 매물 7개씩
+- 남긴 예시 : 매물 · 동네 점수 · 시세 (지도와 계산에 필요해서 DB 를 넣기 전까지 씀)
 
 ## 시설 데이터 · 관리자
 ```powershell
@@ -116,7 +135,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 | 메뉴 | 하위 페이지 | 주소 | 파일 |
 |---|---|---|---|
 | 맞춤매물 | 전국 지도 · 매물 상세 | /find/listing/ · /find/listing/3/ | find/templates/listing.html · detail.html, static/js/listing.js · detail.js |
-| 생활맞춤 (새 앱 `commute`) | 기준점 찾기 · 통근 동네 · 가성비 동네 · 근처 매물 | /commute/base/ · dong/ · value/ · near/ | commute/templates/commute_○○.html, static/js/commute.js |
+| 생활맞춤 (새 앱 `commute`) | 통근 동네 찾기 · 지도 · 가성비 매물 | /commute/base/ · dong/ · value/ | commute/templates/commute_○○.html, static/js/commute.js |
 | 동네궁합 | 테스트 · 결과 · 미리보기 | /recommend/match/ · result/ | static/js/recommend.js |
 | 자취 가이드 | 계약·입주 체크 · 전세 자가진단 · 피해 대처 · **청년 지원** | /guide/… · /guide/youth/ | guide/templates/youth.html |
 | 커뮤니티 | 동네 이야기(+ 우리동네 소식) · **학교 · 회사 글** · 자취생 공구 | /community/story/ · board/ · groupbuy/ | static/js/community.js |
@@ -126,7 +145,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 - **동네궁합 나의 하루 7문항** : 맨 앞 '직장인 / 대학생' 에 따라 회사 ↔ 학교, 야근 ↔ 수업 · 알바 질문으로 바뀜. 고른 회사 · 학교가 있는 지역의 동네만 비교
 - **기준점** (업무지구 9 · 대학 8) : `static/js/naeil.js` 의 `PLACES`
 - **서울 밖 동네** : data.js 는 서울만 있어서 `nation.js` 의 전국 동 이름 · 위치에 서울 동네 점수를 본떠 채운 예시 → 전국 데이터를 넣으면 진짜 점수로 바꾸기
-- **매물 22개** (서울 15 · 부산 3 · 대구 2 · 대전 2) : `naeil.js` 의 `LISTINGS` (`tags` : 단기 · 셰어)
+- **매물** : DB(`find/models.py` 의 `Listing`)가 비어 있을 때만 `naeil.js` 의 예시를 씀
 - **가성비 지수** = (생활만족도 ÷ 한 달 비용) ÷ 60분 안 동네 평균 × 100
 - 우리동네 소식 페이지(/community/news/)는 동네 이야기 오른쪽 칸으로 합침 (예전 주소는 그쪽으로 보냄)
 - 생활만족도 계산(`weightsOf` · `scoreOf`)은 테스트 결과와 생활맞춤이 같이 쓰도록 `naeil.js` 로 옮김
