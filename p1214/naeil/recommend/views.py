@@ -11,6 +11,13 @@ from django.shortcuts import render
 
 
 def match(request):
-    """동네궁합테스트 : 성향 질문 → 동네 MBTI 유형 + 싫은 조건으로 거른 뒤 잘 맞는 동네 TOP 5
-    ?start=filter 로 들어오면 성향 질문을 건너뛰고 거르기부터 (JS 가 처리)"""
+    """동네궁합테스트 : [수정 2026-12] 나의 하루 6 → 성향 질문 8 → 이건 싫어요 7
+    ?start=filter 로 들어오면 성향 질문을 건너뛰고 / ?step=filter 면 지난 답은 두고 거르기만 다시 (JS 가 처리)
+    다 답하면 답을 브라우저에 저장하고 결과 페이지(result)로 이동"""
     return render(request, 'match.html')
+
+
+def result(request):
+    """[추가] 결과 · 자취생활 미리보기 : 동네 MBTI + 남은 동네 TOP 5 + 고른 동네의 생활만족도 · 하루 미리보기 · AI 생활분석
+    ?dong=관악구 신림동 으로 들어오면 그 동네 미리보기 (매물 상세의 '이 동네 자취생활 미리보기')"""
+    return render(request, 'result.html')

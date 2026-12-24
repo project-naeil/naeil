@@ -48,6 +48,10 @@ INSTALLED_APPS = [
     'recommend',   # 🎯 추천 : 동네궁합테스트                        주소 /recommend/
     'board',       # 💬 소통창구 : Q&A · 공지사항 · 자주묻는질문 · 고객센터  주소 /board/
     'etc',         # 📄 ETC : 이용약관 · 개인정보처리방침 · 데이터출처     주소 /etc/
+    'guide',       # [추가] 📘 자취 가이드 : 계약·입주 체크 · 전세 자가진단 · 피해 대처   주소 /guide/
+    'community',   # [추가] 💬 커뮤니티 : 동네 이야기 · 자취생 공구 · 우리동네 소식      주소 /community/
+    'wish',        # [추가] ♡ 찜 목록 : 찜한 매물 · 비교함 · 비교 기록              주소 /wish/
+    'commute',     # [추가] 🧭 생활맞춤 : 기준점 설정 · 통근 동네 · 가성비 비교 · 근처 매물   주소 /commute/
 ]
 
 MIDDLEWARE = [

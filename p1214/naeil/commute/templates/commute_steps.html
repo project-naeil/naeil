@@ -1,0 +1,5 @@
+{# commute/templates/commute_steps.html : 생활맞춤 단계 표시 (탭 대신)  [수정 2026-12-24] 4단계 → 2단계  사용법 {% include 'commute_steps.html' with step=1 %} #}
+<nav class="cm-steps two" aria-label="생활맞춤 단계"><div class="wrap">
+  <a href="{% url 'commute:base' %}"{% if step == 1 %} class="on" aria-current="step"{% endif %}><span><b>통근 동네 찾기</b><small>기준을 정하고 시간 안 동네 보기</small></span></a>
+  <a href="{% url 'commute:value' %}"{% if step == 2 %} class="on" aria-current="step"{% endif %}><span><b>가성비 매물</b><small>예산 안 동네와 근처 매물</small></span></a>
+</div></nav>

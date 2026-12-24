@@ -51,7 +51,7 @@
 .rent-list em.cheap { color: var(--good); } .rent-list em.exp { color: var(--bad); }
 .rp-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .rp-links a { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-weight: 700; }
-.rp-links a:hover { border-color: var(--main); color: var(--main-dark); }
+.rp-links a:hover { border-color: #b7c1bc; color: var(--main-dark); }
 .rp-mbti { margin-top: 20px; text-align: center; font-size: 14px; color: var(--sub); }
 .rp-mbti a { font-weight: 800; color: var(--main-dark); }
 .center-seg { display: flex; width: max-content; margin: 26px auto 0; }
@@ -61,7 +61,7 @@
 .cp-popular { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; }
 .cp-popular small { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 4px; }
 .cp-popular button { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); }
-.cp-popular button:hover { border-color: var(--main); color: var(--main-dark); }
+.cp-popular button:hover { border-color: #b7c1bc; color: var(--main-dark); }
 .cp-empty { margin-top: 40px; text-align: center; color: var(--muted); }
 .cp-top { display: grid; grid-template-columns: 1fr 180px 1fr; gap: 14px; margin-top: 30px; align-items: stretch; }
 .cp-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px; border-radius: 18px; background: #fff; border: 2px solid var(--line); }
@@ -103,7 +103,7 @@
 .gp-best em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); }
 .gp-others { display: flex; flex-wrap: wrap; gap: 6px; }
 .gp-others a { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--sub); }
-.gp-others a:hover { border-color: var(--main); color: var(--main-dark); }
+.gp-others a:hover { border-color: #b7c1bc; color: var(--main-dark); }
 .cp-pick select, .cp-pick input { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 14px; }
 
 /* ---------- 반응형 ---------- */
@@ -165,7 +165,7 @@
 .tr-crit .src-list { font-size: 12px; }
 
 /* ---------- 반응형 ---------- */
-@media (max-width: 1000px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } .tr-layout { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } .tr-layout { grid-template-columns: minmax(0, 1fr); } }   /* [수정] 1fr 은 표 너비보다 안 줄어들어 모바일에서 옆으로 넘쳤음 → minmax(0, 1fr) */
 @media (max-width: 640px) { .theme-grid, .podium-row { grid-template-columns: 1fr; } }
 
 /* ---------- 3. 부동산 바로가기 (처음 프로젝트 ranking.html) ---------- */
@@ -176,7 +176,7 @@
 .estate-box h3 small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 6px; }
 .estate-links { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .estate-links a { display: block; padding: 16px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; transition: .2s; }
-.estate-links a:hover { border-color: var(--main); background: var(--main-soft); }
+.estate-links a:hover { border-color: #b7c1bc; background: var(--main-soft); }
 .estate-links b { display: block; font-size: 15px; font-weight: 800; color: var(--text); }
 .estate-links span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
 @media (max-width: 900px) { .estate-links { grid-template-columns: repeat(2, 1fr); } }

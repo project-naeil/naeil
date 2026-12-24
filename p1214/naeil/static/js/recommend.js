@@ -1,174 +1,195 @@
 /* =====================================================================
-   내일의 집 - [🎯 추천] static/js/recommend.js
-   동네궁합테스트 (recommend/templates/match.html) = 동네 MBTI + 안 맞는 동네 거르기
-   처음 naeil 프로젝트 static/js/recommend.js 를 그대로 옮김 (주소만 window.URLS 로 바꿈)
-   ※ static/js/data.js 다음에 불러와야 함 (window.DR 의 서울 전체 동 점수를 씀)
+   내일의 집 - [🎯 동네궁합테스트] static/js/recommend.js
    ---------------------------------------------------------------------
-   이 파일의 기본 패턴
-     const box = byId('rcBox');          // 1) html 에서 빈 칸을 id 로 찾기
-     if (box) { box.innerHTML = `...`; } // 2) 그 칸이 있는 페이지에서만 HTML 을 만들어 넣기
-   ★ 화면 글자를 바꾸고 싶으면 : 백틱(`) 안의 한글을 그대로 고치면 돼요 (${ } 안은 계산되는 값)
-   ★ 수정 포인트 : 아래 설명 참고 (질문 · 유형 · 거르기 기준)
+   동네궁합테스트 (recommend/templates/match.html)   : 질문지
+   결과 · 미리보기 (recommend/templates/result.html) : 결과 + 자취생활 미리보기
+   ※ data.js → naeil.js 다음에 불러와야 함 (서울 전체 동 점수 + 나의 하루 질문 · 출근 시간 계산)
+   ---------------------------------------------------------------------
+   [수정 2026-12] 예전 질문지(성향 8 + 이건 싫어요 7)는 그대로 두고, 맨 앞에 '나의 하루' 6문항을 넣음
+     1단계 나의 하루 6개      → 생활 프로필 (출근지 · 도착 시각 · 수단 · 늦은 귀가 · 재택 · 취미)
+     2단계 성향 질문 8개       → 동네 MBTI 16유형 (질문은 static/js/naeil.js 의 MB_QS)
+     3단계 '이건 싫어요' 7개   → 안 맞는 동네를 빼고 남은 동네만 (FQ, 예전 그대로)
+     끝나면 답을 Store(브라우저)에 저장하고 결과 페이지로 이동 → 맞춤매물 · 매물 상세의 출근 시간 · 교통비에도 쓰임
+   [수정 2026-12 · 3차] 나의 하루가 7문항으로 (맨 앞 '직장인 / 대학생' → 회사 ↔ 학교, 야근 ↔ 수업 · 알바로 질문이 바뀜)
+     답한 회사 · 학교가 있는 지역(서울 · 부산 · 대구 · 대전)의 동네만 비교함
+     테스트를 끝내도 기준점 설정에서 고친 값(prof)은 그대로 씀
+   [수정 2026-12-24] PDF '생활 취향으로 시작하는 추천' 에 맞춤 : 생활 취향 3개(사진 보기, naeil.js 의 TASTE) + 생활 조건 7개(FQ)
+     나의 하루 7문항(회사 · 학교 · 시각 · 수단)은 '생활맞춤 > 기준점 설정' 으로 옮겨서 두 번 묻지 않음
+     '조건만 고르기' = 취향 3개를 건너뛰고 생활 조건 7개만
+   ★ 수정 포인트
+     - 취향 질문 · 사진    : naeil.js 의 TASTE
+     - 거르기 질문 · 기준  : FQ  (예전 그대로)
+     - 유형별 크게 볼 점수 : WEIGHT (예전 그대로) + 생활패턴 가중치 LIFE_W
+     - 추천 개수           : TOP_N
 ===================================================================== */
 (() => {
-if (!window.DR) return;
-// data.js 에서 필요한 것만 꺼내기 (파이썬 from data import ... 와 같은 역할)
-const { byId, esc, TH, DONGS, N, dongUrl, cmpUrl } = window.DR;
-const URLS = window.URLS || {};   // base.html 에서 만든 주소 목록
+if (!window.DR || !window.NE) return;
+const { byId, esc, TH } = window.DR;
+const NE = window.NE;
+const TOP_N = 5;
+
+/* ---------- 3단계 : 안 맞는 동네 거르기 (예전 그대로) ---------- */
+const ALL_FQ = [
+  { id: 'night', on: d => d.pct.safe, icon: '🌙', why: '밤길 불안', q: '밤길이 불안한 동네는 빼 드릴까요?', sub: 'CCTV · 가로등 · 지구대로 본 안심 귀가 점수가 서울 하위 30%인 곳',
+    opts: [['네, 빼 주세요', d => d.pct.safe > 70], ['상관없어요', null]] },
+  { id: 'subway', on: d => d.m.subway != null, icon: '🚇', why: '역이 멀어요', q: '지하철역까지 몇 분까지 걸을 수 있어요?', sub: '동네 중심에서 가장 가까운 역까지 (걸음 1분 = 80m)',
+    opts: [['10분 넘으면 빼기', d => d.m.subway > 800], ['15분 넘으면 빼기', d => d.m.subway > 1200], ['상관없어요', null]] },
+  { id: 'rent', on: d => d.m.monthly != null, icon: '💸', why: '예산 초과', q: '월세는 얼마까지 낼 수 있어요?', sub: '동네 월세 중간값이 예산보다 비싸면 빼요',
+    opts: [['50만원까지', d => d.m.monthly > 50], ['60만원까지', d => d.m.monthly > 60], ['70만원까지', d => d.m.monthly > 70], ['상관없어요', null]] },
+  { id: 'loud', on: d => d.pct.conv, icon: '🍻', why: '시끄러운 번화가', q: '밤늦게까지 북적이는 번화가는요?', sub: '편의점 · 카페가 가장 몰린 서울 상위 10% 동네',
+    opts: [['싫어요, 빼 주세요', d => d.pct.conv <= 10], ['상관없어요', null]] },
+  { id: 'conv', on: d => d.pct.conv, icon: '🏪', why: '편의시설 부족', q: '편의점 · 세탁소가 멀면 곤란한가요?', sub: '생활 편의 점수가 서울 하위 25%인 곳',
+    opts: [['네, 빼 주세요', d => d.pct.conv > 75], ['상관없어요', null]] },
+  { id: 'green', on: d => d.pct.green, icon: '🌳', why: '공원 부족', q: '공원 · 산책길이 가까이 있어야 하나요?', sub: '숲세권 점수가 서울 하위 25%인 곳',
+    opts: [['네, 빼 주세요', d => d.pct.green > 75], ['상관없어요', null]] },
+  { id: 'pet', on: d => d.pct.pet, icon: '🐾', why: '반려동물 여건', q: '반려동물과 같이 살 건가요?', sub: '동물병원 · 산책 여건이 서울 하위 25%인 곳을 빼요',
+    opts: [['네, 빼 주세요', d => d.pct.pet > 75], ['아니요', null]] },
+];
+const FQ = ALL_FQ.filter(q => window.DR.DONGS.some(q.on));   // 데이터가 있는 조건만 물어봄
+const ruleOf = (q, i) => (i == null ? null : q.opts[i][1]);
+const reasonsOf = (d, f, except) => FQ.filter(q => q.id !== except && ruleOf(q, f[q.id]) && ruleOf(q, f[q.id])(d)).map(q => q.why);
+
+/* ---------- 점수 가중치 · 생활만족도 계산 : 생활맞춤 페이지도 같이 써서 static/js/naeil.js 로 옮김 ---------- */
+const { WEIGHT, LBL, weightsOf, scoreOf } = NE;
+const grade = s => s >= 75 ? '아주 잘 맞아요' : s >= 62 ? '잘 맞아요' : s >= 50 ? '보통이에요' : '신중히 보세요';
 
 /* =====================================================================
-   동네궁합테스트 (/recommend/match/) = 동네 MBTI + 안 맞는 동네 거르기 + TOP 5 추천
-   ← 처음 프로젝트 '맞춤 동네 찾기'(/recommend/) 를 그대로 옮김
-   ---------------------------------------------------------------------
-   예전 : 맞춤 추천(중요도 질문 7개)과 동네 MBTI(/mbti/)가 따로 있었음 → 비슷한 질문을 두 번 하게 돼서 하나로 합침
-   지금 흐름
-     1단계 성향 질문 8개 (둘 중 하나)        → 동네 MBTI 16유형  (어떤 점수를 크게 볼지 = WEIGHT)
-     2단계 '이건 싫어요' 거르기 질문 7개      → 안 맞는 동네를 빼고 남은 동네만 (FQ)
-     결과 : 내 유형 + 남은 동네 중 잘 맞는 TOP 5 + 걸러진 동네와 이유
-   '안 맞는 동네만 거르기' 버튼 (/recommend/match/?start=filter) 은 1단계를 건너뛰고 2단계부터 (이때 순위는 종합 점수로)
-   ★ 수정 포인트
-     - 성향 질문 8개           : MB_QS ([축, 질문, 왼쪽 답, 오른쪽 답])
-     - 유형 이름 · 설명         : ADJ · NOUN · DESC
-     - 유형별 크게 볼 점수      : WEIGHT (예: H 는 슬세권 점수를 2배로 봄)
-     - 거르기 질문 · 기준       : FQ (opts 한 줄 = [버튼 글자, 빼는 조건 함수 또는 null(안 뺌)])
-          d.pct.safe > 70  = 안심 귀가 점수가 서울 하위 30% / d.m.subway = 역까지 m / d.m.monthly = 월세 중간값(만원)
-     - 추천 개수 (TOP 5)        : result 의 .slice(0, 5)
+   1. 질문지 (match.html)
 ===================================================================== */
 const rcBox = byId('rcBox');
 if (rcBox) {
-  /* ---------- 1단계 : 성향 질문 (예전 동네 MBTI) ---------- */
-  // [축, 질문, 왼쪽 답, 오른쪽 답] : 왼쪽을 고르면 축의 앞 글자(H), 오른쪽은 뒤 글자(Q)
-  const MB_QS = [
-    ['H', '금요일 밤에 나는', '동네 술집 · 카페에서 사람 구경', '집에서 조용히 넷플릭스'],
-    ['T', '약속이 생기면', '지하철 타고 어디든 간다', '동네 안에서 해결하는 게 좋다'],
-    ['B', '집을 고를 때 더 중요한 건', '한 푼이라도 싼 월세', '조금 비싸도 살기 좋은 곳'],
-    ['G', '주말 오후에 하고 싶은 건', '미용실 · 쇼핑으로 리프레시', '공원 산책으로 리프레시'],
-    ['H', '집 앞 골목이', '북적북적 활기찬 게 좋다', '한적하고 조용한 게 좋다'],
-    ['T', '출근길에 참을 수 있는 건', '사람 많은 지하철 30분', '마을버스 타고 20분'],
-    ['B', '남는 돈이 생기면', '저축이 먼저', '생활 만족이 먼저'],
-    ['G', '동네에 하나만 더 생긴다면', '올리브영', '큰 공원'],
-  ];
-  const AX = { H: ['H', 'Q'], T: ['T', 'W'], B: ['B', 'P'], G: ['G', 'N'] };
-  const ADJ = { HT: '도심 효율', HW: '골목 탐험', QT: '칼퇴 귀가', QW: '동네 산책' };
-  const NOUN = { BG: '알뜰 멋쟁이', BN: '실속 자연인', PG: '관리왕', PN: '힐링 추구러' };
-  const DESC = {
-    H: '사람 많고 활기찬 동네에서 에너지를 얻어요', Q: '조용하고 한적한 동네에서 쉬는 걸 좋아해요',
-    T: '역 가까운 게 최우선, 어디든 빨리 가고 싶어요', W: '동네 안에서 걸어서 생활하는 걸 좋아해요',
-    B: '같은 조건이면 무조건 싼 곳', P: '돈을 조금 더 내도 생활의 질이 중요해요',
-    G: '꾸미고 관리하는 게 즐거워요', N: '자연 속에서 쉬는 게 진짜 휴식이에요',
-  };
-  // 유형별 테마 가중치 → 어울리는 동네 (키는 data.js THEMES 의 k)
-  const WEIGHT = { H: { conv: 2 }, Q: { safe: 2 }, T: { commute: 2 }, W: { conv: 1, green: 1 }, B: { afford: 2 }, P: { total: 2 }, G: { beauty: 2 }, N: { green: 2, pet: 1 } };
-  const nameOf = code => `${ADJ[code[0] + code[1]]} ${NOUN[code[2] + code[3]]}`;
-  const ALL_TYPES = ['H', 'Q'].flatMap(a => ['T', 'W'].flatMap(b => ['B', 'P'].flatMap(c => ['G', 'N'].map(d => a + b + c + d))));
-  if (byId('mbTypes')) byId('mbTypes').innerHTML = ALL_TYPES.map(c => `<li><b>${c}</b>${nameOf(c)}</li>`).join('');
+  let mode = 'full', step = 0, a = {};
+  const seqOf = m => [...(m === 'full' ? NE.TASTE.map((_, i) => ['t', i]) : []), ...FQ.map((_, i) => ['f', i])];
 
-  /* ---------- 2단계 : 안 맞는 동네 거르기 (새로 추가) ---------- */
-  // opts 한 줄 = [버튼 글자, 빼는 조건(동네 d 를 받아서 true 면 뺌) 또는 null(안 뺌)]
-  // why = 결과 화면 '걸러진 이유'에 보이는 짧은 말
-  // ★ 기준은 예시 데이터 기준이라, 진짜 데이터가 생기면 숫자(70, 800 ...)만 맞춰 주면 됨
-  const FQ = [
-    { id: 'night', icon: '🌙', why: '밤길 불안', q: '밤길이 불안한 동네는 빼 드릴까요?', sub: 'CCTV · 가로등 · 지구대로 본 안심 귀가 점수가 서울 하위 30%인 곳',
-      opts: [['네, 빼 주세요', d => d.pct.safe > 70], ['상관없어요', null]] },
-    { id: 'subway', icon: '🚇', why: '역이 멀어요', q: '지하철역까지 몇 분까지 걸을 수 있어요?', sub: '동네 중심에서 가장 가까운 역까지 (걸음 1분 = 80m)',
-      opts: [['10분 넘으면 빼기', d => d.m.subway > 800], ['15분 넘으면 빼기', d => d.m.subway > 1200], ['상관없어요', null]] },
-    { id: 'rent', icon: '💸', why: '예산 초과', q: '월세는 얼마까지 낼 수 있어요?', sub: '동네 월세 중간값이 예산보다 비싸면 빼요',
-      opts: [['50만원까지', d => d.m.monthly > 50], ['60만원까지', d => d.m.monthly > 60], ['70만원까지', d => d.m.monthly > 70], ['상관없어요', null]] },
-    { id: 'loud', icon: '🍻', why: '시끄러운 번화가', q: '밤늦게까지 북적이는 번화가는요?', sub: '편의점 · 카페가 가장 몰린 서울 상위 10% 동네',
-      opts: [['싫어요, 빼 주세요', d => d.pct.conv <= 10], ['상관없어요', null]] },
-    { id: 'conv', icon: '🏪', why: '편의시설 부족', q: '편의점 · 세탁소가 멀면 곤란한가요?', sub: '생활 편의 점수가 서울 하위 25%인 곳',
-      opts: [['네, 빼 주세요', d => d.pct.conv > 75], ['상관없어요', null]] },
-    { id: 'green', icon: '🌳', why: '공원 부족', q: '공원 · 산책길이 가까이 있어야 하나요?', sub: '숲세권 점수가 서울 하위 25%인 곳',
-      opts: [['네, 빼 주세요', d => d.pct.green > 75], ['상관없어요', null]] },
-    { id: 'pet', icon: '🐾', why: '반려동물 여건', q: '반려동물과 같이 살 건가요?', sub: '동물병원 · 산책 여건이 서울 하위 25%인 곳을 빼요',
-      opts: [['네, 빼 주세요', d => d.pct.pet > 75], ['아니요', null]] },
-  ];
-
-  /* ---------- 질문 순서 · 답 ---------- */
-  let mode = 'full', seq = [], step = 0;
-  const pick = [];          // 1단계 답 (H/Q ...)
-  const fa = {};            // 2단계 답 : { night: 0, rent: 2 ... } (opts 몇 번째를 골랐는지)
-  const ruleOf = (q, i) => (i == null ? null : q.opts[i][1]);
-  // 지금까지 고른 거르기 조건으로 걸러지는 이유 목록 (except : 미리보기 할 때 지금 질문은 빼고 계산)
-  const reasonsOf = (d, except) => FQ.filter(q => q.id !== except && ruleOf(q, fa[q.id]) && ruleOf(q, fa[q.id])(d)).map(q => q.why);
-  const leftCount = (extraQ, extraRule) => DONGS.filter(d => !reasonsOf(d, extraQ && extraQ.id).length && !(extraRule && extraRule(d))).length;
-
-  function start(m) {
-    mode = m; step = 0; pick.length = 0; Object.keys(fa).forEach(k => delete fa[k]);
-    seq = [...(m === 'full' ? MB_QS.map((_, i) => ['mb', i]) : []), ...FQ.map((_, i) => ['f', i])];
+  function start(m, keep) {
+    mode = m; step = 0;
+    a = keep ? JSON.parse(JSON.stringify(keep)) : { taste: [], f: {} };
+    if (keep) step = seqOf(m).findIndex(([k]) => k === 'f');   // 거르기 조건만 다시
     byId('rcIntro').hidden = true; rcBox.hidden = false; ask();
   }
   function ask() {
-    const [kind, i] = seq[step];
-    const mbN = mode === 'full' ? MB_QS.length : 0;
+    const seq = seqOf(mode), [kind, i] = seq[step];
     const prog = `<div class="rc-prog"><i style="width:${step / seq.length * 100}%"></i></div>`;
     const back = step ? '<button class="rc-back">‹ 이전 질문</button>' : '';
-    if (kind === 'mb') {
-      const [, q, a, b] = MB_QS[i];
-      rcBox.innerHTML = `${prog}<p class="rc-step">1단계 · 나의 동네 성향 <small>${i + 1} / ${MB_QS.length}</small></p>
-        <h2 class="rc-q">${q}</h2><div class="mb-opts"><button data-v="0">${a}</button><button data-v="1">${b}</button></div>${back}`;
-      rcBox.querySelectorAll('.mb-opts button').forEach(btn => btn.onclick = () => { pick[i] = AX[MB_QS[i][0]][+btn.dataset.v]; next(); });
+    let head, title, sub = '', opts;
+    const me = NE.profile().p, region = `${NE.W(me.place).n} 60분 안`, pool = NE.around(me);   // 생활맞춤에서 고른 회사 · 학교에서 60분 안 동네 (전국)
+    if (kind === 't') {
+      const q = NE.TASTE[i];
+      head = `나의 생활 취향 <small>${i + 1}/${NE.TASTE.length}</small>`; title = q.q;
+      opts = q.opts.map(([t, img], k) => `<button data-k="${k}" class="${a.taste[i] === k ? 'on' : ''}"><img src="${URLS.img}${img}.webp" alt="" width="442" height="246"><span>${t}</span></button>`);
     } else {
-      const q = FQ[i], before = leftCount(q);
-      rcBox.innerHTML = `${prog}<p class="rc-step">${mode === 'full' ? '2단계 · ' : ''}이건 싫어요 <small>${i + 1} / ${FQ.length}</small></p>
-        <div class="fq-left"><span>남은 동네</span><b>${before}</b><small>/ ${N}곳</small><div class="fq-bar"><i style="width:${before / N * 100}%"></i></div></div>
-        <h2 class="rc-q">${q.icon} ${q.q}</h2><p class="rc-sub">${q.sub}</p>
-        <div class="rc-opts fq-opts">${q.opts.map(([label, rule], k) => {
-          const after = rule ? leftCount(q, rule) : before, cut = before - after;
-          return `<button data-k="${k}" class="${fa[q.id] === k ? 'on' : ''}" ${rule && !after ? 'disabled' : ''}>${label}
-            <small>${!rule ? '빼지 않아요' : !after ? '남는 동네가 없어요' : `${cut}곳 빠져요`}</small></button>`;
-        }).join('')}</div>${back}`;
-      rcBox.querySelectorAll('.fq-opts button').forEach(btn => btn.onclick = () => { fa[q.id] = +btn.dataset.k; next(); });
+      const q = FQ[i], before = pool.filter(d => !reasonsOf(d, a.f, q.id).length).length;
+      head = `포기하기 힘든 조건 <small>${i + 1}/${FQ.length}</small>`; title = q.q;
+      sub = `${q.sub} · ${region} 동네 중 남은 곳 <b>${before}</b> / ${pool.length}곳`;
+      opts = q.opts.map(([t, rule], k) => {
+        const after = rule ? pool.filter(d => !reasonsOf(d, a.f, q.id).length && !rule(d)).length : before;
+        return `<button data-k="${k}" class="${a.f[q.id] === k ? 'on' : ''}" ${rule && !after ? 'disabled' : ''}>${t}<small>${!rule ? '빼지 않아요' : !after ? '남는 동네가 없어요' : `${before - after}곳 빠져요`}</small></button>`;
+      });
     }
+    rcBox.innerHTML = `${prog}<p class="rc-step">${head}</p><h2 class="rc-q" tabindex="-1">${title}</h2>${sub ? `<p class="rc-sub">${sub}</p>` : ''}<div class="rc-opts${kind === 't' ? ' pics' : ''}">${opts.join('')}</div>${back}`;
+    rcBox.querySelector('.rc-q').focus({ preventScroll: true });
+    rcBox.querySelectorAll('.rc-opts button').forEach(btn => btn.onclick = () => {
+      const k = +btn.dataset.k;
+      if (kind === 't') a.taste[i] = k; else a.f[FQ[i].id] = k;
+      step++;
+      if (step < seq.length) return ask();
+      Store.update(s => { s.ans = { ...a, mode2: mode }; });   // 답 저장 → 결과 페이지 (이동 조건 prof 는 그대로 둠)
+      location.href = URLS.result;
+    });
     const bk = rcBox.querySelector('.rc-back'); if (bk) bk.onclick = () => { step--; ask(); };
-  }
-  const next = () => { step++; step < seq.length ? ask() : result(); };
-
-  /* ---------- 결과 ---------- */
-  function result() {
-    let code = '', w = { total: 1 };
-    if (mode === 'full') {
-      code = Object.keys(AX).map(ax => { const [x, y] = AX[ax]; return pick.filter(p => p === x).length >= pick.filter(p => p === y).length ? x : y; }).join('');
-      w = {}; [...code].forEach(c => Object.entries(WEIGHT[c]).forEach(([k, v]) => w[k] = (w[k] || 0) + v));
-    }
-    const wsum = Object.values(w).reduce((a, b) => a + b, 0);
-    const out = DONGS.map(d => ({ d, why: reasonsOf(d) })).filter(x => x.why.length);
-    const pool = DONGS.filter(d => !reasonsOf(d).length);
-    const scored = (pool.length ? pool : DONGS).map(d => ({ d, fit: Object.entries(w).reduce((a, [k, v]) => a + v * d.s[k], 0) / wsum }))
-      .sort((a, b) => b.fit - a.fit).slice(0, 5);
-    const top = scored[0].fit;
-    const wk = Object.keys(w).sort((a, b) => w[b] - w[a]);
-    const chips = d => wk.filter(k => d.pct[k] <= 30).map(k => `${TH[k].short} ${d.grade[k]}`).slice(0, 3);
-    // 걸러진 이유별 개수 (한 동네가 여러 이유로 걸릴 수 있음)
-    const byWhy = FQ.map(q => [q.icon, q.why, out.filter(x => x.why.includes(q.why)).length]).filter(x => x[2]);
-
-    rcBox.innerHTML = `<p class="rc-step">결과</p>
-      ${code ? `<div class="mb-result"><small>나의 동네 MBTI</small><b class="mb-code">${code}</b><h2>${nameOf(code)}</h2>
-        <ul class="mb-axes">${[...code].map(c => `<li><b>${c}</b>${DESC[c]}</li>`).join('')}</ul></div>` : ''}
-      <div class="fq-sum"><b>${N}곳</b> 중 안 맞는 <b class="cut">${out.length}곳</b>을 빼고 <b>${pool.length}곳</b>이 남았어요</div>
-      <h3 class="rp-h">🏡 ${code ? `${nameOf(code)}에게` : '남은 동네 중'} 잘 맞는 동네 TOP 5</h3>
-      <p class="rc-sub">${pool.length ? (code ? '내 유형이 중요하게 보는 점수로 순위를 매겼어요.' : '종합 안심점수 높은 순이에요. 성향 질문까지 하면 더 잘 맞게 골라 줘요.') : '조건을 다 맞추는 동네가 없어서 서울 전체에서 골랐어요.'}</p>
-      <ol class="rc-list">${scored.map(({ d, fit }, i) => `<li>
-        <span class="no">${i + 1}</span>
-        <div><a href="${dongUrl(d)}" class="dl"><b>${esc(d.dong)}</b></a> <small>${d.gu}</small>
-          <p>${chips(d).map(r => `<span class="chip">${r}</span>`).join('') || `<span class="chip">${TH[d.best].short} 강점</span>`}<span class="chip gray">월세 ${d.m.monthly}만원</span></p></div>
-        <em>${Math.round(fit / top * 98)}%<small>잘 맞아요</small></em>
-        <a class="cmp-mini" href="${cmpUrl(d, scored[i === 0 ? 1 : 0].d)}">비교</a></li>`).join('')}</ol>
-      ${out.length ? `<details class="fq-out"><summary>🚫 걸러진 동네 ${out.length}곳 보기</summary>
-        <p class="fq-why">${byWhy.map(([ic, why, c]) => `<span class="chip">${ic} ${why} ${c}곳</span>`).join('')}</p>
-        <ul>${out.slice(0, 60).map(({ d, why }) => `<li><a href="${dongUrl(d)}">${esc(d.dong)}</a> <small>${d.gu}</small> <em>${why.join(' · ')}</em></li>`).join('')}</ul>
-        ${out.length > 60 ? `<p class="rc-sub">… 외 ${out.length - 60}곳</p>` : ''}</details>` : ''}
-      <div class="rc-end"><button class="dr-btn" id="rcAgain">↺ 처음부터</button><button class="dr-btn" id="rcFilter">🚫 거르기 조건 바꾸기</button>
-        ${code ? '<button class="dr-btn" id="rcShare">🔗 결과 공유</button>' : '<button class="dr-btn main" id="rcFull">🧩 성향 질문도 하기</button>'}</div>
-      <p class="dr-note">답은 어디에도 저장하지 않아요. 거르기 기준과 점수는 화면 구성용 예시 데이터예요.</p>`;
-    byId('rcAgain').onclick = () => start(mode);
-    byId('rcFilter').onclick = () => { step = seq.findIndex(([k]) => k === 'f'); ask(); };   // 1단계 답은 그대로 두고 2단계로
-    if (byId('rcShare')) byId('rcShare').onclick = () => navigator.clipboard?.writeText(`나의 동네 MBTI는 ${code} ${nameOf(code)}! ${location.origin}${URLS.match}`).then(() => alert('결과를 복사했어요.'));
-    if (byId('rcFull')) byId('rcFull').onclick = () => start('full');
   }
 
   byId('rcStart').onclick = () => start('full');
-  byId('rcFilterStart').onclick = () => start('filter');
-  if (new URLSearchParams(location.search).get('start') === 'filter') start('filter');   // 메뉴 '안 맞는 동네 거르기'로 들어온 경우
+  byId('rcFilterStart').onclick = () => start('filter'); byId('rcFilterStart').hidden = !FQ.length;
+  const q = new URLSearchParams(location.search), saved = Store.get().ans;
+  if (q.get('start') === 'filter' && FQ.length) start('filter');
+  else if (q.get('step') === 'filter' && FQ.length && saved && saved.taste) start(saved.mode2 || 'full', saved);   // 결과에서 '거르기 조건 바꾸기'
+}
+
+/* =====================================================================
+   2. 결과 · 자취생활 미리보기 (result.html)
+===================================================================== */
+const rsBox = byId('rsBox');
+if (rsBox) {
+  const { p, ans, sample, noTest } = NE.profile();
+  const w = weightsOf(p), f = ans.f || {};
+  const region = `${NE.W(p.place).n}에서 60분 안`, DONGS = NE.around(p), N = DONGS.length, go = NE.goWord(p), st = p.who === 'student';
+  const out = DONGS.map(d => ({ d, why: reasonsOf(d, f) })).filter(x => x.why.length);
+  const pool = DONGS.filter(d => !reasonsOf(d, f).length);
+  const ranked = (pool.length ? pool : DONGS).map(d => ({ d, ...scoreOf(d, p, w) })).sort(NE.byBest);
+  const top = ranked.slice(0, TOP_N);
+  const want = new URLSearchParams(location.search).get('dong');   // 매물 상세의 '이 동네 미리보기'
+  const wantD = want && window.DR.DONGS.find(d => d.id === want);
+  let pick = want ? (top.find(x => x.d.id === want) || ranked.find(x => x.d.id === want) || (wantD && { d: wantD, ...scoreOf(wantD, p, w) })) || top[0] : top[0];
+  const ks = Object.keys(w).filter(k => pick && pick.sc[k] != null).sort((x, y) => w[y] - w[x]);   // 점수가 있는 항목만
+  const hm = (t, add) => { const [h, m] = t.split(':').map(Number), v = (h * 60 + m + add + 1440) % 1440; return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; };
+
+  // AI 생활분석 (지금은 규칙으로 만든 문장 · 실제 서비스에서는 이 숫자를 LLM 에 넘겨서 문장만 만들게 하기)
+  function ai(x) {
+    const best = ks.reduce((b, k) => x.sc[k] * w[k] > x.sc[b] * w[b] ? k : b, ks[0]), worst = ks.reduce((b, k) => x.sc[k] < x.sc[b] ? k : b, ks[0]);
+    const tips = { c: `${go} 시간대를 10분 앞당기면 덜 붐비고 여유가 생겨요.`, safe: '밤에는 큰길 위주로 다니고, 계약 전 저녁에 귀갓길을 직접 걸어 보세요.', conv: '대형마트는 온라인 배송을 같이 쓰면 생활 편의를 보완할 수 있어요.', afford: '관리비 포함 항목을 꼼꼼히 비교하면 실제 생활비를 줄일 수 있어요.', beauty: '퇴근길 동선에 있는 동네의 미용실 · 드럭스토어를 같이 찾아보세요.', wellness: '근처 구민체육센터 프로그램을 찾아보면 자기관리 점수를 채울 수 있어요.', green: '가까운 한강이나 근린공원 산책길을 지도에서 미리 찾아 두세요.', pet: '동물병원 위치를 미리 저장해 두면 급할 때 든든해요.', total: '동네 성적표에서 약한 테마를 한 번 더 확인해 보세요.' };
+    const why = ((p.taste || []).length ? `'${NE.TASTE[0].opts[p.taste[0]][0]}' 마음이 놓인다고 해서 그 점수를 크게 봤어요. ` : '') + (st ? '대학생이라 가성비를 조금 더 크게 봤고, ' : '') + (p.code ? `${NE.nameOf(p.code)} 유형이라 ${[...p.code].flatMap(c => Object.keys(WEIGHT[c])).map(k => LBL[k]).filter((v, i, s) => s.indexOf(v) === i).join(', ')} 비중을 높였고, ` : '') + (p.late === '3' ? '늦은 귀가가 잦아서 안심 귀가도 크게 봤어요. ' : p.remote >= 3 ? '재택이 많아서 슬세권을 크게 봤어요. ' : '');
+    const alt = top.find(o => o.d !== x.d && ((x.cost !== null && o.cost !== null && o.cost < x.cost - 3) || o.t < x.t - 5));
+    return `${why}${esc(x.d.dong)}은(는) ${LBL[best]} 점수가 ${x.sc[best]}점으로 특히 잘 맞아요. 다만 ${LBL[worst]}은(는) ${x.sc[worst]}점으로 상대적으로 낮아요. ${tips[worst]}${alt ? ` 비슷한 만족도로 ${alt.cost !== null && alt.cost < x.cost - 3 ? '생활비를 줄이고' : go + '을 줄이고'} 싶다면 ${esc(alt.d.dong)}도 같이 비교해 보세요.` : ''}`;
+  }
+
+  function draw() {
+    const x = pick, d = x.d, lc = NE.allHomes().filter(l => l.d === d).length, sw = d.m.subway == null ? null : NE.walkMin(d.m.subway), mg = NE.margin(NE.coordOf(d), p);
+    rsBox.innerHTML = `
+    ${noTest ? `<div class="rs-sample">아직 테스트를 하지 않아서 <b>예시 답변</b>으로 보여 드려요. <a href="${URLS.match}">테스트 하러 가기</a></div>` : sample ? `<div class="rs-sample">이동 시간은 예시 조건(강남 출근)으로 계산했어요. <a href="${URLS.cbase}">내 회사 · 학교 정하기</a></div>` : ''}
+    <p class="rs-prof">${NE.profLine(p)} · ${st ? '밤 10시 넘은 귀가' : '야근'} ${{ 0: '거의 없음', 1: '주 1~2회', 3: '주 3회 이상' }[p.late]}${p.hobby.length ? ` · 쉬는 날 ${p.hobby.map(k => NE.HOB[k]).join(', ')}` : ''}</p>
+    ${(p.taste || []).length ? `<ul class="rs-taste">${p.taste.map((k, i) => `<li><img src="${URLS.img}${NE.TASTE[i].opts[k][1]}.webp" alt="" width="442" height="246"><span>${NE.TASTE[i].opts[k][0]}</span></li>`).join('')}</ul>` : ''}
+    ${p.code ? `<div class="mb-result"><small>나의 동네 MBTI</small><b class="mb-code">${p.code}</b><h2>${NE.nameOf(p.code)}</h2>
+      <ul class="mb-axes">${[...p.code].map(c => `<li><b>${c}</b>${NE.DESC[c]}</li>`).join('')}</ul></div>` : ''}
+    <div class="fq-sum">${region} 동네 <b>${N}곳</b> 중 안 맞는 <b class="cut">${out.length}곳</b>을 빼고 <b>${pool.length}곳</b>이 남았어요${pool.length ? '' : ` · 조건을 다 맞추는 동네가 없어서 ${region} 전체에서 골랐어요`}</div>
+    <h3 class="rp-h">잘 맞는 동네 TOP ${top.length} <small>누르면 아래 미리보기가 바뀌어요</small></h3>
+    <div class="rs-top">${top.map((o, i) => `<button class="${o.d === d ? 'on' : ''}" data-pick="${esc(o.d.id)}"><span class="no">${i + 1}</span><b>${esc(o.d.dong)}</b><small>${o.d.gu}</small><em>${o.tot}점 · ${grade(o.tot)}</em><span class="ne-mute">${o.cost === null ? '' : `한 달 약 ${Math.round(o.cost)}만 · `}${go} ${o.t}분</span></button>`).join('')}</div>
+
+    <section class="ne-card rs-main">
+      <div class="rs-head"><div class="dt-score ok"><b>${x.tot}</b><span>${grade(x.tot)}</span></div>
+        <div><h2>${NE.sidoOf(d)} ${d.gu} ${esc(d.dong)}에 살면</h2><p class="ne-mute">${x.sc.c < 60 ? go + '은 조금 멀지만, ' : go + '도 무난하고, '}${p.late === '3' ? '밤늦게 귀가하는 생활패턴에 ' : ''}${d.s.safe >= 60 ? '안심 귀가가 든든한 동네예요' : '생활 편의도 함께 살펴보세요'}</p></div></div>
+      <div class="ne-mets">
+        <div><span>편도 ${go} (${NE.MODE[p.mode]})</span><b>약 ${x.t}분</b></div>
+        <div><span>가까운 역</span><b>${sw === null ? '-' : `도보 약 ${sw}분`}</b></div>
+        <div><span>${st ? '밤 11시 귀갓길' : '22시 퇴근 막차'}</span><b>${st ? (d.s.safe == null ? '-' : d.s.safe >= 60 ? '큰길 위주로 안전' : '골목 주의') : mg === null ? '-' : NE.mm(Math.max(0, mg)) + ' 여유'}</b></div>
+        <div><span>한 달 생활비</span><b>${x.cost === null ? '-' : `약 ${Math.round(x.cost)}만`}</b></div>
+      </div>
+    </section>
+
+    <div class="rs-two">
+      <section class="ne-card"><h2>생활만족도 <small class="ne-mute">내 답변으로 정한 가중치</small></h2>
+        ${ks.map(k => `<div class="rs-bar"><span>${LBL[k]} <i>${Math.round(w[k] / ks.reduce((a, q) => a + w[q], 0) * 100)}%</i></span><div><i style="width:${x.sc[k]}%"></i></div><b>${x.sc[k]}</b></div>`).join('')}
+      </section>
+      <section class="ne-card"><h2>나의 하루 미리보기</h2>
+        <ol class="rs-tl">
+          <li><b>${hm(p.time, -x.t - 5)}</b><span>집 출발${p.mode === 'pt' && sw !== null ? ` → 가까운 역까지 도보 약 ${sw}분` : ''}</span></li>
+          <li><b>${hm(p.time, -5)}</b><span>${NE.W(p.place).n} 도착 · 여유 5분</span></li>
+          <li><b>${p.late === '0' ? (st ? '18:00' : '19:30') : (st ? '23:00' : '22:40')}</b><span>${st ? '수업 · 알바 끝나고' : '퇴근 후'} 귀가${d.s.safe == null ? '' : ` · 안심 귀가 ${d.s.safe}점${d.pct.safe ? ` (서울 상위 ${d.pct.safe}%)` : ''}`}</span></li>
+          ${p.hobby.length ? `<li><b>${p.late === '0' ? '20:30' : '주말'}</b><span>${p.hobby.map(k => NE.HOB[k]).join(' · ')}</span></li>` : ''}
+        </ol>
+      </section>
+    </div>
+
+    <section class="ne-card"><h2>AI 생활분석</h2><p>${ai(x)}</p><p class="ne-note">위 점수를 바탕으로 쓴 설명이에요 · 지금은 규칙으로 만든 문장이고, 실제 서비스에서는 LLM 이 같은 숫자로 문장만 씁니다</p></section>
+
+    ${out.length ? `<details class="fq-out"><summary>🚫 걸러진 동네 ${out.length}곳 보기</summary>
+      <ul>${out.slice(0, 60).map(o => `<li>${esc(o.d.dong)} <small>${o.d.gu}</small> <em>${o.why.join(' · ')}</em></li>`).join('')}</ul>${out.length > 60 ? `<p class="rc-sub">… 외 ${out.length - 60}곳</p>` : ''}</details>` : ''}
+
+    <div class="rc-end">
+      <a class="dr-btn main" href="${URLS.listing}?sido=${encodeURIComponent(NE.sidoOf(d))}&gu=${encodeURIComponent(d.gu)}&dong=${encodeURIComponent(d.dong)}">${esc(d.dong)} 매물 보기${lc ? ` (${lc}개)` : ''}</a>
+      <a class="dr-btn" href="${URLS.cvalue}">가성비 동네로 비교</a>
+      <a class="dr-btn" href="${URLS.match}">↺ 처음부터</a>
+      ${noTest ? '' : `<a class="dr-btn" href="${URLS.match}?step=filter">🚫 거르기 조건 바꾸기</a>`}
+    </div>
+    <p class="dr-note">답은 이 브라우저에만 저장돼요. 이동 시간은 직선거리로 추정한 값이에요.</p>`;
+  }
+  // 동네 점수가 하나도 없으면 : 고른 취향만 보여 주고 이동 시간으로 찾게 안내
+  if (!ranked.some(x => x.tot !== null)) {
+    rsBox.innerHTML = `${(p.taste || []).length && !noTest ? `<ul class="rs-taste">${p.taste.map((k, i) => `<li><img src="${URLS.img}${NE.TASTE[i].opts[k][1]}.webp" alt="" width="442" height="246"><span>${NE.TASTE[i].opts[k][0]}</span></li>`).join('')}</ul>` : ''}
+      <div class="ne-card ne-empty"><h2>동네 점수를 준비하고 있어요</h2><p>${noTest ? '취향을 먼저 골라 두면' : '고른 취향은 저장해 뒀어요.'} 동네 데이터가 모이면 잘 맞는 동네와 하루를 미리 보여 드려요.</p><a class="ne-btn main" href="${URLS.cbase}">이동 시간으로 동네 찾기</a></div>`;
+    return;
+  }
+  rsBox.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; pick = top.find(o => o.d.id === b.dataset.pick); draw(); });
+  draw();
 }
 })();

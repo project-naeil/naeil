@@ -2,49 +2,59 @@
 # find/views.py : 🏠 동네찾기 (맞춤매물 · 동네커뮤니티 · 서울 동네 가이드 · 주변 시설 API)
 # ---------------------------------------------------------------------
 #  함수 하나 = 페이지 하나
-#    listing()   → find/templates/listing.html     주소 /find/listing/      맞춤매물 (안심점수 지도)
-#    community() → find/templates/community.html   주소 /find/community/    동네커뮤니티 (+ 가이드 목록)
-#    guide()     → find/templates/guide.html       주소 /find/guide/        서울 동네 가이드 기사
+#    listing()   → find/templates/listing.html     주소 /find/listing/      맞춤매물 (지도 + 옆 패널)
+#    detail()    → find/templates/detail.html      주소 /find/listing/3/    [추가] 매물 상세
+#    community() · guide() → 커뮤니티 앱으로 옮김 (예전 주소는 이동만)
 #    nearby()    → 화면이 아니라 JSON              주소 /find/api/nearby/   지도에서 누른 곳 주변 시설 개수
-#  화면 내용은 대부분 JS 가 그림 : static/js/data.js (예시 데이터) + static/js/find.js
-#  CSS : static/css/data.css + static/css/find.css
+#  화면 내용은 JS 가 그림 : static/js/data.js (서울 동 예시 점수) + static/js/naeil.js (매물 예시 · 계산) + listing.js / detail.js
+#  CSS : static/css/naeil.css
 # =====================================================================
+import json
 import math
-from django.shortcuts import render
-from django.http import JsonResponse
+from django.shortcuts import render, redirect
+from django.urls import reverse
+from django.http import HttpResponse, JsonResponse
 from django.conf import settings   # settings.SEOUL_API_KEY 처럼 .env 의 API 키를 꺼낼 때 사용
-from .models import Facility
+from .models import DongStat, Facility, Listing
 
 
 def listing(request):
-    """맞춤매물 : 왼쪽 지역 · 주변 시설 / 가운데 카카오 지도 / 오른쪽 안심점수
-    (처음 프로젝트 '안심점수' 페이지 score.html)"""
-    # 메인 화면 검색창 · #해시태그에서 넘어온 동네 이름 (?q=신림동) → find.js 가 그 동네를 골라 줌
+    """맞춤매물 : 지도가 메인 + 옆 패널에 매물 목록 · 매물 요약 팝업
+    [수정 2026-12] 매물을 누르면 옆에 요약이 뜨고, '매물 보기'를 누르면 상세(detail)로 이동"""
+    # 메인 화면 검색창 · 테스트 결과에서 넘어온 동네 이름 (?q=신림동) → listing.js 가 그 동네 매물만 보여 줌
     q = request.GET.get('q', '')
-
-    # ---------------------------------------------------------------
-    # [API 예시] 서울 열린데이터광장에서 데이터 가져오기 (쓸 때 주석 풀기)
-    #   1) pip install requests
-    #   2) .env 에  SEOUL_API_KEY=발급받은키  적기
-    # ---------------------------------------------------------------
-    # import requests
-    # url = f'http://openapi.seoul.go.kr:8088/{settings.SEOUL_API_KEY}/json/서비스이름/1/100/'
-    # res = requests.get(url, timeout=5)
-    # rows = res.json()['서비스이름']['row']      # 받아온 데이터 (리스트)
-
     return render(request, 'listing.html', {'q': q})
 
 
+def detail(request, pk):
+    """[추가] 매물 상세 : 기본 정보 · 숫자 4개 · 비용 · 귀갓길 · 등기부 분석 · 생활 편의 · 입주 전 진단
+    지금 매물은 static/js/naeil.js 의 LISTINGS (예시 데이터) → 매물 모델을 만들면 여기서 get_object_or_404 로 꺼내기"""
+    return render(request, 'detail.html', {'pk': pk})
+
+
+def listings_js(request):
+    """[추가 2026-12-24] DB 매물 · 동네 데이터 → 자바스크립트 (window.DB_LISTINGS · window.DB_DONG)
+    data.js 보다 먼저 불러옴. DB 가 비어 있으면 화면도 비어 있음 (예시 데이터 없음)"""
+    rows = [x.as_js() for x in Listing.objects.filter(is_active=True)]
+    cols = [(f, js) for _, f, js in DongStat.COLS]
+    dongs = {}                         # { '서울|관악구|신림동': { conv: 77, … }, … }  빈 칸은 뺌
+    for r in DongStat.objects.values('sido', 'gu', 'dong', *[f for f, _ in cols]):
+        dongs[f"{r['sido']}|{r['gu']}|{r['dong']}"] = {js: r[f] for f, js in cols if r[f] is not None}
+    body = f'window.DB_LISTINGS = {json.dumps(rows)};\nwindow.DB_DONG = {json.dumps(dongs, separators=(",", ":"))};'
+    res = HttpResponse(body, content_type='application/javascript; charset=utf-8')
+    res['Cache-Control'] = 'no-cache'   # 관리자에서 고치면 바로 보이게
+    return res
+
+
 def community(request):
-    """동네커뮤니티 : 구 · 동 · 분류 · 키워드로 글 걸러 보기 + 아래 서울 동네 가이드 목록
-    (처음 프로젝트 community.html, 글은 아직 html 에 적어 둔 예시 글)"""
-    return render(request, 'community.html')
+    """(옮김) 동네커뮤니티 → 커뮤니티 > 동네 이야기"""
+    return redirect('community:story')
 
 
 def guide(request):
-    """서울 동네 가이드 : ?t=safe 처럼 테마를 넘기면 그 테마 TOP 10 기사, 없으면 기사 목록
-    (처음 프로젝트 guide.html / 기사 내용은 static/js/find.js '4' 가 데이터로 자동 작성)"""
-    return render(request, 'guide.html')
+    """(옮김) 서울 동네 가이드 → 커뮤니티 > 서울 동네 가이드 (?t=safe 그대로 넘김)"""
+    url = reverse('community:seoulguide')
+    return redirect(f"{url}?{request.GET.urlencode()}" if request.GET else url)
 
 
 # =====================================================================

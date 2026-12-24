@@ -1,0 +1,30 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ commute/templates/commute_base.html : 🧭 생활맞춤 > 통근 동네 찾기 (기준점 설정 + 동네 결과) · 함수 commute/views.py 의 base()  [추가 2026-12]
+   #cmBox 안 내용은 static/js/commute.js 가 그림 (data-page="base")
+=====================================================================
+{% endcomment %}
+{% block tab_title %}통근 동네 찾기{% endblock %}
+{% block page_title %}통근 동네 찾기{% endblock %}
+{% block page_desc %}어디로 다니고 어떻게 지내는지 알려 주세요. 내 생활에 맞는 동네를 찾아 드려요.{% endblock %}
+{% block top_class %}has-photo life{% endblock %}
+{% block sub_tabs %}{% include 'commute_steps.html' with step=1 %}{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+{% csrf_token %}   {# 마이페이지에 저장할 때 씀 #}
+<div id="cmBox" data-page="base"></div>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
+<script src="{% static 'js/data.js' %}"></script>    {# 동네 이름 · 점수 계산 #}
+<script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 #}
+<script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 기준점 · 생활 프로필 · 시간 · 교통비 · 생활만족도 계산 #}
+{% if KAKAO_MAP_KEY %}<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ KAKAO_MAP_KEY }}&libraries=services&autoload=false"></script>{% endif %}
+<script src="{% static 'js/suggest.js' %}"></script>  {# 이름 자동완성 #}
+<script src="{% static 'js/commute.js' %}"></script>
+{% endblock %}

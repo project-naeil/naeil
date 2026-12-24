@@ -2,170 +2,67 @@
 {% load static %}
 {% comment %}
 =====================================================================
- find/templates/listing.html : 🏠 동네찾기 > 맞춤매물 (안심점수 지도)
+ find/templates/listing.html : 🏠 맞춤매물 (지도가 메인 + 왼쪽 패널)
 ---------------------------------------------------------------------
-  주소 : /find/listing/        함수 : find/views.py 의 listing()
-  처음 naeil 프로젝트의 '안심점수' 페이지(home/templates/score.html)를 옮김
-    ① 왼쪽   : 서울 → 구 → 동 고르기 · 누른 위치 주변 시설 개수(DB) · 동네 예시 매물 목록
-    ② 가운데 : 카카오 지도 (매물 가격 핀 · 시설 핀 · 반경 원)
-    ③ 오른쪽 : 안심점수 (내 기준 / 종합, 항목별 점수, '왜 이 점수일까요?')
-  ★ 화면을 꽉 채우는 지도 페이지라서 sub_base.html(위쪽 큰 제목 · 탭)이 아니라 base.html 을 바로 extends 함
-  ★ 움직이는 부분은 모두 JS : static/js/data.js (예시 점수 · 서울 전체 동) → static/js/find.js ('1' 점수 패널 · '2' 지도)
-     id 이름을 바꾸면 find.js 의 el('○○') · $('○○') 도 같이 바꿔야 해요
-  CSS : static/css/data.css (점수 그래프 · 카드) + static/css/find.css ('1. 맞춤매물 지도 페이지')
-  카카오 지도 : .env 의 KAKAO_MAP_KEY 가 있어야 보임 (없으면 지도 자리에 안내 문구, 나머지 기능은 그대로 동작)
-  views 에서 받는 값 : q (메인 검색창 동네 이름 → find.js 가 주소 ?q= 를 직접 읽어서 그 동네를 고름)
+  주소 : /find/listing/  (?q=신림동 처럼 동네 이름을 넘기면 그 동네 매물만)       함수 : find/views.py 의 listing()
+  [수정 2026-12-24] PDF '지도와 매물 목록' 화면으로 바꿈
+    · 왼쪽 : 검색 · 조건 4개(지역 / 전월세 / 매물 형식 / 비용) · 안전점수순 목록 → 누르면 상세(/find/listing/3/)
+    · 오른쪽 : 전국 시·도별 매물 수 → 시·군·구 → 동 → 가격 핀 (경계 : static/json/korea_*.json · dong/)
+  카카오맵 : .env 의 KAKAO_MAP_KEY 가 있으면 '거리 지도' 버튼이 생김 (없어도 경계 지도는 동작)
+  CSS  : static/css/naeil.css      JS : static/js/data.js → naeil.js → listing.js
+  ★ 빈 칸(id="...")만 있고 내용은 JS 가 그려 넣어요 → id 이름을 바꾸면 listing.js 의 $('○○') 도 같이 바꾸기
 =====================================================================
 {% endcomment %}
 {% block title %}맞춤매물 | 내일의 집{% endblock %}
-{% block body_class %}map-body{% endblock %}
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/data.css' %}" />
-<link rel="stylesheet" href="{% static 'css/find.css' %}" />
-{% endblock %}
+{% block body_class %}ne-solid lp-body{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
 
 {% block content %}
-<!-- ================= 맞춤매물 (왼쪽 지역 · 주변 시설 · 매물 / 가운데 지도 / 오른쪽 안심점수) ================= -->
-<section class="map-page" id="how">
-  <div class="mp-grid">
-
-    <!-- ① 왼쪽 : 지역 선택(서울 → 구 → 동) · 누른 위치 주변 시설 개수(DB) · 동네 매물 목록 -->
-    <!-- [수정] 예전 '동네 시설 목록(예시 좌표)' → 지역 선택 + DB 시설 개수 + 매물 목록 -->
-    <aside class="mp-left">
-      <!-- [추가] 지역 선택 : 구를 누르면 동이 나오고, 동을 누르면 그 동네 매물이 아래에 나옴 -->
-      <div class="rg-head">
-        <div class="rg-path" id="rgPath"><small>서울 › 관악구</small><b>신림동</b></div>
-        <div class="rg-acts">
-          <a class="rg-toggle" id="rgReport" href="{% url 'compare:dong_view' %}">📒 성적표</a>
-          <!-- 고른 동네의 성적표(등급 · 순위) 페이지로 이동 (compare 앱 · 주소는 find.js 가 동네에 맞게 바꿈) -->
-        </div>
-      </div>
-      <!-- [추가] 지역 고르기 : 서울 → 구 → 동 (지도가 안 떠도 항상 쓸 수 있는 기본 선택 상자)
-           지도 왼쪽 위 메뉴와 같은 동작이라 어느 쪽에서 골라도 서로 맞춰져요 -->
-      <div class="rg-selects">
-        <select id="selSido" aria-label="시·도"><option value="서울">서울</option><option disabled>경기 (준비 중)</option><option disabled>인천 (준비 중)</option></select>
-        <select id="selGu" aria-label="구"></select>
-        <select id="selDong" aria-label="동"></select>
-      </div>
-      <!-- [수정] 예전 '지역 선택 상자(rgBox : 서울 → 구 → 동 목록)'는 지도 왼쪽 위 좁히기 메뉴(mpFilter)로 옮김
-           [수정] '지역 변경' 버튼 → 바로 위 선택 상자 3개 (서울 · 구 · 동) -->
-
-      <!-- [수정] 주변 시설 개수 : 지도를 누른 곳(또는 고른 매물) 반경 안 개수를 DB에서 세서 보여줌 -->
-      <div class="nb-head">
-        <h3>📍 <span id="nbTitle">지도를 눌러 보세요</span></h3>
-        <div class="nb-rad" id="radGroup"><button data-r="300">300m</button><button class="on" data-r="500">500m</button><button data-r="1000">1km</button></div>
-      </div>
-      <div class="mpl-tabs" id="mplTabs">
-        <!-- [수정] 서비스 기준 세 가지로 통일 : 안전 · 편의 · 실용 (뷰티 탭은 뺌, 실용 = 월세 · 전세 · 역 거리, 병원 · 약국은 편의) -->
-        <button class="on" data-c="안전">🛡️ 안전</button>
-        <button data-c="편의">🏪 편의</button>
-        <button data-c="실용">💰 실용</button>
-      </div>
-      <div class="mpl-sum" id="mplSum"></div>
-      <p class="nb-note" id="nbNote"></p>
-
-      <!-- [추가] 고른 동네의 매물 목록 (누르면 그 집 주변 시설 개수로 바뀜) -->
-      <div class="mpl-list-head">
-        <span><b id="mplName">신림동</b> 매물 <em id="mplCount"></em></span>
-        <!-- [수정] '○○만' 체크박스 → 매물 종류 버튼 (지도 위 '매물' 메뉴와 같은 것) -->
-        <button class="mpl-type" id="mplType">전체 ▾</button>
-      </div>
-      <ul class="mpl-list" id="mplList"></ul>
-      <p class="story-note" style="text-align:left">* 매물은 화면 구성용 예시 데이터 · 시설 개수는 DB 데이터</p>
-    </aside>
-
-    <!-- ② 가운데 : 지도 (다방처럼 마커핀) -->
-    <div class="mp-map">
-      <div id="mpMap"></div>
-      <!-- [추가] 지도 왼쪽 위 좁히기 메뉴 : 서울 → 구 → 동 → 매물 종류
-           버튼을 누르면 아래 mfDrop 칸에 목록이 열림 (내용은 아래 JS 의 openDrop 이 그림)
-           서울을 고르면 지도에 구별 매물 수, 구를 고르면 동별 매물 수, 동을 고르면 매물 가격 핀이 나옴 -->
-      <div class="mp-filter" id="mpFilter">
-        <div class="mf-row">
-          <button class="mf-btn" data-lv="sido"><small>지역</small><b>서울</b><i>▾</i></button>
-          <span class="mf-sep">›</span>
-          <button class="mf-btn" data-lv="gu"><small>구</small><b id="mfGu">관악구</b><i>▾</i></button>
-          <span class="mf-sep">›</span>
-          <button class="mf-btn" data-lv="dong" id="mfBtnDong"><small>동</small><b id="mfDong">신림동</b><i>▾</i></button>
-          <button class="mf-btn mf-type" data-lv="type"><small>매물</small><b id="mfType">전체</b><i>▾</i></button>
-        </div>
-        <div class="mf-drop" id="mfDrop" hidden></div>
-      </div>
-      <div class="mp-chip" id="mpChip">📍 신림동 반경 600m</div>
-      <div class="mp-legend"><span><i style="background:var(--good)"></i>좋음</span><span><i style="background:var(--mid)"></i>보통</span><span><i style="background:var(--bad)"></i>주의</span></div>
-      <!-- [수정] 지도 범례 글자를 오른쪽 점수 기준(좋음 · 보통 · 주의)과 같게 -->
+<section class="lp-page">
+  <!-- ① 왼쪽 : 검색 · 조건 · 매물 목록 -->
+  <aside class="lp-side" aria-label="매물 찾기">
+    <h1 class="blind">맞춤매물</h1>
+    <div class="lp-top">
+      <form class="lp-search" id="lsForm" role="search">
+        <input type="search" id="lsQ" value="{{ q }}" placeholder="구·동 또는 도로명 주소" aria-label="구·동 또는 도로명 주소"><button class="ne-btn deep">검색</button>
+      </form>
+      <div class="lp-sub"><button type="button" class="ne-link" id="lsZip">우편번호로 찾기</button><button type="button" class="lp-reset" data-reset>조건 초기화</button></div>
+      <p class="lp-msg" id="lsMsg" role="status"></p>
+      <div class="lp-conds" id="lsConds"></div>
+      <div class="lp-pop" id="lsPop" hidden></div>   <!-- 조건 버튼을 누르면 열리는 팝업 (listing.js 의 POPS) -->
     </div>
+    <div class="lp-bar"><span id="lsCount" aria-live="polite"></span><select id="lsSort" aria-label="정렬"></select></div>
+    <div class="lp-scroll">
+      <ul id="lsList"></ul>
+      <button type="button" class="ne-btn lp-more" id="lsMore" hidden></button>
+      <p class="lp-prof" id="lsProf"></p>
+    </div>
+  </aside>
 
-    <!-- ③ 오른쪽 : 맞춤점수 패널 -->
-    <aside class="mp-right">
-      <div class="sp-wait" id="spWait" hidden></div>
-      <!-- [수정] 이제 서울 모든 동(data.js 예시 점수)과 고른 매물의 점수가 나와서 '준비 중' 안내는 안 씀 -->
-      <div class="card score-panel">
-        
-        <div class="sp-head">
-          <div class="sp-loc" id="spLoc">신림동<small>서울 관악구</small></div>
-          <div class="sp-right">
-            <select class="sp-select" id="spSelect">
-              <option value="0">신림동</option>
-              <option value="1">대학동</option>
-              <option value="2">서교동</option>
-              <option value="3">성수동</option>
-              <option value="4">회기동</option>
-              <option value="5">잠실동</option>
-              <option value="6">화곡동</option>
-            </select>
-            <span class="grade" id="spGrade">-</span>
-          </div>
-        </div>
-
-        <!-- [수정] 안심점수 화면 정리
-             예전 : '내가 중요하게 보는 항목' 체크박스 + 점수 색 기준 상자 + 탭 6개(맞춤 · 종합 · 안전 · 편의 · 뷰티 · 실용성)가 따로따로 있어서 헷갈림
-             지금 : ① 위에 '내 기준 점수 / 종합 안심점수' 두 개만 고르기
-                    ② 아래 항목 카드 4개에 점수가 바로 보이고, 카드를 누르면 자세히 · 카드 왼쪽 ✓ 로 내 기준에 넣고 빼기
-             항목 이름(안전 · 편의 · 실용)은 static/js/data.js 의 CAT 에서 한 번에 바꿔요 -->
-        <div class="mode-tabs" id="scoreTabs">
-          <button class="on" data-tab="custom">🎯 내 기준 점수</button>
-          <button data-tab="total">🏠 종합 안심점수</button>
-        </div>
-
-        <div class="score-main">
-          <div class="gauge">
-            <svg width="210" height="210" viewBox="0 0 210 210">
-              <circle cx="105" cy="105" r="90" fill="none" stroke="#f1f3f5" stroke-width="16"/>
-              <circle id="arc" cx="105" cy="105" r="90" fill="none" stroke="#16a34a" stroke-width="16" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="565.5" style="transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1), stroke .3s"/>
-            </svg>
-            <div class="n"><strong id="num">0</strong><span id="numLabel">내 기준 점수</span></div>
-          </div>
-          <!-- [수정] '점수 색 기준' 상자 → 그래프 아래 한 줄 -->
-          <p class="sp-legend"><span><i style="background:var(--good)"></i>80점 이상 좋음</span><span><i style="background:var(--mid)"></i>70~79 보통</span><span><i style="background:var(--bad)"></i>70 미만 주의</span></p>
-          <div class="reason-box" id="reasonBox">
-            <h3 id="reasonTitle">왜 이 점수일까요?</h3>
-            <ul id="reasonList"></ul>
-          </div>
-        </div>
-
-        <div class="cat-head"><b>항목별 점수</b><small>✓ 한 항목으로 '내 기준 점수'를 계산해요</small></div>
-        <div class="cat-tiles" id="catTiles">
-          <!-- 카드 하나 = data-tab(누르면 자세히) + 체크박스(내 기준에 넣기) + data-s(점수 칸, JS 가 채움) -->
-          <div class="cat-tile" data-tab="안전"><label class="cat-chk" title="내 기준에 넣기"><input type="checkbox" value="안전" checked /><i></i></label><span class="ic">🛡️</span><span class="tx"><b data-n="안전">안전</b><small>CCTV · 가로등 · 지구대</small></span><strong data-s="안전">-</strong></div>
-          <div class="cat-tile" data-tab="편의"><label class="cat-chk" title="내 기준에 넣기"><input type="checkbox" value="편의" checked /><i></i></label><span class="ic">🏪</span><span class="tx"><b data-n="편의">편의</b><small>편의점 · 카페 · 세탁 · 병원·약국</small></span><strong data-s="편의">-</strong></div>
-          <div class="cat-tile" data-tab="실용성"><label class="cat-chk" title="내 기준에 넣기"><input type="checkbox" value="실용성" checked /><i></i></label><span class="ic">💰</span><span class="tx"><b data-n="실용성">실용</b><small>월세 · 전세 시세 · 역 거리</small></span><strong data-s="실용성">-</strong></div>
-          <!-- [수정] 뷰티 카드 삭제 : 점수는 안전 · 편의 · 실용 세 가지로만 (종합 = 세 점수 평균)
-          <div class="cat-tile" data-tab="뷰티"><span class="cat-chk none" title="종합 점수에만 들어가요">–</span><span class="ic">💄</span><span class="tx"><b data-n="뷰티">뷰티</b><small>종합 점수에만 들어가요</small></span><strong data-s="뷰티">-</strong></div> -->
-        </div>
-        <p class="pick-hint" id="pickHint">최소 1개는 ✓ 해야 해요.</p>
-
-        <div class="sp-panel" id="spPanel"></div>
-        <p class="story-note">* 화면 구성용 예시 데이터</p>
-      </div>
-    </aside>
+  <!-- ② 오른쪽 : 전국 경계 지도 (시·도 → 시·군·구 → 동 → 매물) -->
+  <div class="lp-map" id="lsMap">
+    <svg id="lsSvg" aria-hidden="true"><g id="lsG"></g></svg>
+    <div class="mlabels" id="lsLabels"></div>
+    <div id="lsKakao" class="mkakao" hidden></div>
+    <nav class="mcrumb" id="lsCrumb" aria-label="지도 지역"></nav>
+    <div class="mz"><button type="button" data-zoom="1.5" aria-label="확대">+</button><button type="button" data-zoom="0.667" aria-label="축소">−</button></div>
+    <button type="button" class="ne-btn sm" id="lsStreet" hidden>거리 지도</button>
+    <div class="mkey" id="lsKey"><span>안전점수</span><i></i><span>높음</span></div>
+    <p class="mhint" id="lsHint" role="status"></p>
+    <span class="mscale" id="lsScale"></span>
+    <p class="msrc">통계청 SGIS · <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">vuski/admdongkor</a> CC BY 4.0 · 경계 단순화</p>
   </div>
 </section>
 {% endblock %}
 
 {% block extra_js %}
-{# 카카오 지도 SDK : .env 에 KAKAO_MAP_KEY 가 있을 때만 불러옴 (libraries=services → 주소 · 장소 검색 기능도 같이) #}
-{% if KAKAO_MAP_KEY %}<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ KAKAO_MAP_KEY }}&libraries=services"></script>{% endif %}
-<script src="{% static 'js/data.js' %}"></script>   {# 예시 점수 · 서울 전체 동 (먼저) #}
-<script src="{% static 'js/find.js' %}"></script>   {# 점수 패널 · 지도 #}
+{% if KAKAO_MAP_KEY %}<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ KAKAO_MAP_KEY }}&autoload=false"></script>{% endif %}
+<script>window.LS_Q = "{{ q|escapejs }}";</script>   {# 메인 검색 · 테스트 결과에서 넘어온 동네 이름 #}
+<script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
+<script src="{% static 'js/data.js' %}"></script>    {# 동네 이름 · 점수 계산 #}
+<script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 #}
+<script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 매물 · 출근 시간 · 교통비 · 등기 점수 계산 #}
+<script src="{% static 'js/suggest.js' %}"></script>  {# 구 · 동 자동완성 #}
+<script src="{% static 'js/listing.js' %}"></script>
 {% endblock %}

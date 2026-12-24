@@ -27,7 +27,7 @@ body.map-body header { background: rgba(255,255,255,.96); box-shadow: 0 1px 0 va
 .mpl-tabs button.on { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .mpl-sum { display: grid; gap: 8px; margin-top: 14px; }
 .mpl-card { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; text-align: left; transition: .2s; }
-.mpl-card:hover { border-color: var(--main); }
+.mpl-card:hover { border-color: #b7c1bc; }
 .mpl-card.on { border-color: var(--main); background: var(--main-soft); }
 .mpl-card .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
 .mpl-card b { font-size: 14px; font-weight: 800; }
@@ -56,7 +56,7 @@ body.map-body header { background: rgba(255,255,255,.96); box-shadow: 0 1px 0 va
 /* [추가] 서울 → 구 → 동 선택 상자 */
 .rg-selects { display: grid; grid-template-columns: 72px 1fr 1fr; gap: 6px; margin-top: 12px; }
 .rg-selects select { min-width: 0; width: 100%; height: 40px; padding: 0 8px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); }
-.rg-selects select:focus { outline: none; border-color: var(--main); }
+.rg-selects select:focus { outline: none;  border-color: #b7c1bc; }
 /* [추가] 오른쪽 7개 동 셀렉트는 안 씀 (왼쪽 · 지도에서 고름) */
 .mp-right .sp-select { display: none; }
 /* [추가] 고른 매물 표시 */
@@ -110,13 +110,13 @@ body.map-body header { background: rgba(255,255,255,.96); box-shadow: 0 1px 0 va
 .mf-drop { width: min(430px, 100%); margin-top: 8px; padding: 12px; border-radius: 14px; background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.16); }
 .mf-drop h4 { margin-bottom: 8px; font-size: 13px; font-weight: 800; color: var(--sub); }
 .mf-drop input { width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); font: inherit; font-size: 13px; outline: none; }
-.mf-drop input:focus { border-color: var(--main); }
+.mf-drop input:focus { border-color: #b7c1bc; }
 .mf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
 .mf-grid.two { grid-template-columns: 1fr 1fr; }
 .mf-grid button { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; background: var(--bg); font-size: 13px; font-weight: 700; color: var(--text); text-align: left; min-width: 0; }
 .mf-grid button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mf-grid button small { flex-shrink: 0; font-size: 11px; font-weight: 600; color: var(--muted); }
-.mf-grid button:hover { border-color: var(--main); }
+.mf-grid button:hover { border-color: #b7c1bc; }
 .mf-grid button.on { background: var(--main); color: #fff; }
 .mf-grid button.on small { color: rgba(255,255,255,.8); }
 .mf-grid button:disabled { color: #c5ccd3; cursor: default; border-color: transparent; }
@@ -188,7 +188,7 @@ body.map-body header { background: rgba(255,255,255,.96); box-shadow: 0 1px 0 va
 .cat-head small { font-size: 11px; font-weight: 600; color: var(--muted); }
 .cat-tiles { display: grid; gap: 6px; margin-top: 8px; }
 .cat-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; transition: .2s; }
-.cat-tile:hover { border-color: var(--main); }
+.cat-tile:hover { border-color: #b7c1bc; }
 .cat-tile.on { border-color: var(--main); background: var(--main-soft); }
 .cat-tile .ic { font-size: 18px; }
 .cat-tile .tx { min-width: 0; }
@@ -200,7 +200,7 @@ body.map-body header { background: rgba(255,255,255,.96); box-shadow: 0 1px 0 va
 .cat-chk i { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #d1d5db; background: #fff; display: grid; place-content: center; transition: .2s; }
 .cat-chk input:checked + i { background: var(--main); border-color: var(--main); }
 .cat-chk input:checked + i::after { content: ''; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
-.cat-chk input:focus-visible + i { box-shadow: 0 0 0 4px var(--main-soft); }
+.cat-chk input:focus-visible + i {  }
 .cat-chk.none { color: #c5ccd3; font-weight: 800; cursor: default; }
 .mp-right .factor { grid-template-columns: 74px 1fr 28px; }
 

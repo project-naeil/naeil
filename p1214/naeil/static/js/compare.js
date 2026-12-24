@@ -7,7 +7,7 @@
      3. 구 상세       compare_gu_view.html     (id="gpBox")
      4. 테마별 1등 카드 compare_gu.html         (id="rkGrid")
      5. 테마 전체 순위 compare_theme.html       (id="trList")
-   ※ static/js/data.js 다음에 불러와야 함 (서울 전체 동 예시 데이터 · 도우미 함수를 window.DR 에서 꺼내 씀)
+   ※ static/js/data.js 다음에 불러와야 함 (동네 데이터 · 도우미 함수를 window.DR 에서 꺼내 씀)
    ※ 각 기능은 그 페이지에 해당 id 가 있을 때만 실행됨
    ---------------------------------------------------------------------
    이 파일의 기본 패턴 (모든 기능이 같은 모양)
@@ -29,8 +29,16 @@
 if (!window.DR) return;
 const URLS = window.URLS || {};
 // data.js 에서 필요한 것만 꺼내기 (파이썬 from data import ... 와 같은 역할)
-const { byId, PARAM, esc, fmt, lim, enc, won, walk, josa, SCORED_AT, SOURCES, THEMES, TH, SUBK, FAC, DONGS, N, RANKED, GCLS, badge, FAC_PCT, priceWord, ADVICE, GUS, GU_STAT,
-        dongUrl, guUrl, themeUrl, cmpUrl, guCmpUrl, mapUrl, findDong, findId, oursTag, notice, shade } = window.DR;
+const { byId, PARAM, esc, fmt, lim, enc, won, walk, josa, ready, EMPTY, hasM, SOURCES, THEMES, TH, SUBK, FAC, FULL: DONGS, N, RANKED, GCLS, badge, FAC_PCT, priceWord, ADVICE, GUS, GU_STAT,
+        dongUrl, guUrl, themeUrl, cmpUrl, guCmpUrl, mapUrl, oursTag, notice, shade } = window.DR;
+
+const findDong = (gu, dong) => DONGS.find(d => d.gu === gu && d.dong === dong), findId = id => DONGS.find(d => d.id === id);   // 점수가 있는 동네에서만 찾음
+// 동네 데이터가 아직 없으면 안내만 보여 줌 (DB 에 넣으면 저절로 나옴)
+const wait = (el, text) => { if (el) el.innerHTML = EMPTY('동네 데이터를 준비하고 있어요', text, `<a class="dr-btn main" href="${URLS.cbase}">이동 시간으로 동네 찾기</a>`); };
+if (!ready) {
+  if (byId('rkGrid') || byId('cpResult')) return wait(document.querySelector('.sub-body .wrap'), '데이터가 모이면 안전 · 편의 · 시세를 나란히 비교할 수 있어요.');
+  return wait(byId('rpBox') || byId('gpBox') || document.querySelector('.sub-body .wrap'), '데이터가 모이면 점수와 순위를 보여 드려요.');
+}
 
 /* =====================================================================
    1. 동네 성적표 (/compare/dong/view/?gu=관악구&dong=신림동)  → compare/templates/compare_dong_view.html
@@ -38,7 +46,8 @@ const { byId, PARAM, esc, fmt, lim, enc, won, walk, josa, SCORED_AT, SOURCES, TH
 const rpBox = byId('rpBox');
 if (rpBox) {
   // 주소 ?gu=관악구&dong=신림동 에서 동네 찾기 (없으면 신림동)   ≈ request.GET.get('gu')
-  const d = findDong(PARAM.get('gu'), PARAM.get('dong')) || findDong('관악구', '신림동');
+  const d = findDong(PARAM.get('gu'), PARAM.get('dong')) || (PARAM.get('dong') ? null : DONGS[0]);
+  if (!d) return wait(rpBox, '이 동네는 아직 데이터가 없어요.');
   document.title = `${d.dong} 동네 성적표 | 내일의 집`;
   const st = GU_STAT[d.gu];
   const guRank = st.ds.slice().sort((a, b) => b.s.total - a.s.total);
@@ -49,26 +58,26 @@ if (rpBox) {
     const v = d.m[k], p = FAC_PCT[k](v), gap = v ? Math.round(Math.sqrt(d.m.area * 1e6 / v)) : 0;
     return { k, label, unit, icon, v, p, gap };
   }).sort((a, b) => a.p - b.p);
-  const rents = [
+  const rents = [   // 값이 있는 것만
     ['전세 보증금 중간값', won(d.m.jeonse), priceWord('jeonse', d.m.jeonse)],
     ['월세 중간값', `${d.m.monthly}만원`, priceWord('monthly', d.m.monthly)],
     ['월세 보증금 평균', won(d.m.deposit), priceWord('deposit', d.m.deposit)],
     ['㎡당 월세 평균', `${d.m.perM2}만원`, priceWord('perM2', d.m.perM2)],
-  ];
+  ].filter((_, i) => hasM(['jeonse', 'monthly', 'deposit', 'perM2'][i]));
   // FAQ : [질문, 답] 한 쌍씩. 답 안의 ${ } 는 그 동네 숫자가 들어가는 자리
   const faq = [
     [`${d.dong}${josa(d.dong, '은', '는')} 살기 좋은 동네인가요?`, `종합 ${d.grade.total}등급으로 서울 ${N}개 동 중 ${d.rank.total}위(${pctTxt(d.pct.total)})예요. 가장 강한 건 ${b.short}(${d.grade[b.k]}), 가장 약한 건 ${w.short}(${d.grade[w.k]})예요.`],
     ['밤길은 안전한가요?', `안심 귀가 ${d.rank.safe}위(${pctTxt(d.pct.safe)})예요. 동 안에 CCTV 약 ${fmt(d.m.cctv)}대, 가로등 · 보안등 약 ${fmt(d.m.lamp)}개가 있고, 지구대까지 약 ${fmt(d.m.policeDist)}m예요.`],
     ['출퇴근은 편한가요?', d.m.stations ? `동 안에 지하철역이 ${d.m.stations}개 있고, 출퇴근 ${d.rank.commute}위예요.` : `동 안에 지하철역이 없어요. 가장 가까운 역까지 약 ${fmt(d.m.subway)}m(걸어서 ${walk(d.m.subway)})예요.`],
     ['집값은 어느 정도인가요?', `전세 중간값 ${won(d.m.jeonse)}, 월세 중간값 ${d.m.monthly}만원으로 ${priceWord('monthly', d.m.monthly)}이에요.`],
-  ];
+  ].filter((_, i) => [true, hasM('cctv') && hasM('lamp') && hasM('policeDist') && SUBK.includes('safe'), hasM('stations') && hasM('subway') && SUBK.includes('commute'), hasM('jeonse') && hasM('monthly')][i]);
   // ▼ 성적표 화면 전체 (HTML 을 글자로 적어 둔 것). <section> 하나가 화면의 상자 하나
   rpBox.innerHTML = `
   <div class="rp-head">
     <div>
       <p class="rp-loc"><a href="${guUrl(d.gu)}">서울 › ${d.gu}</a></p>
       <h1>${esc(d.dong)} <small>동네 성적표</small></h1>
-      <p class="rp-meta">면적 ${d.m.area}km² · 인구 ${fmt(d.m.pop)}명 (예시)</p>
+      <p class="rp-meta">${[hasM('area') && `면적 ${d.m.area}km²`, hasM('pop') && `인구 ${fmt(d.m.pop)}명`].filter(Boolean).join(' · ')}</p>
     </div>
     <div class="rp-btns">
       <a class="dr-btn" href="${cmpUrl(d)}">⚖️ 다른 동네와 비교</a>
@@ -105,8 +114,8 @@ if (rpBox) {
       <p class="dr-note">막대가 길수록 서울에서 많은 편이에요. 간격은 √(면적 ÷ 개수)로 어림한 값이에요.</p>
     </section>
     <section class="rp-sec">
-      <h3 class="rp-h">🏠 집값 <small>전월세 실거래 기준 (예시)</small></h3>
-      <ul class="rent-list">${rents.map(([a, v, wd]) => `<li><span>${a}</span><b>${v}</b><em class="${wd.includes('저렴') ? 'cheap' : wd.includes('비싼') ? 'exp' : ''}">${wd}</em></li>`).join('')}</ul>
+      <h3 class="rp-h">🏠 집값 <small>전월세 실거래 기준</small></h3>
+      <ul class="rent-list">${!rents.length ? '<li><span>시세 데이터를 준비하고 있어요</span></li>' : rents.map(([a, v, wd]) => `<li><span>${a}</span><b>${v}</b><em class="${wd.includes('저렴') ? 'cheap' : wd.includes('비싼') ? 'exp' : ''}">${wd}</em></li>`).join('')}</ul>
       <p class="dr-note">아파트 · 오피스텔 · 빌라 · 다가구 전체 기준</p>
       <h3 class="rp-h" style="margin-top:22px">🔎 매물 찾아보기</h3>
       <div class="rp-links"><a href="https://www.zigbang.com" target="_blank" rel="noopener">직방</a><a href="https://land.naver.com" target="_blank" rel="noopener">네이버 부동산</a><a href="https://www.dabangapp.com" target="_blank" rel="noopener">다방</a><a href="https://www.iros.go.kr" target="_blank" rel="noopener">인터넷등기소</a></div>
@@ -123,7 +132,7 @@ if (rpBox) {
     <h3 class="rp-h">💬 자주 묻는 질문</h3>
     ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}
   </section>
-  <p class="rp-mbti">나랑 맞는 동네 유형이 궁금하다면? <a href="${URLS.match}">동네궁합테스트 해 보기 ›</a></p>
+  <p class="rp-mbti">나랑 맞는 동네 유형이 궁금하다면? <a href="${URLS.match}">동네궁합 해 보기 ›</a></p>
   ${notice}`;
 
   byId('rpShare').onclick = () => navigator.clipboard?.writeText(location.href).then(() => alert('주소를 복사했어요.'), () => prompt('주소를 복사하세요', location.href));
@@ -155,14 +164,14 @@ if (cpBox) {
   // 인기 비교 버튼 : ['구 동', '구 동'] 한 쌍씩 (없는 동 이름은 자동으로 빠짐)
   const POP = [['관악구 신림동', '마포구 서교동'], ['송파구 잠실동', '성동구 성수동'], ['관악구 대학동', '동대문구 회기동'], ['강남구 역삼1동', '마포구 서교동'],
     ['영등포구 여의동', '용산구 한강로동'], ['마포구 연남동', '성동구 성수1가1동'], ['강서구 화곡동', '양천구 목1동'], ['노원구 상계1동', '도봉구 창1동']].filter(([a, b]) => findId(a) && findId(b));
-  const POP_GU = [['관악구', '동작구'], ['마포구', '성동구'], ['강남구', '서초구'], ['노원구', '도봉구']];
+  const POP_GU = [['관악구', '동작구'], ['마포구', '성동구'], ['강남구', '서초구'], ['노원구', '도봉구']].filter(p => p.every(g => GUS.includes(g)));
   const dl = byId('cpDongList');
   dl.innerHTML = DONGS.map(d => `<option value="${d.id}">`).join('');
   const guOpts = GUS.map(g => `<option>${g}</option>`).join('');
   byId('cpGuA').innerHTML = byId('cpGuB').innerHTML = guOpts;
-  byId('cpA').value = PARAM.get('a') || '관악구 신림동';
+  byId('cpA').value = PARAM.get('a') || DONGS[0].id;
   byId('cpB').value = PARAM.get('b') || '';
-  if (mode === 'gu') { byId('cpGuA').value = PARAM.get('a') || '관악구'; byId('cpGuB').value = PARAM.get('b') || '마포구'; } else byId('cpGuB').value = '마포구';
+  if (mode === 'gu') { byId('cpGuA').value = PARAM.get('a') || GUS[0]; byId('cpGuB').value = PARAM.get('b') || GUS[1] || GUS[0]; }
 
   function setMode(m) {
     mode = m;
@@ -192,6 +201,7 @@ if (cpBox) {
       if (!A || !B) { cpBox.innerHTML = '<p class="cp-empty">두 동네를 고르면 바로 비교해요. (예: 관악구 신림동)</p>'; return; }
     } else {
       A = GU_STAT[byId('cpGuA').value]; B = GU_STAT[byId('cpGuB').value];
+      if (!A || !B) { cpBox.innerHTML = '<p class="cp-empty">두 구를 고르면 바로 비교해요.</p>'; return; }
     }
     // 주소창도 고른 동네로 바꿔 둠 (새로고침 · 공유해도 같은 비교가 나오게). location.pathname = 지금 페이지 주소
     history.replaceState(null, '', `${location.pathname}?a=${enc(mode === 'dong' ? A.id : A.gu)}&b=${enc(mode === 'dong' ? B.id : B.gu)}`);
@@ -212,7 +222,7 @@ if (cpBox) {
       return `<tr><td class="${a > b ? 'win' : ''}">${fmt(a)}${unit}</td><th>${label}</th><td class="${b > a ? 'win' : ''}">${fmt(b)}${unit}</td></tr>`;
     }).join('') : '';
     const mm = X => X.m;
-    const rentRows = [['월세 중간값', x => `${mm(x).monthly}만원`, x => mm(x).monthly], ['전세 중간값', x => won(mm(x).jeonse), x => mm(x).jeonse]]
+    const rentRows = [['월세 중간값', x => `${mm(x).monthly}만원`, x => mm(x).monthly], ['전세 중간값', x => won(mm(x).jeonse), x => mm(x).jeonse]].filter((_, i) => hasM(['monthly', 'jeonse'][i]))
       .map(([n, f, v]) => `<tr><td class="${v(A) < v(B) ? 'win' : ''}">${f(A)}</td><th>${n}</th><td class="${v(B) < v(A) ? 'win' : ''}">${f(B)}</td></tr>`).join('');
     cpBox.innerHTML = `
       <div class="cp-top">
@@ -226,7 +236,7 @@ if (cpBox) {
       <div class="cp-rows">${rows}</div>
       <div class="rp-grid">
         ${mode === 'dong' ? `<section class="rp-sec"><h3 class="rp-h">🚶 시설 수</h3><table class="cp-tbl">${facRows}</table></section>` : ''}
-        <section class="rp-sec"><h3 class="rp-h">🏠 시세 <small>쌀수록 초록</small></h3><table class="cp-tbl">${rentRows}</table></section>
+        ${rentRows ? `<section class="rp-sec"><h3 class="rp-h">🏠 시세 <small>쌀수록 초록</small></h3><table class="cp-tbl">${rentRows}</table></section>` : ''}
       </div>`;
     byId('cpSwap2').onclick = () => byId('cpSwap').click();
   }
@@ -239,15 +249,15 @@ if (cpBox) {
 ===================================================================== */
 const gpBox = byId('gpBox');
 if (gpBox) {
-  const g = GU_STAT[PARAM.get('name')] ? PARAM.get('name') : '관악구', st = GU_STAT[g];
+  const g = GU_STAT[PARAM.get('name')] ? PARAM.get('name') : GUS[0], st = GU_STAT[g];
   document.title = `${g} 동네 순위 | 내일의 집`;
   let k = 'total';
   gpBox.innerHTML = `
     <div class="rp-head"><div><p class="rp-loc"><a href="${URLS.gu}">서울</a></p><h1>${g} <small>${st.ds.length}개 동</small></h1>
-      <p class="rp-meta">종합 평균 ${st.s.total}점 · 25개 구 중 ${st.rank.total}위 · 월세 중간값 평균 ${st.m.monthly}만원</p></div>
+      <p class="rp-meta">종합 평균 ${st.s.total}점 · ${GUS.length}개 구 중 ${st.rank.total}위${st.m.monthly ? ` · 월세 중간값 평균 ${st.m.monthly}만원` : ''}</p></div>
       <div class="rp-btns"><a class="dr-btn" href="${guCmpUrl(g)}">⚖️ 다른 구와 비교</a></div></div>
-    <section class="rp-sec"><h3 class="rp-h">📊 테마별 구 점수 <small>동 평균 · 25개 구 중 순위</small></h3>
-      <div class="gp-themes">${THEMES.map(t => `<a href="${themeUrl(t.k)}" style="--tc:${t.c};--tb:${t.bg}"><span>${t.icon} ${t.short}</span><b>${st.s[t.k]}</b><small>${st.rank[t.k]}위 / 25</small></a>`).join('')}</div></section>
+    <section class="rp-sec"><h3 class="rp-h">📊 테마별 구 점수 <small>동 평균 · 구 순위</small></h3>
+      <div class="gp-themes">${THEMES.map(t => `<a href="${themeUrl(t.k)}" style="--tc:${t.c};--tb:${t.bg}"><span>${t.icon} ${t.short}</span><b>${st.s[t.k]}</b><small>${st.rank[t.k]}위 / ${GUS.length}</small></a>`).join('')}</div></section>
     <section class="rp-sec"><h3 class="rp-h">🗺️ 동네 히트맵 <small>색이 진할수록 점수가 높아요</small></h3>
       <div class="chip-tabs" id="gpTabs">${THEMES.map(t => `<button data-k="${t.k}">${t.icon} ${t.short}</button>`).join('')}</div>
       <div class="heat" id="gpHeat"></div></section>
@@ -302,14 +312,14 @@ if (rkGrid) {
 ===================================================================== */
 const trBox = byId('trList');
 if (trBox) {
-  const t = TH[PARAM.get('t')] || TH.total;
+  const t = THEMES.find(x => x.k === PARAM.get('t')) || TH.total;
   // mode : 'dong'(동 순위) / 'gu'(구 순위),  guF : 고른 구 (빈 글자 = 서울 전체),  shown : 표에 보일 마지막 순위
   let mode = 'dong', guF = '', shown = 50;
   document.title = `${t.name} 순위 | 내일의 집`;
   byId('trTabs').innerHTML = THEMES.map(x => `<a href="${themeUrl(x.k)}" class="${x.k === t.k ? 'on' : ''}">${x.icon} ${x.short}</a>`).join('');
   byId('trHead').innerHTML = `<span class="eyebrow">${t.icon} ${t.short} 순위</span>
     <h1 class="dr-title">${t.name} ${oursTag(t)}</h1><p class="dr-desc">${t.desc}</p>
-    <p class="dr-meta">서울 ${N}개 행정동 · 채점일 ${SCORED_AT}</p>`;
+    <p class="dr-meta">서울 ${N}개 행정동</p>`;
   byId('trGu').innerHTML = '<option value="">서울 전체</option>' + GUS.map(g => `<option>${g}</option>`).join('');
   byId('trGu').onchange = e => { guF = e.target.value; shown = 50; draw(); };
   byId('trMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; shown = 50; draw(); };

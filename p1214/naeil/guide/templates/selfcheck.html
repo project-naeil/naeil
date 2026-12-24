@@ -1,0 +1,37 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ guide/templates/selfcheck.html : 📘 자취 가이드 > 전세 자가진단 · 함수 guide/views.py 의 selfcheck() · 계산은 static/js/guide.js  [추가 2026-12]
+=====================================================================
+{% endcomment %}
+{% block tab_title %}전세 자가진단{% endblock %}
+{% block page_title %}전세 자가진단{% endblock %}
+{% block page_desc %}다른 곳에서 본 집도 등기부등본과 시세를 넣어 위험 신호를 확인할 수 있어요.{% endblock %}
+{% block top_class %}has-photo guide{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div id="scBox">
+  <section class="ne-card">
+    <h2>금액 입력</h2>
+    <div class="sc-form">
+      <label for="scDep">보증금 (만원)<input type="number" id="scDep" value="20000" min="0" step="500"></label>
+      <label for="scMkt">매매 시세 (만원)<input type="number" id="scMkt" value="28000" min="1" step="500"></label>
+      <label for="scMort">근저당 채권최고액 (만원)<input type="number" id="scMort" value="3000" min="0" step="500"></label>
+    </div>
+    <p class="sc-err" id="scErr" aria-live="polite"></p>
+    <h3 style="margin:14px 0 4px">등기부등본을 보고 답해 주세요</h3>
+    <div class="sc-q"><span>등기부 소유자와 계약할 임대인이 같나요?</span><span><button class="ne-chip" data-yn="owner" data-v="y" aria-pressed="true">예</button><button class="ne-chip" data-yn="owner" data-v="n" aria-pressed="false">아니요</button></span></div>
+    <div class="sc-q"><span>신탁 · 압류 · 가압류 등기가 있나요?</span><span><button class="ne-chip" data-yn="bad" data-v="y" aria-pressed="false">예</button><button class="ne-chip" data-yn="bad" data-v="n" aria-pressed="true">아니요</button></span></div>
+    <div class="sc-q"><span>최근 3개월 안에 소유자가 바뀌었나요?</span><span><button class="ne-chip" data-yn="recent" data-v="y" aria-pressed="false">예</button><button class="ne-chip" data-yn="recent" data-v="n" aria-pressed="true">아니요</button></span></div>
+    <div class="sc-q"><span>전세보증금 반환보증 가입이 가능한가요?</span><span><button class="ne-chip" data-yn="ins" data-v="y" aria-pressed="true">예</button><button class="ne-chip" data-yn="ins" data-v="n" aria-pressed="false">아니요</button></span></div>
+  </section>
+  <section class="ne-card" id="scRes" aria-live="polite"></section>
+  <p class="ne-note">위험 구간(70% · 90%)은 화면 확인용 예시 기준이에요 · 참고용 분석이며 법률 자문이 아니에요 · 입력값은 저장하지 않아요</p>
+</div>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/guide.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ guide/templates/damage.html : 📘 자취 가이드 > 피해 대처 · 함수 guide/views.py 의 damage() · 내용은 이 html 에 직접  [추가 2026-12]
+=====================================================================
+{% endcomment %}
+{% block tab_title %}피해 대처{% endblock %}
+{% block page_title %}피해 대처{% endblock %}
+{% block page_desc %}보증금을 돌려받지 못할 것 같을 때 순서대로 진행하세요.{% endblock %}
+{% block top_class %}has-photo guide{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div style="display:grid;gap:16px">
+  <section class="ne-card">
+    <div class="dm-step"><b>1</b><div><strong>임차권등기명령 신청</strong><p>가장 먼저 해요. 등기를 마치면 이사를 가더라도 대항력과 우선변제권이 유지돼요 (주택임대차보호법 제3조의3).</p></div></div>
+    <div class="dm-step"><b>2</b><div><strong>보증보험 이행청구</strong><p>반환보증에 가입했다면 보증사고 뒤 HUG · SGI · HF 에 보증금 지급을 청구해요.</p></div></div>
+    <div class="dm-step"><b>3</b><div><strong>무료 법률상담</strong><p>대한법률구조공단(국번 없이 132)과 HUG 전세피해지원센터에서 상담받을 수 있어요.</p></div></div>
+    <div class="dm-step"><b>4</b><div><strong>전세사기 피해자 결정 신청</strong><p>특별법에 따라 인정되면 공공임대 우선 입주, 금융 · 법률 지원을 받을 수 있어요. 2026년 11월 13일부터 보증금 최소보장제도 시작됐어요.</p></div></div>
+  </section>
+  <section class="ne-card dm-links">
+    <h2>공식 사이트</h2>
+    <dl class="ne-rows">
+      <div><dt>HUG 안심전세포털</dt><dd><a href="https://www.khug.or.kr/jeonse/" target="_blank" rel="noopener">khug.or.kr/jeonse</a></dd></div>
+      <div><dt>등록 공인중개사 확인</dt><dd><a href="https://www.vworld.kr" target="_blank" rel="noopener">vworld.kr</a></dd></div>
+      <div><dt>서울부동산정보광장</dt><dd><a href="https://land.seoul.go.kr/land" target="_blank" rel="noopener">land.seoul.go.kr</a></dd></div>
+      <div><dt>대한법률구조공단</dt><dd>국번 없이 132</dd></div>
+    </dl>
+  </section>
+  <p class="ne-note">최종 확인일 2026-12-21 · 제도는 바뀔 수 있어서 신청 전 공식 사이트를 확인하세요 ★ 내용을 바꾸면 이 날짜도 같이 바꾸기</p>
+</div>
+{% endblock %}
+
+{% block sub_js %}
+
+{% endblock %}

@@ -1,13 +1,82 @@
 # 내일의 집 (naeil) — 안심 자취 웹서비스
 
 ## 실행 방법
-```bash
-pip install -r requirements.txt
-python manage.py migrate          # DB 만들기 (공지사항 · FAQ 예시 글 3개씩 같이 들어감)
-python manage.py load_facility    # data/ 의 편의점 · 카페 · 세탁소 · 약국 CSV → DB (약 4만 2천 건, 1~2초)
-python manage.py createsuperuser  # 관리자 계정 → /admin/ 에서 공지 · FAQ 작성, Q&A 답변
-python manage.py runserver
+**`start.bat` 을 더블클릭**하면 가상환경(.venv) · 패키지 설치 · DB 준비 · 브라우저 열기까지 한 번에 돼요. (멈추기 : 검은 창에서 Ctrl + C)
+
+직접 실행할 때 (PowerShell)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py runserver
 ```
+
+## 2026-12-24 변경 내역
+`main` 폴더 구성 위에 `dev` 브랜치(naeil_14)를 합친 다음, `내일의집_기본디자인_화면모음.pdf` 에 맞춰 고쳤어요.
+
+| 화면 | 바뀐 것 | 파일 |
+|---|---|---|
+| 메인 배너 | 전달받은 시안으로 교체, 조건을 고르면 맞춤매물로 이동 | `home/templates/index.html` · `static/css/main.css` · `static/images/main_banner.webp` |
+| 맞춤매물 | 전국 경계 지도(전국 → 시·도 → 시·군·구 → 동 → 가격 핀), 조건 팝업 4개, 안전점수순 목록, 우편번호 찾기 | `find/templates/listing.html` · `static/js/listing.js` · `static/json/korea_sido.json` · `korea_gu.json` · `dong/` |
+| 매물 상세 | 보는 기준 탭, 이동수단 선택, 귀갓길 약도 · 점수 원그래프, 계약 전에 한 번 더 | `static/js/detail.js` · `static/js/partner.js` |
+| 출퇴근 · 통학 → **생활맞춤** | 이름 변경, 4단계 표시, 이동 조건 + 추천 동네 · 비용 비교, 주소로 찾기 | `commute/` · `static/js/commute.js` |
+| 동네궁합 | 생활 취향 3개(사진) + 생활 조건 7개, 조건만 고르기 | `static/js/recommend.js` · `naeil.js` 의 `TASTE` |
+| 자취 가이드 | 체크리스트 12개, 내 집 준비 현황, 제휴 · 유료 카드 | `static/js/guide.js` |
+| 자동완성 | 학교 · 회사 이름(초성도 됨), 맞춤매물 구 · 동 검색 | `static/js/suggest.js` · `places.js` (학교 100 · 회사 77곳, 대략 좌표) |
+| 통근 · 통학 동네 지도 | 추천 동네를 지도에 순위 핀으로 표시, 표와 같이 반응. 2단계 이름이 직장인 · 대학생에 따라 바뀜 | `static/js/dongmap.js` · `store.js` 의 `stepName` |
+| 전국 기준 | 모든 지도 · 검색 · 동네 추천이 17개 시·도 3,554개 동 기준. 점수 · 시세 · 매물은 DB 에 넣은 것만 | `static/js/nation.js` · `naeil.js` · `board/migrations/0003_nationwide_faq.py` |
+| **기준점 설정 + 통근 동네 → 통근 동네 찾기** | 조건을 고르는 동안 화면 아래 띠에 맞는 동네 수가 계속 보임. 대학생은 통학 동네 찾기, 그 외는 가까운 동네 찾기. '내 동네 후보 N곳 펼쳐보기' 버튼 → 지도 `/commute/dong/` | `commute/` · `static/js/commute.js` · `store.js` 의 `stepName` |
+| 마이페이지에 저장 | 회사 · 학교, 이동수단, 하루 이동비, 예산을 회원별로 DB 에 저장 · 불러오기 · 지우기 | `member/models.py` 의 `LifeProfile` · `member/views.py` 의 `life` |
+| 하루 이동비 입력 | 이동수단별 하루 금액(원) × 한 달 이동일로 교통비 계산. 비우면 거리로 추정 | `naeil.js` 의 `fare` |
+| **가성비 비교 + 근처 매물 → 가성비 매물** | 그래프 · TOP 3 아래 근처 매물 3개, '매물 더보기' 로 6개씩 | `commute.js` 의 `value` · `near` (`/commute/near/` 는 자동 이동) |
+| 결과 · 미리보기 → 자취생활 미리보기 | 이름 변경 | `home/context_processors.py` |
+| 초록 테두리 선 | 마우스를 올리거나 누를 때 나오던 선을 전체 페이지에서 뺌 | `static/css/common.css` 맨 아래 |
+| 실행 | `start.bat` · `.env.example` 추가 | |
+
+- 앱 폴더 · 주소는 `commute` 그대로예요. 화면 이름만 `home/context_processors.py` 의 `MENU` 에서 바꿨어요.
+- `static/images/life/` 의 사진 17장은 Nano Banana 3 로 만든 예시 이미지예요. 실제 매물 사진이 아니에요.
+- 이동 시간은 직선거리로 추정한 값이에요 (`naeil.js` 의 `trip`). 지도 경계는 통계청 SGIS · vuski/admdongkor (CC BY 4.0) 이고 출처 표시를 지우면 안 돼요.
+- 제휴 · 유료 버튼은 안내 창만 열려요. 신청 · 결제 기능은 없어요.
+
+### DB 에 넣을 칸 (수집한 데이터가 아니면 모두 비워 둠)
+예시 점수 · 시세 · 시설 수 · 매물 · 글을 모두 지웠어요. 데이터를 넣은 칸만 보이고, 없는 칸은 `-` 또는 '준비하고 있어요' 로 나와요.
+코드를 고칠 필요 없이 아래 명령으로 넣으면 바로 화면에 나와요. (서버를 켜 둔 채로 넣고 새로고침)
+
+**1. 수집한 상가 CSV → 동별 개수** (소상공인시장진흥공단 상가정보 원본 그대로, 행정동별로 세어 줌)
+```powershell
+.\.venv\Scripts\python.exe manage.py count_dong 편의점 "C:\경로\G20405_편의점.csv"
+.\.venv\Scripts\python.exe manage.py count_dong 동물병원 "C:\경로\전국_동물병원.csv"
+.\.venv\Scripts\python.exe manage.py count_dong 병원_의원 "C:\경로\전국_병원_5종.csv" "C:\경로\전국_의원_12종.csv"
+```
+**2. 전처리한 동네 표** : `data_template/동네데이터_양식.csv` 에 값을 채워서 (행정동 3,554개의 코드 · 이름 · 면적은 채워져 있음)
+```powershell
+.\.venv\Scripts\python.exe manage.py load_dong "data\동네데이터.csv"
+```
+빈 칸은 '값 없음' 이고 0 은 '0개' 예요. 열을 나눠서 여러 번 넣어도 되고, 필요한 열만 있어도 돼요.
+
+**3. 매물** : `data_template/매물_양식.csv` 를 채워서 (예 · 아니요 칸은 Y / N)
+```powershell
+.\.venv\Scripts\python.exe manage.py load_listing "data\매물.csv" --clear
+```
+
+| 점수 | 필요한 열 (모두 있어야 계산) |
+|---|---|
+| 안심 귀가 | CCTV · 가로등_보안등 · 지구대거리_m |
+| 슬세권 | 편의점 · 카페 · 세탁소 |
+| 뷰티 | 드럭스토어 · 미용실 · 네일샵 |
+| 역세권 | 역까지거리_m · 지하철역수 |
+| 가성비 | 월세중간값_만원 · 전세중간값_만원 + 슬세권 · 역세권 점수 |
+| 자기관리 / 숲세권 / 반려동물 | 헬스장 · 병원_의원 · 공원 / 공원 · 녹지비율_퍼센트 / 동물병원 · 펫샵 · 공원 |
+
+직접 계산한 점수가 있으면 `점수_…` 열에 0~100 으로 넣으면 그 값을 그대로 써요. 계산식은 `static/js/data.js` 의 `RECIPE`.
+게시글 · 공구 · 소식은 `/admin/` 에서 넣어요 (`community/models.py`). 지하철 막차는 `naeil.js` 의 `LAST` 에 시간표를 넣으면 나와요.
+
+## 시설 데이터 · 관리자
+```powershell
+python manage.py load_facility    # data/ 폴더의 CSV 가 있을 때 : 편의점 · 카페 · 세탁소 · 약국 → DB
+python manage.py createsuperuser  # 관리자 계정 → /admin/
+```
+(data 폴더는 저장소에 없어서 따로 받아야 해요. 없으면 `-` 로 보여요)
 
 ## 처음 naeil 프로젝트에서 옮겨 온 것
 | 새 메뉴 | 처음 프로젝트 | 파일 |
@@ -17,12 +86,12 @@ python manage.py runserver
 | ⚖️ 구별비교 | 구 비교 + 안심순위(테마별 1등) + 부동산 바로가기 | `compare/templates/compare_gu.html` · `static/js/compare.js` |
 | ⚖️ 동별비교 | 동네 비교 | `compare/templates/compare_dong.html` |
 | (링크로 이동) | 동네 성적표 · 구 상세 · 테마 순위 | `compare_dong_view.html` · `compare_gu_view.html` · `compare_theme.html` |
-| 🎯 동네궁합테스트 | 맞춤 동네 찾기 (동네 MBTI + 거르기) | `recommend/templates/match.html` · `static/js/recommend.js` |
+| 🎯 동네궁합 | 맞춤 동네 찾기 (동네 MBTI + 거르기) | `recommend/templates/match.html` · `static/js/recommend.js` |
 | 📄 데이터출처 | ETC 출처 + 등급 체계 | `etc/templates/data_source.html` · `static/js/etc.js` |
 | 👤 회원가입 | 이메일 포함 회원가입 폼 | `member/forms.py` |
 | ⚖️ 매물비교 | (없음) → 준비 중 | `compare/templates/compare_listing.html` |
 
-- 서울 전체 동 예시 점수 · 등급 · 순위 : `static/js/data.js` (처음 프로젝트 script.js 데이터 부분 + data.js)
+- 서울 전체 동 점수 · 등급 · 순위 : `static/js/data.js` (처음 프로젝트 script.js 데이터 부분 + data.js)
 - 데이터 페이지 공통 스타일 : `static/css/data.css` (처음 프로젝트 common.css + style.css 일부)
 - JS 안 페이지 주소는 직접 쓰지 않고 `templates/base.html` 의 `window.URLS` 에서 꺼내 씀
 - 카카오 지도는 `.env` 의 `KAKAO_MAP_KEY` 가 있어야 보여요 (없으면 지도 자리에 안내, 나머지 기능은 동작)
@@ -56,3 +125,48 @@ python manage.py runserver
 - **메인 동네 슬라이드** : 사진 `static/images/dong/` · 동네 문구 `home/templates/index.html` 의 `<article class="ds">` · 넘기기 `static/js/main.js` '1'
 - **새 페이지 만들기** : 앱 `views.py` 에 함수 → 같은 앱 `urls.py` 에 path → 앱 `templates/` 에 html (`{% extends 'sub_base.html' %}`)
 - **html 파일 이름은 앱끼리 겹치면 안 됨** (예: find 와 compare 둘 다 listing.html 이면 하나만 보임)
+
+## [2026-12] 메뉴 구조 변경 (naeil_13)
+메인 화면(`home/templates/index.html`)은 그대로 두고, 헤더 메뉴를 4개로 바꿨어요. 메뉴는 `home/context_processors.py` 의 `MENU` 에서 한 번에 관리해요.
+
+| 헤더 메뉴 | 하위 페이지 | 주소 | 파일 |
+|---|---|---|---|
+| 맞춤매물 | 지도 + 왼쪽 패널(목록 · 매물 요약 팝업) | `/find/listing/` (`?q=신림동`) | `find/templates/listing.html` · `static/js/listing.js` |
+| | 매물 상세 | `/find/listing/3/` | `find/templates/detail.html` · `static/js/detail.js` |
+| 동네궁합 | 테스트 (나의 하루 6 + 성향 8 + 이건 싫어요 7) | `/recommend/match/` | `recommend/templates/match.html` · `static/js/recommend.js` |
+| | 결과 · 자취생활 미리보기 | `/recommend/result/` | `recommend/templates/result.html` · `static/js/recommend.js` |
+| 자취 가이드 (새 앱 `guide`) | 계약·입주 체크 · 전세 자가진단 · 피해 대처 | `/guide/checklist/` · `/guide/selfcheck/` · `/guide/damage/` | `guide/templates/*.html` · `static/js/guide.js` |
+| 커뮤니티 (새 앱 `community`) | 동네 이야기(예전 동네커뮤니티) · 자취생 공구 · 우리동네 소식 · 서울 동네 가이드 | `/community/story/` 등 | `community/templates/*.html` · `static/js/community.js` |
+| 찜 목록 (헤더 하트, 새 앱 `wish`) | 찜한 매물 · 비교함 · 비교 기록 | `/wish/likes/` · `/wish/compare/` · `/wish/history/` | `wish/templates/*.html` · `static/js/wish.js` |
+
+- 공통 계산(출근 시간 · 교통비 · 등기 점수 · 테스트 질문) : `static/js/naeil.js`
+- 찜 · 비교함 · 비교 기록 · 테스트 답 · 체크리스트 저장 : `static/js/store.js` (지금은 브라우저 localStorage → 나중에 모델로 옮기기)
+- 새 화면 공통 스타일 : `static/css/naeil.css`
+- 예전 주소는 새 주소로 이동만 해요 : `/find/community/` → `/community/story/`, `/find/guide/` → `/community/seoulguide/`, `/member/likes/` → `/wish/likes/`, `/compare/listing/` → `/wish/compare/`
+- 구별 · 동별 비교(`compare` 앱)는 메뉴에서 빠졌지만 메인 화면 링크용으로 남겨 둠
+- 매물 상세의 귀갓길 · 생활 편의는 `python manage.py load_json` 으로 DB 를 채우면 `/find/api/nearby/` 의 실제 거리 · 개수로 바뀜
+- 새 앱은 모델이 없어서 `migrate` 를 다시 할 필요 없음
+
+## [2026-12] 타깃 변경 : 전국 1인 20·30대 청년 (직장인 · 대학생) (naeil_14)
+
+메인 화면은 디자인 · 순서 그대로 두고 글만 바꿈 (`home/templates/index.html`).
+헤더 메뉴는 5개 : 맞춤매물 · **생활맞춤** · 동네궁합 · 자취 가이드 · 커뮤니티
+
+| 메뉴 | 하위 페이지 | 주소 | 파일 |
+|---|---|---|---|
+| 맞춤매물 | 전국 지도 · 매물 상세 | /find/listing/ · /find/listing/3/ | find/templates/listing.html · detail.html, static/js/listing.js · detail.js |
+| 생활맞춤 (새 앱 `commute`) | 통근 동네 찾기 · 지도 · 가성비 매물 | /commute/base/ · dong/ · value/ | commute/templates/commute_○○.html, static/js/commute.js |
+| 동네궁합 | 테스트 · 결과 · 미리보기 | /recommend/match/ · result/ | static/js/recommend.js |
+| 자취 가이드 | 계약·입주 체크 · 전세 자가진단 · 피해 대처 · **청년 지원** | /guide/… · /guide/youth/ | guide/templates/youth.html |
+| 커뮤니티 | 동네 이야기(+ 우리동네 소식) · **학교 · 회사 글** · 자취생 공구 | /community/story/ · board/ · groupbuy/ | static/js/community.js |
+| 찜 목록 · 마이페이지 | 찜한 매물 · 비교함 · 비교 기록 / 생활 프로필 | /wish/… · /member/mypage/ | static/js/wish.js |
+
+- **생활 프로필** = 동네궁합 답(`Store.ans`) + 기준점 찾기에서 고친 값(`Store.prof`). 모든 페이지가 `NE.profile()` 로 같은 값을 씀
+- **동네궁합 나의 하루 7문항** : 맨 앞 '직장인 / 대학생' 에 따라 회사 ↔ 학교, 야근 ↔ 수업 · 알바 질문으로 바뀜. 고른 회사 · 학교가 있는 지역의 동네만 비교
+- **기준점** (업무지구 9 · 대학 8) : `static/js/naeil.js` 의 `PLACES`
+- **서울 밖 동네** : data.js 는 서울만 있어서 `nation.js` 의 전국 동 이름 · 위치 (점수 · 시세는 DB) → 전국 데이터를 넣으면 진짜 점수로 바꾸기
+- **매물** : DB(`find/models.py` 의 `Listing`)에 넣은 것만 보임
+- **가성비 지수** = (생활만족도 ÷ 한 달 비용) ÷ 60분 안 동네 평균 × 100
+- 우리동네 소식 페이지(/community/news/)는 동네 이야기 오른쪽 칸으로 합침 (예전 주소는 그쪽으로 보냄)
+- 생활만족도 계산(`weightsOf` · `scoreOf`)은 테스트 결과와 생활맞춤이 같이 쓰도록 `naeil.js` 로 옮김
+- 시간 · 교통비 · 막차 여유는 직선거리로 추정한 값 → 길찾기 API · 지하철 시간표로 바꾸기

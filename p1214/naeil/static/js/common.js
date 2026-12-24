@@ -20,6 +20,7 @@ function setMenu(open) {
   dim.classList.toggle('open', open);
   drawer.setAttribute('aria-hidden', !open);
   menuBtn.setAttribute('aria-expanded', open);
+  menuBtn.setAttribute('aria-label', open ? '전체 메뉴 닫기' : '전체 메뉴 열기');   // [추가] 화면 낭독기가 지금 상태에 맞게 읽도록
   document.body.style.overflow = open ? 'hidden' : '';
 }
 menuBtn.addEventListener('click', () => setMenu(true));
@@ -46,10 +47,3 @@ const io = new IntersectionObserver(entries => {
   });
 }, { threshold: .15 });
 document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
-
-/* ===== TOP 버튼 ===== */
-const topBtn = document.getElementById('topBtn');
-if (topBtn) {
-  topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-  addEventListener('scroll', () => topBtn.classList.toggle('show', scrollY > 500));
-}

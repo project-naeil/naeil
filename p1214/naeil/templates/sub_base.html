@@ -15,14 +15,16 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/sub.css' %}" />{% block sub_css %}{% endblock %}{% endblock %}
 
 {% block content %}
-<section class="sub-top">
+<section class="sub-top {% block top_class %}{% endblock %}">
   <div class="wrap">
-    <span class="crumb">{% if CUR_CAT %}{{ CUR_CAT.name }}{% else %}회원{% endif %}</span>
+    <span class="crumb">{% if CUR_CAT %}{{ CUR_CAT.name }}{% else %}{{ CUR_CRUMB }}{% endif %}</span>
     <h1>{% block page_title %}{% endblock %}</h1>
     <p>{% block page_desc %}{% endblock %}</p>
   </div>
 </section>
 
+{# [추가 2026-12-24] block top_class : 위쪽 배경 사진 (sub.css 의 .has-photo) / block sub_tabs : 탭 대신 다른 것을 넣을 때 (생활맞춤 단계 표시) #}
+{% block sub_tabs %}
 {# 카테고리 탭 : 같은 카테고리 안에 메뉴가 2개 이상일 때만 보임 (m.active = 지금 페이지면 초록 밑줄) #}
 {% if CUR_CAT and CUR_CAT.items|length > 1 %}
 <nav class="sub-tabs">
@@ -31,6 +33,7 @@
   </div>
 </nav>
 {% endif %}
+{% endblock %}
 
 <section class="sub-body">
   <div class="wrap">

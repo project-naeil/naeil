@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ find/templates/detail.html : 🏠 매물 상세  [추가 2026-12]
+---------------------------------------------------------------------
+  주소 : /find/listing/3/        함수 : find/views.py 의 detail(pk)
+  순서 : 기본 정보 · 배지 → 숫자 4개 → 비용 → 귀갓길 안전 → 등기부등본 사전 분석 → 생활 편의 → 입주 전 진단
+  CSS  : static/css/naeil.css      JS : static/js/data.js → naeil.js → detail.js
+  지금 매물은 naeil.js 의 LISTINGS (예시) → 매물 모델을 만들면 views.py 에서 꺼내서 넘기기
+=====================================================================
+{% endcomment %}
+{% block title %}매물 상세 | 내일의 집{% endblock %}
+{% block body_class %}ne-solid{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block content %}
+<section class="dt-page">
+  <div class="wrap">
+    <a class="dt-back" href="{% url 'find:listing' %}">‹ 지도로 돌아가기</a>
+    <div id="dtBox"></div>   <!-- detail.js 가 그림 -->
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.DT_PK = {{ pk }};</script>   {# 주소의 매물 번호 #}
+<script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
+<script src="{% static 'js/data.js' %}"></script>    {# 동네 이름 · 점수 계산 #}
+<script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 #}
+<script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 매물 · 출근 시간 · 교통비 · 등기 점수 계산 #}
+<script src="{% static 'js/detail.js' %}"></script>
+<script src="{% static 'js/partner.js' %}"></script>   {# 제휴 · 유료 안내 창 #}
+{% endblock %}
