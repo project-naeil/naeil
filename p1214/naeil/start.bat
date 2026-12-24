@@ -2,7 +2,7 @@
 rem ============================================================
 rem  Naeil House - start.bat  (double-click to run the site)
 rem   1) find Python  2) make .venv  3) install packages
-rem   4) migrate DB   5) open browser and run server
+rem   4) migrate DB + load data (first run only)   5) open browser and run server
 rem  Stop the server: Ctrl + C   /   Change port: PORT below
 rem ============================================================
 setlocal
@@ -46,6 +46,8 @@ if errorlevel 1 goto fail
 :migrate
 echo [3/4] Preparing database ...
 ".venv\Scripts\python.exe" manage.py migrate --verbosity 0
+if errorlevel 1 goto fail
+".venv\Scripts\python.exe" manage.py load_data --if-empty
 if errorlevel 1 goto fail
 
 echo [4/4] http://127.0.0.1:%PORT%/   (stop: Ctrl + C)

@@ -59,7 +59,7 @@ const won = man => man >= 10000 ? `${Math.floor(man / 10000)}억${man % 10000 ? 
 const walk = m => { const s = Math.round(m / 80 * 60); return s >= 60 ? `${Math.floor(s / 60)}분${s % 60 ? ' ' + (s % 60) + '초' : ''}` : `${s}초`; };
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };   // 받침 있으면 a
 // 데이터 출처 목록 ★ 메인 '채점 기준' · 순위 페이지에 같이 보임 → 한 줄씩 추가 · 수정
-const SOURCES = ['서울 열린데이터광장 (CCTV · 보안등 · 공원)', '공공데이터포털 (경찰관서 · 지하철역)', '소상공인시장진흥공단 상가정보 (편의점 · 카페 · 미용실 등)', '국토교통부 전월세 실거래가', '카카오맵 (위치 · 주소 검색)'];
+const SOURCES = ['전국 CCTV · 가로등 · 보안등 정보 표준데이터 (공공데이터포털)', '경찰청 지구대 · 파출소 · 경찰서 주소 현황', '소상공인시장진흥공단 상가(상권)정보 (편의점 · 카페 · 세탁소 · 미용실 · 네일샵 · 헬스장 등)', '건강보험심사평가원 요양기관 개설 현황 (병원 · 약국)', '전국 도시공원 · 도시철도역사 정보 표준데이터 (일부 노선은 아직 빠져 있음)'];
 
 /* =====================================================================
    0. 테마 · 점수
@@ -74,17 +74,17 @@ const SOURCES = ['서울 열린데이터광장 (CCTV · 보안등 · 공원)', '
 //   테마를 빼려면 : 여기서 { } 한 덩어리 지우기 + 아래 RAW.○○ 줄 · TW 의 ○○ 지우기
 const THEMES = [
   { k: 'safe', name: '혼자 살기 안심인 동네', short: '안심 귀가', icon: '🛡️', c: '#2563eb', bg: '#e6f0fd', ours: true,
-    crit: 'CCTV · 가로등 · 지구대 거리', line: '밤늦게 들어와도 마음 놓이는 동네',
-    desc: 'CCTV와 가로등이 촘촘하고 지구대가 가까울수록 높아요. 밤늦게 혼자 귀가하는 1인 가구가 기준이에요.',
-    w: [['CCTV 밀도', 45], ['가로등·보안등 밀도', 30], ['지구대까지 거리', 25]], key: d => `CCTV ${fmt(d.m.cctv)}대` },
+    crit: 'CCTV · 지구대 거리', line: '밤늦게 들어와도 마음 놓이는 동네',
+    desc: 'CCTV가 촘촘하고 지구대가 가까울수록 높아요. 밤늦게 혼자 귀가하는 1인 가구가 기준이에요.',
+    w: [['CCTV 밀도', 65], ['지구대까지 거리', 35]], key: d => `CCTV ${fmt(d.m.cctv)}대` },
   { k: 'conv', name: '나가면 다 있는 동네', short: '슬세권', icon: '🏪', c: '#14b8a6', bg: '#e6f8f5', ours: true,
     crit: '편의점 · 카페 · 세탁소', line: '슬리퍼 신고 다 해결되는 동네',
     desc: '편의점 · 카페 · 세탁소가 걸어서 닿는 거리에 많을수록 높아요.',
     w: [['편의점 밀도', 45], ['카페 밀도', 30], ['세탁소 밀도', 25]], key: d => `편의점 ${d.m.conv}곳` },
   { k: 'beauty', name: '꾸미기 좋은 동네', short: '뷰티', icon: '💄', c: '#ec4899', bg: '#fdeaf4', ours: true,
-    crit: '드럭스토어 · 미용실 · 네일샵', line: '퇴근길에 관리까지 끝내는 동네',
-    desc: '드럭스토어 · 미용실 · 네일샵이 가까이 많을수록 높아요.',
-    w: [['드럭스토어 밀도', 35], ['미용실 밀도', 40], ['네일샵 밀도', 25]], key: d => `미용실 ${d.m.hair}곳` },
+    crit: '미용실 · 네일샵', line: '퇴근길에 관리까지 끝내는 동네',
+    desc: '미용실 · 네일샵이 가까이 많을수록 높아요.',
+    w: [['미용실 밀도', 60], ['네일샵 밀도', 40]], key: d => `미용실 ${d.m.hair}곳` },
   { k: 'commute', name: '역세권 출퇴근 동네', short: '출퇴근', icon: '🚇', c: '#7c3aed', bg: '#f1edfe', ours: true,
     crit: '지하철역 수 · 역까지 거리', line: '아침 10분이 여유로운 동네',
     desc: '동 안에 지하철역이 많고, 가장 가까운 역까지 짧을수록 높아요.',
@@ -152,10 +152,12 @@ Object.entries(window.NATION_DONGS).forEach(([sido, gus]) => Object.entries(gus)
 const val = k => d => d.m[k], neg = k => d => d.m[k] == null ? null : -d.m[k];
 const far = k => d => d.m[k] == null ? null : -Math.log1p(d.m[k]);                       // 거리(m) : 가까울수록 좋음
 const den = k => d => d.m[k] == null || !d.m.area ? null : Math.log1p(d.m[k] / d.m.area);   // 밀도 = 개수 ÷ 면적 (동이 크면 개수가 많은 게 당연해서 면적으로 나눔)
+// [2026-12-24] 가로등 · 보안등은 자료가 있는 시군구가 적고, 드럭스토어는 자료가 없어서 점수에서 뺌 (넣으면 대부분의 동네가 점수를 못 받음)
+//   전국 자료를 채우면 되돌리기 → safe : cctv .45, den('lamp') .3, policeDist .25  /  beauty : den('olive') .35, hair .4, nail .25  (THEMES 의 w · crit · desc 도)
 const RECIPE = {
-  safe: [[.45, den('cctv')], [.3, den('lamp')], [.25, far('policeDist')]],
+  safe: [[.65, den('cctv')], [.35, far('policeDist')]],
   conv: [[.45, den('conv')], [.3, den('cafe')], [.25, den('laundry')]],
-  beauty: [[.35, den('olive')], [.4, den('hair')], [.25, den('nail')]],
+  beauty: [[.6, den('hair')], [.4, den('nail')]],
   commute: [[.6, far('subway')], [.4, val('stations')]],
   afford: [[.5, neg('monthly')], [.2, neg('jeonse')], [.15, d => d.s.conv], [.15, d => d.s.commute]],   // 편의 · 역세권 점수를 먼저 계산한 다음
   wellness: [[.4, den('gym')], [.35, den('hospital')], [.25, val('park')]],

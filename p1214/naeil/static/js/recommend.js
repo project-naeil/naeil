@@ -30,7 +30,7 @@ const TOP_N = 5;
 
 /* ---------- 3단계 : 안 맞는 동네 거르기 (예전 그대로) ---------- */
 const ALL_FQ = [
-  { id: 'night', on: d => d.pct.safe, icon: '🌙', why: '밤길 불안', q: '밤길이 불안한 동네는 빼 드릴까요?', sub: 'CCTV · 가로등 · 지구대로 본 안심 귀가 점수가 전국 하위 30%인 곳',
+  { id: 'night', on: d => d.pct.safe, icon: '🌙', why: '밤길 불안', q: '밤길이 불안한 동네는 빼 드릴까요?', sub: 'CCTV · 지구대로 본 안심 귀가 점수가 전국 하위 30%인 곳',
     opts: [['네, 빼 주세요', d => d.pct.safe > 70], ['상관없어요', null]] },
   { id: 'subway', on: d => d.m.subway != null, icon: '🚇', why: '역이 멀어요', q: '지하철역까지 몇 분까지 걸을 수 있어요?', sub: '동네 중심에서 가장 가까운 역까지 (걸음 1분 = 80m)',
     opts: [['10분 넘으면 빼기', d => d.m.subway > 800], ['15분 넘으면 빼기', d => d.m.subway > 1200], ['상관없어요', null]] },

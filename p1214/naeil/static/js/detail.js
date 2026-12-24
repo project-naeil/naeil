@@ -77,16 +77,16 @@ function draw() {
         : `<div><dt>교통비</dt><dd class="ne-mute">내 회사 · 학교(${NE.W(p.place).n})에서 40km보다 멀어서 빼고 계산했어요</dd></div>`}
       <div class="sum"><dt>한 달 합계</dt><dd>${total}만</dd></div>
     </dl>
-    <p class="ne-note">${same ? `${NE.W(p.place).n}까지 ${m === 'car' ? '자차' : m === 'walk' ? '자전거 · 도보' : '대중교통'} 기준 · 편도 약 ${NE.trip(l, p, m)}분 · ` : ''}${d && d.m.monthly != null ? `같은 동 월세 중간값 ${Math.round(d.m.monthly)}만` : ''}${same ? ' · 이동수단은 내 생활 프로필에 저장돼서 다른 화면에도 같이 쓰여요' : ''}</p>
+    <p class="ne-note">${[same && `${NE.W(p.place).n}까지 ${m === 'car' ? '자차' : m === 'walk' ? '자전거 · 도보' : '대중교통'} 기준 · 편도 약 ${NE.trip(l, p, m)}분`, d && d.m.monthly != null && `같은 동 월세 중간값 ${Math.round(d.m.monthly)}만`, same && '이동수단은 내 생활 프로필에 저장돼서 다른 화면에도 같이 쓰여요'].filter(Boolean).join(' · ')}</p>
   </section>
 
   <section class="ne-card"><h2>귀갓길 안전 : ${l.st} → 집</h2>
     <div class="dt-way">
       ${route(k)}${d && d.s.safe != null ? ring(d.s.safe, d.pct.safe ? `전국 상위 ${d.pct.safe}% · ${d.grade.safe}` : '동네 점수') : ''}
       <dl class="ne-rows">
-        <div><dt>보안등 · 가로등</dt><dd>${k ? (k.lamp.count ? `반경 500m ${k.lamp.count.toLocaleString()}개` : '<span class="ne-mute">이 구는 아직 데이터 없음</span>') : dm('lamp', '개')}</dd></div>
-        <div><dt>CCTV</dt><dd>${k ? `반경 500m ${k.cctv.count.toLocaleString()}대` : dm('cctv', '대')}</dd></div>
-        <div><dt>지구대 · 파출소</dt><dd>${k && k.police.nearest != null ? m2(k.police.nearest) : d && d.m.policeDist != null ? `${Math.round(d.m.policeDist).toLocaleString()}m` : '-'}</dd></div>
+        <div><dt>보안등 · 가로등</dt><dd>${k ? (k.lamp.count ? `반경 500m ${k.lamp.count.toLocaleString()}개` : '<span class="ne-mute">아직 데이터 없음</span>') : dm('lamp', '개')}</dd></div>
+        <div><dt>CCTV</dt><dd>${k ? (k.cctv.count ? `반경 500m ${k.cctv.count.toLocaleString()}대` : '<span class="ne-mute">아직 데이터 없음</span>') : dm('cctv', '대')}</dd></div>
+        <div><dt>지구대 · 경찰서</dt><dd>${k && k.police.nearest != null ? m2(k.police.nearest) : d && d.m.policeDist != null ? `${Math.round(d.m.policeDist).toLocaleString()}m` : '-'}</dd></div>
         <div><dt>${p.who === 'student' ? '밤 11시 귀가' : '22시 퇴근 후 막차'}</dt><dd>${p.who === 'student' ? (!d || d.s.safe == null ? '-' : d.s.safe >= 60 ? '큰길 위주로 안전' : '골목 주의') : same && mg !== null ? NE.mm(Math.max(0, mg)) + ' 여유' : '-'}</dd></div>
       </dl>
     </div>

@@ -67,10 +67,10 @@ if (rpBox) {
   // FAQ : [질문, 답] 한 쌍씩. 답 안의 ${ } 는 그 동네 숫자가 들어가는 자리
   const faq = [
     [`${d.dong}${josa(d.dong, '은', '는')} 살기 좋은 동네인가요?`, `종합 ${d.grade.total}등급으로 전국 ${fmt(N)}개 동 중 ${d.rank.total}위(${pctTxt(d.pct.total)})예요. 가장 강한 건 ${b.short}(${d.grade[b.k]}), 가장 약한 건 ${w.short}(${d.grade[w.k]})예요.`],
-    ['밤길은 안전한가요?', `안심 귀가 ${d.rank.safe}위(${pctTxt(d.pct.safe)})예요. 동 안에 CCTV 약 ${fmt(d.m.cctv)}대, 가로등 · 보안등 약 ${fmt(d.m.lamp)}개가 있고, 지구대까지 약 ${fmt(d.m.policeDist)}m예요.`],
+    ['밤길은 안전한가요?', `안심 귀가 ${d.rank.safe}위(${pctTxt(d.pct.safe)})예요. 동 안에 CCTV 약 ${fmt(d.m.cctv)}대가 있고${d.m.lamp != null ? `, 가로등 · 보안등은 약 ${fmt(d.m.lamp)}개예요. 가장 가까운` : ', 가장 가까운'} 지구대까지 약 ${fmt(d.m.policeDist)}m예요.`],
     ['출퇴근은 편한가요?', d.m.stations ? `동 안에 지하철역이 ${d.m.stations}개 있고, 출퇴근 ${d.rank.commute}위예요.` : `동 안에 지하철역이 없어요. 가장 가까운 역까지 약 ${fmt(d.m.subway)}m(걸어서 ${walk(d.m.subway)})예요.`],
     ['집값은 어느 정도인가요?', `전세 중간값 ${won(d.m.jeonse)}, 월세 중간값 ${d.m.monthly}만원으로 ${priceWord('monthly', d.m.monthly)}이에요.`],
-  ].filter((_, i) => [true, hasM('cctv') && hasM('lamp') && hasM('policeDist') && SUBK.includes('safe'), hasM('stations') && hasM('subway') && SUBK.includes('commute'), hasM('jeonse') && hasM('monthly')][i]);
+  ].filter((_, i) => [true, hasM('cctv') && hasM('policeDist') && SUBK.includes('safe'), hasM('stations') && hasM('subway') && SUBK.includes('commute'), hasM('jeonse') && hasM('monthly')][i]);
   // ▼ 성적표 화면 전체 (HTML 을 글자로 적어 둔 것). <section> 하나가 화면의 상자 하나
   rpBox.innerHTML = `
   <div class="rp-head">
