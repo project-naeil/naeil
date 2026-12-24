@@ -32,10 +32,14 @@ ul { list-style: none; }
 /* ================= HEADER ================= */
 header { position: fixed; inset: 0 0 auto; height: var(--header-h); z-index: 100; background: rgba(255,255,255,0); transition: background .3s, box-shadow .3s; }
 header.scrolled { background: rgba(255,255,255,.95); backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
-header .wrap { height: 100%; display: flex; align-items: center; }
+/* 최상단 GNB : 컨테이너(--wrap 1240px) 제한을 풀고 모니터 너비 100% 사용
+   로고 = 왼쪽 끝 · 카테고리(GNB) = 가운데 · 좋아요/마이페이지/메뉴 = 오른쪽 끝
+   수정일자 : 2026-12-14 */
+header { width: 100%; }
+header .wrap { width: 100%; max-width: none; height: 100%; display: flex; align-items: center; padding: 0 40px; position: relative; }
 .logo { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; color: var(--text); white-space: nowrap; }
 .logo svg { flex-shrink: 0; }
-.gnb { display: flex; gap: 44px; margin-left: 72px; }
+.gnb { display: flex; gap: 44px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
 .gnb a { position: relative; font-size: 17px; font-weight: 700; padding: 6px 0; }
 .gnb a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--main); transform: scaleX(0); transition: transform .3s; transform-origin: left; }
 .gnb a:hover::after, .gnb a.active::after { transform: scaleX(1); }
@@ -114,11 +118,11 @@ footer { background: #111; padding: 36px 0; }
 
 /* ================= 반응형 (공통) ================= */
 @media (max-width: 1100px) {
-  .gnb { gap: 28px; margin-left: 40px; }
+  .gnb { gap: 28px; }
 }
 @media (max-width: 860px) {
   :root { --header-h: 64px; }
-  .wrap { padding: 0 20px; }
+  .wrap, header .wrap { padding: 0 20px; }
   .gnb, .auth { display: none; }
   .dr-sub ul { padding-left: 32px; }
   .sec { padding: 100px 0; }
