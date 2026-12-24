@@ -22,6 +22,7 @@ python -m venv .venv
 | 출퇴근 · 통학 → **생활맞춤** | 이름 변경, 4단계 표시, 이동 조건 + 추천 동네 · 비용 비교, 주소로 찾기 | `commute/` · `static/js/commute.js` |
 | 동네궁합 | 생활 취향 3개(사진) + 생활 조건 7개, 조건만 고르기 | `static/js/recommend.js` · `naeil.js` 의 `TASTE` |
 | 자취 가이드 | 체크리스트 12개, 내 집 준비 현황, 제휴 · 유료 카드 | `static/js/guide.js` |
+| 자동완성 | 학교 · 회사 이름(초성도 됨), 맞춤매물 구 · 동 검색 | `static/js/suggest.js` · `places.js` (학교 70 · 회사 57곳, 대략 좌표) |
 | 실행 | `start.bat` · `.env.example` 추가 | |
 
 - 앱 폴더 · 주소는 `commute` 그대로예요. 화면 이름만 `home/context_processors.py` 의 `MENU` 에서 바꿨어요.

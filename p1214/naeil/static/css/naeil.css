@@ -115,9 +115,9 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .lp-map { position: relative; overflow: hidden; background: #eef3f0 radial-gradient(#d5dfd9 1px, transparent 1.5px) 0 0 / 20px 20px; cursor: grab; touch-action: none; user-select: none; }
 .lp-map:active { cursor: grabbing; }
 .lp-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lp-map path { stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: filter .15s; }
+.lp-map path { stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill .15s; }
 .mg { stroke: #6fae8d !important; }
-.mg:not(.dimmed), .md { cursor: pointer; } .mg:not(.dimmed):not(.cur):hover, .md:hover { filter: brightness(.93) saturate(1.25); }
+.mg:not(.dimmed), .md { cursor: pointer; } .mg.hot:not(.dimmed):not(.cur), .md.hot { fill: #4fc48a !important; stroke: var(--main-dark) !important; stroke-width: 3; }
 .mg.dimmed { fill: #e3eae6 !important; stroke: #cdd8d2 !important; cursor: pointer; }
 .mg.cur { fill: #d6eade; stroke: var(--main-dark) !important; stroke-width: 5; }
 .md.cur { stroke: var(--main-dark); stroke-width: 3; }
@@ -126,7 +126,7 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .mlabels button { white-space: nowrap; will-change: transform; }
 .mlb { padding: 6px 11px 5px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(20,60,40,.12), 0 5px 14px rgba(20,60,40,.14); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; color: #26332c; }
 .mlb b { display: block; font-size: 16px; font-weight: 800; color: var(--main-dark); }
-.mlb:hover, .mlb:focus-visible { background: var(--main-dark); color: #fff; z-index: 5; } .mlb:hover b, .mlb:focus-visible b { color: #fff; }
+.mlb.hot { background: var(--main-dark); color: #fff; z-index: 5; } .mlb.hot b { color: #fff; }
 .mlb.sm { padding: 4px 8px 3px; font-size: 12px; } .mlb.sm b { font-size: 14px; }
 .tight .mlb { padding: 3px 6px; font-size: 11px; } .tight .mlb b { font-size: 12px; }
 .mpin { padding: 6px 10px; border: 2px solid #fff; border-radius: 9px; background: var(--main-dark); color: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 4px 12px rgba(10,60,35,.28); z-index: 2; }
@@ -397,3 +397,14 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 @media (max-width: 640px) { .cm-addr { flex-wrap: wrap; } .cm-addr .cm-search { flex: 1 0 100%; } .cm-addr .ne-btn { width: 100%; } .cm-range { flex-wrap: wrap; } .cm-range input { flex: 1 0 100%; order: 3; } }
 .cm-search input { width: 100%; min-width: 0; }
 @media (max-width: 860px) { .lp-map { touch-action: pan-y; } .tight .mlb { padding: 1px 4px; border-radius: 6px; font-size: 10px; line-height: 1.15; box-shadow: 0 1px 3px rgba(20,60,40,.2); } .tight .mlb b { font-size: 11px; } }
+
+/* 자동완성 목록 (static/js/suggest.js) */
+.sg { position: relative; display: block; } .lp-search .sg { flex: 1; min-width: 0; } .lp-search .sg input { width: 100%; }
+.sg-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60; max-height: 336px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 14px 34px rgba(20,50,35,.18); font-weight: 500; }
+.sg-list[hidden] { display: none; }
+.sg-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.sg-list b { font-size: 15px; font-weight: 700; } .sg-list small { font-size: 13px; color: var(--sub); text-align: right; }
+.sg-list [role=option]:hover, .sg-list [aria-selected="true"] { background: var(--main-soft); }
+.sg-list [aria-disabled="true"] { cursor: default; } .sg-list [aria-disabled="true"] b { color: var(--muted); } .sg-list [aria-disabled="true"]:hover { background: none; }
+.sg-list .none { cursor: default; font-size: 14px; color: var(--sub); }
+.cm-step:focus-within { position: relative; z-index: 5; } .cm-form .cm-byname { display: block; min-height: 0; margin-top: -6px; }

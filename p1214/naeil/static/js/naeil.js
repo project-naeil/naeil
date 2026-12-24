@@ -43,7 +43,9 @@ const PLACES = [
   { id: 'cnu', type: 'student', n: '충남대학교', sido: '대전', lat: 36.369, lng: 127.345 },
 ];
 // [추가 2026-12-24] 'custom' = 생활맞춤 > 주소 검색으로 고른 곳 (Store 의 prof.custom · 구 중심 좌표로 추정)
-const W = id => (id === 'custom' && window.Store && (Store.get().prof || {}).custom) || PLACES.find(w => w.id === id) || PLACES[0];
+// [추가 2026-12-24] 이름 검색으로 고를 수 있는 학교 · 회사 (static/js/places.js) : 자주 찾는 곳(PLACES)과 달리 버튼으로는 안 보임
+const FINDER = [...PLACES, ...Object.entries(window.MORE_PLACES || {}).flatMap(([type, ls]) => ls.map(([n, sido, area, lat, lng, alias]) => ({ id: `${type}-${n}`, type, n, sido, area, lat, lng, alias })))];
+const W = id => (id === 'custom' && window.Store && (Store.get().prof || {}).custom) || FINDER.find(w => w.id === id && w.sido) || PLACES[0];
 const placesOf = who => who === 'etc' ? PLACES : PLACES.filter(w => w.type === who);   // '그 외' 는 회사 · 학교 모두에서 고름
 const WORK = PLACES;   // 예전 이름 (다른 파일에서 NE.WORK 를 써도 동작하게)
 const WHO = { worker: '직장인', student: '대학생', etc: '그 외' };
@@ -321,5 +323,5 @@ const photoOf = l => `${(window.URLS || {}).img || ''}${{ 원룸: 'room_one', �
 const tagTxt = t => t === '셰어' ? '셰어하우스' : '단기 계약 가능';
 const regBadge = l => { const g = reg(l); return `<span class="ne-bd ${g.cls}">등기 ${g.lv} ${g.s}점</span>`; };
 
-window.NE = { TASTE, placesOf, allSeoul, NO_MAP, GU_C, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, NATION, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
+window.NE = { FINDER, TASTE, placesOf, allSeoul, NO_MAP, GU_C, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, NATION, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
 })();

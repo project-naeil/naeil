@@ -46,16 +46,16 @@ const spot = p => p.who === 'student' ? '학교' : p.who === 'etc' ? '자주 가
 const chip = (k, v, n, on) => `<button class="ne-chip" data-life="${k}" data-v="${v}" aria-pressed="${on}">${n}</button>`;
 const modeSel = p => `<select data-lifesel="mode" aria-label="이동수단">${Object.entries(NE.MODE).map(([k, v]) => `<option value="${k}"${p.mode === k ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
 function base() {
-  const { p, sample } = NE.profile(), st = p.who === 'student', q = S.q.trim(), pl = NE.W(p.place);
-  const ps = NE.placesOf(p.who).filter(w => !q || w.n.includes(q) || w.sido.includes(q));
+  const { p, sample } = NE.profile(), st = p.who === 'student', pl = NE.W(p.place);
+  const ps = NE.placesOf(p.who);
   const step = (n, t, body) => `<section class="ne-card cm-step"><h2><i>${n}</i>${t}</h2>${body}</section>`;
   const life = (t, k, os) => `<div><b>${t}</b><div class="ne-tabs">${os.map(([v, n]) => chip(k, v, n, String(p[k]) === String(v))).join('')}</div></div>`;
   return `${step(1, '누구의 하루에 맞출까요?', whoTabs(p))}
   ${step(2, `${spot(p)} 위치`, `
-    <div class="cm-addr"><label class="cm-search">${st ? '학교' : p.who === 'etc' ? '장소' : '업무지구'} 이름<input type="search" id="cmQ" value="${esc(S.q)}" placeholder="${st ? '예 : 부산대' : '예 : 판교'}"></label><button class="ne-btn" data-addr>주소로 찾기</button></div>
-    <p class="cm-msg" id="cmMsg" role="status">${p.place === 'custom' ? `<b>${esc(pl.n)}</b>으로 정했어요. 거리는 동네 중심을 기준으로 추정해요.` : ''}</p>
+    <div class="cm-addr"><label class="cm-search">${st ? '학교' : p.who === 'etc' ? '장소' : '업무지구'} 이름<input type="search" id="cmQ" value="${esc(S.q)}" placeholder="${st ? '예 : 백석예술대, ㅎㅇㄷ' : '예 : 삼성SDS, 판교'}"></label><button class="ne-btn" data-addr>주소로 찾기</button></div>
+    <p class="cm-msg" id="cmMsg" role="status">${ps.some(w => w.id === p.place) ? '' : `선택한 곳 : <b>${esc(pl.n)}</b>${pl.addr || pl.area ? ` · ${esc(pl.addr || pl.area)}` : ''}`}</p>
     <p class="cm-cap">자주 찾는 ${st ? '학교' : p.who === 'etc' ? '장소' : '업무지구'}</p>
-    <div class="ne-tabs">${ps.length ? ps.map(w => `<button class="ne-chip" data-place="${w.id}" aria-pressed="${p.place === w.id}">${w.n} <small>${w.sido}</small></button>`).join('') : '<span class="ne-mute">찾는 곳이 목록에 없어요. 주소로 찾기를 눌러 보세요.</span>'}</div>`)}
+    <div class="ne-tabs">${ps.map(w => `<button class="ne-chip" data-place="${w.id}" aria-pressed="${p.place === w.id}">${w.n} <small>${w.sido}</small></button>`).join('')}</div>`)}
   ${step(3, '이동수단 · 생활', `<div class="cm-life">
       <div><b>이동수단</b>${modeSel(p)}</div>
       ${life(st ? '첫 수업 시각' : p.who === 'etc' ? '도착 시각' : '출근 시각', 'time', [['08:00', '오전 8시'], ['09:00', '오전 9시'], ['10:00', '오전 10시']])}
@@ -91,8 +91,8 @@ function form(p) {
   const pl = NE.W(p.place), sel = (k, os) => `<select name="${k}">${os.map(([v, t]) => `<option value="${v}"${String(p[k]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   return `<form class="ne-card cm-form" id="cmForm"><h2>나의 이동 조건</h2>
     <div class="cm-seg" role="group" aria-label="생활 유형">${['student', 'worker', 'etc'].map(k => `<button type="button" data-who="${k}" aria-pressed="${p.who === k}">${NE.WHO[k]}</button>`).join('')}</div>
-    <label>${spot(p)} 위치<select name="place">${p.place === 'custom' ? `<option value="custom" selected>${esc(pl.n)}</option>` : ''}${NE.placesOf(p.who).map(w => `<option value="${w.id}"${p.place === w.id ? ' selected' : ''}>${w.n} (${w.sido})</option>`).join('')}</select></label>
-    <button type="button" class="ne-link" data-addr>목록에 없으면 주소 검색</button><p class="cm-msg" id="cmMsg" role="status">${p.place === 'custom' ? esc(pl.addr || '') : ''}</p>
+    <label>${spot(p)} 위치<select name="place">${NE.placesOf(p.who).some(w => w.id === p.place) ? '' : `<option value="${esc(p.place)}" selected>${esc(pl.n)}</option>`}${NE.placesOf(p.who).map(w => `<option value="${w.id}"${p.place === w.id ? ' selected' : ''}>${w.n} (${w.sido})</option>`).join('')}</select></label>
+    <button type="button" class="ne-link" data-addr>목록에 없으면 주소 검색</button><a class="ne-link cm-byname" href="${URLS.cbase}">이름으로 찾기</a><p class="cm-msg" id="cmMsg" role="status">${esc(pl.addr || '')}</p>
     <label>이동수단${sel('mode', Object.entries(NE.MODE))}</label>
     <div class="cm-pair"><label>도착 시각<input type="time" name="time" value="${p.time}" step="600" required></label><label>편도 최대${sel('maxT', [[30, '30분'], [45, '45분'], [60, '60분']])}</label></div>
     <label>월 주거 · 교통 예산 (만원)<input type="number" name="budget" min="20" max="300" step="1" value="${p.budget}" required></label>
@@ -206,7 +206,34 @@ function near() {
 
 /* ---------- 그리기 · 이벤트 ---------- */
 const PAGES = { base, dong, value, near };
-const draw = () => { box.innerHTML = (PAGES[page] || base)(); };
+const draw = () => { box.innerHTML = (PAGES[page] || base)(); finder(); };
+
+/* 학교 · 회사 이름 자동완성 (static/js/suggest.js + places.js) */
+function finder() {
+  const input = document.getElementById('cmQ'); if (!input) return;
+  const who = NE.profile().p.who, KIND = { student: '학교', worker: '회사' };
+  Suggest.attach(input, {
+    empty: '예상되는 곳이 없어요. 오른쪽 주소로 찾기를 눌러 보세요.',
+    find: q => NE.FINDER.filter(w => who === 'etc' || w.type === who)
+      .map(w => ({ w, m: Math.min(...[w.n, ...(w.alias || '').split(' ').filter(Boolean)].map((n, k) => { const i = Suggest.match(q, n); return i < 0 ? 999 : i + (k ? 20 : 0); })) }))
+      .filter(x => x.m < 999).sort((a, b) => a.m - b.m || !a.w.sido - !b.w.sido || a.w.n.length - b.w.n.length).slice(0, 8)
+      .map(({ w }) => ({ id: w.id, t: w.n, off: !w.sido, s: `${w.area ? (w.area.endsWith('구') ? `${w.sido} ${w.area}` : w.area) : w.sido}${who === 'etc' ? ` · ${KIND[w.type]}` : ''}${w.sido ? '' : ' · 아직 지원하지 않는 지역'}` })),
+    extra: kakaoFind,
+    pick: x => {
+      if (x.at) { NE.setLife('custom', x.at); NE.setLife('place', 'custom'); } else NE.setLife('place', x.id);
+      S.q = x.t; draw();
+    },
+  });
+}
+// 카카오맵 키(.env 의 KAKAO_MAP_KEY)가 있으면 목록에 없는 곳도 장소 검색으로 찾아서 뒤에 붙임
+const SIDO_OF = { 서울: '서울', 경기: '서울', 인천: '서울', 부산: '부산', 대구: '대구', 대전: '대전' };
+const kakaoFind = q => new Promise(done => {
+  if (!(window.kakao && kakao.maps) || q.length < 2) return done([]);
+  kakao.maps.load(() => new kakao.maps.services.Places().keywordSearch(q, (rows, st) => done(st !== kakao.maps.services.Status.OK ? [] : rows.slice(0, 6).map(r => {
+    const sido = SIDO_OF[r.address_name.slice(0, 2)];
+    return { t: r.place_name, s: `${r.road_address_name || r.address_name}${sido ? '' : ' · 아직 지원하지 않는 지역'}`, off: !sido, at: { id: 'custom', type: '', sido, n: r.place_name, addr: r.road_address_name || r.address_name, lat: +r.y, lng: +r.x } };
+  }))));
+});
 
 box.addEventListener('click', e => {
   const t = e.target.closest('[data-who],[data-place],[data-life],[data-vt],[data-nmin],[data-cheap],[data-ntype],[data-short],[data-add],[data-addr],[data-rows],[data-cards]');
@@ -232,7 +259,7 @@ box.addEventListener('click', e => {
 box.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.lifesel) { NE.setLife(t.dataset.lifesel, t.value); draw(); }
-  else if (t.id === 'cmQ') { S.q = t.value; const pos = t.selectionStart; draw(); const n = document.getElementById('cmQ'); n.focus(); n.setSelectionRange(pos, pos); }
+  else if (t.id === 'cmQ') S.q = t.value;   // 여기서 draw() 하면 한글 조합이 끊김 → 목록은 suggest.js 가 바꿈
   else if (t.id === 'cmInc') { const v = +t.value; document.getElementById('cmGoDong').href = URLS.cdong + (v > 0 ? '?inc=' + v : ''); }
   else if (t.id === 'cmVb') { S.vb = +t.value; document.getElementById('cmVbo').textContent = t.value + '만'; document.getElementById('cmV').innerHTML = vbox(); }
 });

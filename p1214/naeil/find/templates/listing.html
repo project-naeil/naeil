@@ -59,6 +59,8 @@
 {% if KAKAO_MAP_KEY %}<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ KAKAO_MAP_KEY }}&autoload=false"></script>{% endif %}
 <script>window.LS_Q = "{{ q|escapejs }}";</script>   {# 메인 검색 · 테스트 결과에서 넘어온 동네 이름 #}
 <script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
 <script src="{% static 'js/naeil.js' %}"></script>   {# 매물 예시 · 출근 시간 · 교통비 · 등기 점수 계산 #}
+<script src="{% static 'js/suggest.js' %}"></script>  {# 구 · 동 자동완성 #}
 <script src="{% static 'js/listing.js' %}"></script>
 {% endblock %}

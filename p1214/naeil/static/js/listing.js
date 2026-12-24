@@ -146,7 +146,7 @@ function drawLabels() {
     h = Object.entries(geo.dong).filter(([k]) => k.startsWith(F.gu + ' ') && k.slice(F.gu.length + 1) !== F.dong).map(([k, o]) => { const n = k.slice(F.gu.length + 1); return tag(...o.c, 'mlb sm', `data-mdong="${n}"`, `${n}<b>${cache.dong[n] || 0}</b>`, `${n} 매물 ${cache.dong[n] || 0}건`); }).join('');
     if (F.dong) h += cache.ls.slice(0, PIN_N).map((l, i) => { const [a, b] = pinPos(l, i); return tag(a, b, 'mpin' + (hot === l.id ? ' on' : ''), `data-pin="${l.id}"`, pinTxt(l), `${l.type} ${price(l)}만원`); }).join('');
   }
-  labels.innerHTML = h; place();
+  labels.innerHTML = h; hotArea = ''; place();
 }
 const pinTxt = l => l.kind === '전세' ? `전 ${NE.man(l.dep)}` : `${l.dep.toLocaleString()}/${l.rent}`;
 // 가격 핀 자리 : 예시 매물은 정확한 주소가 없어서 동 경계 안에 고르게 흩어 놓음
@@ -242,6 +242,19 @@ const heat = id => { if (hot === id) return; hot = id; document.querySelectorAll
 listEl.addEventListener('pointerover', e => { const a = e.target.closest('[data-id]'); heat(a ? +a.dataset.id : null); });
 labels.addEventListener('pointerover', e => { const a = e.target.closest('[data-pin]'); heat(a ? +a.dataset.pin : null); });
 
+// 이름표 ↔ 지역 같이 반응 : 이름표에 올리면 그 구 · 동이, 지역에 올리면 이름표가 같이 바뀜
+let hotArea = '';
+const area = t => { const e = t && t.closest && t.closest('[data-mgu],[data-mdong]'); return !e ? '' : e.dataset.mdong ? `[data-mdong="${e.dataset.mdong}"]` : F.gu ? '' : `[data-mgu="${e.dataset.mgu}"]`; };
+function lightArea(sel) {
+  if (sel === hotArea) return; hotArea = sel;
+  mapEl.querySelectorAll('.hot').forEach(e => e.classList.remove('hot'));
+  if (sel) mapEl.querySelectorAll(sel).forEach(e => { e.classList.add('hot'); if (e.tagName === 'path') gAll.insertBefore(e, gAll.querySelector('.han')); });   // 테두리가 옆 지역에 가리지 않게 맨 위로
+}
+mapEl.addEventListener('pointerover', e => { if (!drag) lightArea(area(e.target)); });
+mapEl.addEventListener('pointerleave', () => lightArea(''));
+labels.addEventListener('focusin', e => lightArea(area(e.target)));
+labels.addEventListener('focusout', () => lightArea(''));
+
 /* 검색 · 우편번호 (카카오 우편번호 서비스 : 키 없이 무료) */
 function postcode(q) {
   const run = () => new daum.Postcode({ oncomplete: r => {
@@ -256,9 +269,20 @@ function postcode(q) {
   s.onload = run; s.onerror = () => { $('lsMsg').textContent = '주소 검색을 불러오지 못했어요. 인터넷 연결을 확인하거나 구 · 동 이름으로 찾아 보세요.'; };
   document.head.appendChild(s);
 }
+// 구 · 동 자동완성 (static/js/suggest.js)
+const AREAS = [...Object.keys(SEOUL).map(gu => ({ t: gu, s: '서울', gu, dong: '', sido: '서울' })),
+  ...window.DR.DONGS.filter(d => !NE.NO_MAP[d.dong]).map(d => ({ t: d.dong, s: `${NE.sidoOf(d)} ${d.gu}`, gu: d.gu, dong: d.dong, sido: NE.sidoOf(d) }))];
+const cntOf = x => { const ls = x.sido === '서울' ? NE.allSeoul() : NE.LISTINGS.filter(l => l.sido === x.sido); return ls.filter(l => l.gu === x.gu && (!x.dong || mapDong(l) === x.dong)).length; };
+const sug = Suggest.attach($('lsQ'), {
+  empty: '예상되는 구 · 동이 없어요. 도로명 주소는 검색을 눌러 찾아요.',
+  find: q => AREAS.map(x => { const a = Suggest.match(q, x.t), b = Suggest.match(q, `${x.gu} ${x.dong}`); return { x, m: a >= 0 ? a : b >= 0 ? 50 + b : -1 }; })
+    .filter(o => o.m >= 0).sort((a, b) => a.m - b.m || !!a.x.dong - !!b.x.dong || a.x.t.localeCompare(b.x.t, 'ko', { numeric: true })).slice(0, 8)
+    .map(({ x }) => ({ ...x, s: `${x.s} · 매물 ${cntOf(x)}건` })),
+  pick: x => { Object.assign(F, { sido: x.sido, gu: x.gu, dong: x.dong }); $('lsMsg').textContent = ''; draw(true); },
+});
 $('lsZip').addEventListener('click', () => postcode(''));
 $('lsForm').addEventListener('submit', e => {
-  e.preventDefault(); const q = $('lsQ').value.trim(); if (!q) return $('lsQ').focus();
+  e.preventDefault(); sug.close(); const q = $('lsQ').value.trim(); if (!q) return $('lsQ').focus();
   if (goto(q)) { $('lsMsg').textContent = ''; draw(true); }
   else if (/(로|길)\s*\d*/.test(q)) postcode(q);      // 도로명 주소처럼 보이면 주소 검색으로
   else $('lsMsg').textContent = `'${q}'을(를) 찾지 못했어요. 구 · 동 이름(예 : 관악구 신림동)이나 도로명 주소로 찾아 보세요.`;

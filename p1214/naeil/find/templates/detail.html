@@ -26,6 +26,7 @@
 {% block extra_js %}
 <script>window.DT_PK = {{ pk }};</script>   {# 주소의 매물 번호 #}
 <script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
 <script src="{% static 'js/naeil.js' %}"></script>   {# 매물 예시 · 출근 시간 · 교통비 · 등기 점수 계산 #}
 <script src="{% static 'js/detail.js' %}"></script>
 <script src="{% static 'js/partner.js' %}"></script>   {# 제휴 · 유료 안내 창 #}
