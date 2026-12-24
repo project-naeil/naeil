@@ -134,12 +134,7 @@ header .wrap { max-width: none; position: relative; }
 .gnb a { font-size: 16px; }
 @media (max-width: 1180px) { .gnb { gap: 24px; } .auth { display: none; } }
 @media (max-width: 860px) { .gnb { display: none; } }
-/* 메인 화면 : 시안처럼 오른쪽에 '로그인' 만 (휴대폰에서는 햄버거 메뉴를 보여 줌) */
-@media (min-width: 861px) {
-  body.home header .icon-btn, body.home header .menu-btn { display: none; }
-  body.home header .auth { display: flex; margin: 0; color: var(--text); }
-  body.home header .auth.guest a + i, body.home header .auth.guest i + a { display: none; }
-}
+/* [수정 2026-12-24] 메인도 다른 페이지와 같은 GNB (좋아요 · 마이페이지 · 로그인/회원가입 · 전체 메뉴) */
 
 /* 닫혀 있을 때 전체 메뉴 그림자가 화면 오른쪽에 비치던 것 수정 */
 .drawer:not(.open) { box-shadow: none; visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s .45s; }
