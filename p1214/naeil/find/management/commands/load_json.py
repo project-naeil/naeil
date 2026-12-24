@@ -8,6 +8,7 @@
 #          시설위치_날짜.csv.gz    시설 한 곳 = 한 줄 (kind, 이름, 위도, 경도, 개수)
 #          동네데이터_날짜.json    행정동 하나 = 한 줄 (data_template/동네데이터_양식.csv 와 같은 열)
 #     2) load_data 로 그 파일을 DB 에 넣음   ★ 팀원은 이 작은 파일만 있으면 됨 (start.bat 이 알아서 넣음)
+#     지하철역 · 버스정류장 · 실거래가 · 청약은 load_home 이 넣음 (여기서는 건드리지 않음)
 #  읽는 파일 : 이름에 '서울' 이 든 JSON (전국 파일에 이미 포함) 과 '나머지상가' (쓰는 종류가 없음) 는 건너뜀
 #  넣는 기준
 #     - 위도 · 경도가 없거나 한국 밖인 줄, '좌표확인필요' 가 Y 인 줄은 뺌
@@ -17,19 +18,16 @@
 #     - 자료가 거의 없는 시군구는 0 이 아니라 빈 칸 (MIN_PER_DONG)
 #  ★ 종류를 추가하려면 FACILITY 나 DONG_ONLY 에 한 줄 추가 (FACILITY 의 kind 는 find/models.py 의 Facility.KINDS 에 있어야 함)
 # =====================================================================
-import csv
-import gzip
 import io
 import json
 import zipfile
 from collections import Counter, defaultdict
-from datetime import date
 from pathlib import Path
-from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from find.geo import DongMap, Nearest
 from find.importers import TEMPLATE, DongFinder, read_csv
+from find.packs import merge_dong, merge_facility
 
 # '데이터종류' → 지도에 찍을 종류 (Facility.kind)
 FACILITY = {
@@ -40,10 +38,10 @@ FACILITY = {
 CLINICS = ['의원', '내과/소아과 의원', '외과 의원', '신경/정신과 의원', '피부/비뇨기과 의원', '안과 의원', '이비인후과 의원', '산부인과 의원', '성형외과 의원',
            '방사선 진단/병리 검사 의원', '기타 의원', '치과의원', '한의원', '일반병원', '종합병원', '상급종합병원', '치과병원', '한방병원', '요양병원', '정신병원', '보건의료원']
 # 동별 개수에만 쓰는 종류
-DONG_ONLY = {'헬스장': 'gym', '도시공원': 'park', '동물병원': 'vet', '애완동물/애완용품 소매업': 'petshop', '지하철역': 'station', **{c: 'hospital' for c in CLINICS}}
+DONG_ONLY = {'헬스장': 'gym', '도시공원': 'park', '동물병원': 'vet', '애완동물/애완용품 소매업': 'petshop', **{c: 'hospital' for c in CLINICS}}
 # 종류 → 동네 표의 열 이름
 COLUMN = {'cctv': 'CCTV', 'lamp': '가로등_보안등', 'conv': '편의점', 'cafe': '카페', 'laundry': '세탁소', 'hair': '미용실', 'nail': '네일샵',
-          'hospital': '병원_의원', 'gym': '헬스장', 'park': '공원', 'vet': '동물병원', 'petshop': '펫샵', 'station': '지하철역수'}
+          'hospital': '병원_의원', 'gym': '헬스장', 'park': '공원', 'vet': '동물병원', 'petshop': '펫샵'}
 SHOPS = {'conv', 'cafe', 'laundry', 'pharmacy', 'hair', 'nail', 'gym', 'vet', 'petshop', 'hospital'}
 QTY = {'cctv': '카메라대수', 'lamp': '설치개수'}          # 한 줄에 여러 개가 있는 종류
 # 시군구 안 동 하나당 평균이 이보다 적으면 '그 시군구 자료가 아직 없음' 으로 보고 비움 ★ 자료를 채우면 저절로 나옴
@@ -86,10 +84,10 @@ class Command(BaseCommand):
         base = read_csv(TEMPLATE)
         key = lambda r: (r['시도'], r['시군구'], r['행정동'])
         finder, dmap = DongFinder(base), DongMap()
-        rows, used, seen, names = [], Counter(), set(), set()
+        rows, used, seen = [], Counter(), set()
         skip, dup, nodong = Counter(), Counter(), Counter()
         total = defaultdict(Counter)          # 종류 → {동: 개수}
-        boxes, stations = [], []              # 지구대 · 파출소, 지하철역 좌표
+        boxes = []                            # 지구대 · 파출소 좌표
         for p in paths:
             for name, op in json_files(p):
                 self.stdout.write(f'읽는 중 : {name}')
@@ -121,11 +119,6 @@ class Command(BaseCommand):
                         boxes.append((la, ln))
                     hit = finder.find({'행정동코드': d['행정동코드'], '시도명': r.get('시도') or '', '시군구명': r.get('시군구') or '', '행정동명': ''}) if d.get('행정동코드') else None
                     dong = key(hit) if hit else dmap.find(la, ln)
-                    if k == 'station':        # 환승역은 노선마다 한 줄 → 동 안에서 이름이 같으면 한 역
-                        stations.append((la, ln))
-                        if (dong, r['이름']) in names:
-                            continue
-                        names.add((dong, r['이름']))
                     if dong:
                         total[k][dong] += qty
                     else:
@@ -147,7 +140,7 @@ class Command(BaseCommand):
             blank[k] = {g for g, n in gus.items() if s[g] / n < least} if k in used else set()
         rows = [r for r in rows if not (r[5] and r[5][:2] in blank.get(r[0], ()))]
 
-        near_box, near_st = Nearest(boxes), Nearest(stations)
+        near_box = Nearest(boxes)
         out = []
         for r, dong in zip(base, dongs):
             o = {'행정동코드': r['행정동코드'], '시도': dong[0], '시군구': dong[1], '행정동': dong[2], '면적_km2': float(r['면적_km2'])}
@@ -158,18 +151,10 @@ class Command(BaseCommand):
                     o[col] = None if dong[:2] in blank.get(k, ()) or (k in QTY and not n) else n
             if boxes:
                 o['지구대거리_m'] = round(near_box.m(*dmap.center[dong]))
-            if stations:
-                o['역까지거리_m'] = round(near_st.m(*dmap.center[dong]))
             out.append(o)
 
-        folder, day = Path(settings.BASE_DIR) / 'data', f'{date.today():%Y%m%d}'
-        folder.mkdir(exist_ok=True)
-        with gzip.open(folder / f'시설위치_{day}.csv.gz', 'wt', encoding='utf-8', newline='') as f:
-            w = csv.writer(f)
-            w.writerow(['kind', '이름', '위도', '경도', '개수'])
-            w.writerows(r[:5] for r in sorted(rows, key=lambda r: (r[0], r[2], r[3])))
-        with open(folder / f'동네데이터_{day}.json', 'w', encoding='utf-8') as f:
-            f.write('[\n' + ',\n'.join(json.dumps(o, ensure_ascii=False) for o in out) + '\n]\n')
+        merge_facility([r[:5] for r in rows])
+        merge_dong(out)
 
         for k in sorted(used):
             self.stdout.write(f'{k:9} 사용 {used[k]:>8,} / 좌표 없음 · 확인 필요 {skip[k]:,} / 중복 {dup[k]:,} / 경계 밖 {nodong[k]:,}')

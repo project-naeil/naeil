@@ -15,7 +15,8 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings   # settings.SEOUL_API_KEY 처럼 .env 의 API 키를 꺼낼 때 사용
-from .models import DongStat, Facility, Listing
+from django.db.models import Count, F, Q
+from .models import Deal, DongStat, Facility, Listing
 
 
 def listing(request):
@@ -55,6 +56,46 @@ def guide(request):
     """(옮김) 전국 동네 가이드 → 커뮤니티 > 전국 동네 가이드 (?t=safe 그대로 넘김)"""
     url = reverse('community:seoulguide')
     return redirect(f"{url}?{request.GET.urlencode()}" if request.GET else url)
+
+
+# =====================================================================
+# [추가 2026-12-24] API : 맞춤매물의 실거래 건물 (국토교통부 실거래가를 건물별로 묶은 것, find/models.py 의 Deal)
+#   ?sido=서울&gu=관악구&dong=신림동 &kind=월세|전세 &type=오피스텔 &max=70(월세 상한, 만원) &apply=1(청약만) &sort=many|cost|new &page=1
+#   돌려주는 값 : total 건물 수 / counts 한 단계 아래 지역별 건물 수 (전국이면 시도별 …) / items 30곳
+# =====================================================================
+DEAL_PAGE = 30
+
+
+def deals(request):
+    q, ls = request.GET, Deal.objects.all()
+    kind = q.get('kind') if q.get('kind') in ('월세', '전세') else ''
+    if kind:
+        ls = ls.filter(w_n__gt=0) if kind == '월세' else ls.filter(j_n__gt=0)
+    if q.get('type') in ('원룸', '투룸'):          # 실거래에는 방 개수가 없어서 면적으로 나눔 (40㎡)
+        op = 'lte' if q['type'] == '원룸' else 'gt'
+        w, j = Q(**{f'w_area__{op}': 40}), Q(**{f'j_area__{op}': 40})
+        ls = ls.filter(w if kind == '월세' else j if kind == '전세' else w | j)
+    elif q.get('type'):
+        ls = ls.filter(type=q['type'])
+    if q.get('apply'):
+        ls = ls.exclude(apply='')
+    # 전세는 보증금을 연 4.5% 이자로 바꿔 월세처럼 비교 (static/js/naeil.js 의 eqRent 와 같은 값)
+    if q.get('max', '').isdigit():
+        top = int(q['max'])
+        rent, dep = Q(w_rent__lte=top), Q(j_dep__lte=top * 12 / 0.045)
+        ls = ls.filter(rent if kind == '월세' else dep if kind == '전세' else rent | dep)
+    counts, child = [], 'sido'
+    for f, nxt in (('sido', 'gu'), ('gu', 'dong'), ('dong', '')):
+        if not q.get(f):
+            break
+        ls, child = ls.filter(**{f: q[f]}), nxt
+    if child:
+        counts = {r[child]: r['n'] for r in ls.values(child).annotate(n=Count('id')).order_by()}
+    n = F('j_n') if kind == '전세' else F('w_n') if kind == '월세' else F('w_n') + F('j_n')
+    order = {'cost': [F('j_dep').asc(nulls_last=True)] if kind == '전세' else [F('w_rent').asc(nulls_last=True)], 'new': ['-last', '-m']}.get(q.get('sort'), ['-m'])
+    page = max(int(q['page']), 1) if q.get('page', '').isdigit() else 1
+    items = ls.annotate(m=n).order_by(*order, 'id')[(page - 1) * DEAL_PAGE:page * DEAL_PAGE]
+    return JsonResponse({'total': sum(counts.values()) if child else ls.count(), 'counts': counts or {}, 'items': list(items.values('id', *Deal.COLS))})
 
 
 # =====================================================================

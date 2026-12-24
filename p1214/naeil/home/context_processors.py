@@ -23,7 +23,8 @@ MENU = [
     #   맞춤매물(지역으로 찾기) · 생활맞춤(회사 · 학교로 찾기) · 동네궁합(성향으로 찾기) · 자취 가이드(계약 · 지원) · 커뮤니티(이웃과 나누기)
     #   비교는 맞춤매물에서 '담기' → 찜 목록 > 비교함 으로 옮김 (wish 앱)
     {'key': 'find', 'en': 'FIND', 'name': '맞춤매물', 'items': [
-        ('find:listing', '맞춤매물', True),
+        ('find:listing', '일반매물', True),
+        ('find:apply', '청약주택', False),      # [추가 2026-12-24]
     ]},
     {'key': 'commute', 'en': 'MY LIFE', 'name': '생활맞춤', 'items': [
         # [수정 2026-12-24] 기준점 설정 + 통근 동네 → '통근 동네 찾기' / 가성비 비교 + 근처 매물 → '가성비 매물'
@@ -76,6 +77,7 @@ TAB_ALIAS = {
     'qview': 'qna',           # Q&A 상세 · 글쓰기 → Q&A 탭
     'qwrite': 'qna',
     'nview': 'notice',        # 공지 상세 → 공지사항 탭
+    'apply_detail': 'apply', 'apply_place': 'apply',   # [추가] 청약 상세 → 청약주택 탭
     'detail': 'listing',      # [추가] 매물 상세 → 지도 · 매물 탭
     'dong_view': 'dong',      # 동네 성적표 → 동별비교 탭
     'gu_view': 'gu',          # 구 상세 · 테마 순위 → 구별비교 탭

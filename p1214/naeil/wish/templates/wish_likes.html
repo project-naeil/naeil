@@ -11,6 +11,7 @@
 {% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
 
 {% block sub_content %}
+<div id="wsApplies"></div>  <!-- [추가] 찜한 청약 : static/js/apply.js -->
 <div id="wsLikes"></div>   <!-- static/js/wish.js 가 그림 -->
 {% endblock %}
 
@@ -21,4 +22,5 @@
 <script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
 <script src="{% static 'js/naeil.js' %}"></script>   {# 매물 · 출근 시간 · 교통비 · 등기 점수 계산 #}
 <script src="{% static 'js/wish.js' %}"></script>
+<script src="{% static 'js/apply.js' %}"></script>
 {% endblock %}

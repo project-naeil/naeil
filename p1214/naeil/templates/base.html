@@ -124,6 +124,9 @@ window.URLS = {
   listing:   "{% url 'find:listing' %}",       // 맞춤매물 지도
   detail:    "{% url 'find:detail' 0 %}",      // [추가] 매물 상세  → JS 에서 URLS.detail.replace('/0/', '/3/')
   nearby:    "{% url 'find:nearby' %}",        // 주변 시설 개수 API (JSON)
+  deals:     "{% url 'find:deals' %}",         // [추가] 실거래 건물 목록 API (JSON)
+  apply:     "{% url 'find:apply' %}",         // [추가] 청약주택
+  applyApi:  "{% url 'find:apply_api' %}",     // [추가] 청약 목록 API (JSON)
   community: "{% url 'community:story' %}",    // [옮김] 동네 이야기 (예전 동네커뮤니티)
   guide:     "{% url 'community:seoulguide' %}",  // [옮김] 전국 동네 가이드
   result:    "{% url 'recommend:result' %}",   // [추가] 동네궁합 > 자취생활 미리보기

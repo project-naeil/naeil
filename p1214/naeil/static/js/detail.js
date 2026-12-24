@@ -101,7 +101,7 @@ function draw() {
   </section>
 
   <section class="ne-card"><h2>생활 편의</h2>
-    ${k ? two([['편의점', `${m2(k.conv.nearest)} · ${k.conv.places}곳`], ['세탁소 · 코인세탁', `${m2(k.laundry.nearest)} · ${k.laundry.places}곳`], ['약국', `${m2(k.pharmacy.nearest)} · ${k.pharmacy.places}곳`], ['카페', `반경 500m ${k.cafe.places}곳`], ['미용실', `반경 500m ${k.hair.places}곳`], ['지하철역', `${l.st} 도보 ${l.walk}분`]])
+    ${k ? two([['편의점', `${m2(k.conv.nearest)} · ${k.conv.places}곳`], ['세탁소 · 코인세탁', `${m2(k.laundry.nearest)} · ${k.laundry.places}곳`], ['약국', `${m2(k.pharmacy.nearest)} · ${k.pharmacy.places}곳`], ['카페', `반경 500m ${k.cafe.places}곳`], ['미용실', `반경 500m ${k.hair.places}곳`], ['버스정류장', `반경 500m ${k.bus.places}곳`], ['병원 · 의원', dm('hospital', '곳')], ['지하철역', `${l.st} 도보 ${l.walk}분`]])
       : two([['편의점', dm('conv', '곳')], ['세탁소 · 코인세탁', dm('laundry', '곳')], ['병원 · 의원', dm('hospital', '곳')], ['카페', dm('cafe', '곳')], ['헬스장', dm('gym', '곳')], ['지하철역', `${l.st} 도보 ${l.walk}분`]])}
     <p class="ne-note">${k ? '반경 500m 시설 기준' : '비어 있는 칸은 데이터를 준비하고 있어요'}</p>
   </section>

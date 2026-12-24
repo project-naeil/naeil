@@ -59,7 +59,7 @@ const won = man => man >= 10000 ? `${Math.floor(man / 10000)}억${man % 10000 ? 
 const walk = m => { const s = Math.round(m / 80 * 60); return s >= 60 ? `${Math.floor(s / 60)}분${s % 60 ? ' ' + (s % 60) + '초' : ''}` : `${s}초`; };
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };   // 받침 있으면 a
 // 데이터 출처 목록 ★ 메인 '채점 기준' · 순위 페이지에 같이 보임 → 한 줄씩 추가 · 수정
-const SOURCES = ['전국 CCTV · 가로등 · 보안등 정보 표준데이터 (공공데이터포털)', '경찰청 지구대 · 파출소 · 경찰서 주소 현황', '소상공인시장진흥공단 상가(상권)정보 (편의점 · 카페 · 세탁소 · 미용실 · 네일샵 · 헬스장 등)', '건강보험심사평가원 요양기관 개설 현황 (병원 · 약국)', '전국 도시공원 · 도시철도역사 정보 표준데이터 (일부 노선은 아직 빠져 있음)'];
+const SOURCES = ['전국 CCTV · 가로등 · 보안등 정보 표준데이터 (공공데이터포털)', '경찰청 지구대 · 파출소 · 경찰서 주소 현황', '소상공인시장진흥공단 상가(상권)정보 (편의점 · 카페 · 세탁소 · 미용실 · 네일샵 · 헬스장 등)', '건강보험심사평가원 요양기관 개설 현황 (병원 · 약국)', '전국 도시공원 표준데이터 · 전체 도시철도역사 정보 · 국토교통부 전국 버스정류장 위치정보', '국토교통부 실거래가 (최근 1년 신규 전월세 계약 · 60㎡ 이하)'];
 
 /* =====================================================================
    0. 테마 · 점수
@@ -86,13 +86,13 @@ const THEMES = [
     desc: '미용실 · 네일샵이 가까이 많을수록 높아요.',
     w: [['미용실 밀도', 60], ['네일샵 밀도', 40]], key: d => `미용실 ${d.m.hair}곳` },
   { k: 'commute', name: '역세권 출퇴근 동네', short: '출퇴근', icon: '🚇', c: '#7c3aed', bg: '#f1edfe', ours: true,
-    crit: '지하철역 수 · 역까지 거리', line: '아침 10분이 여유로운 동네',
-    desc: '동 안에 지하철역이 많고, 가장 가까운 역까지 짧을수록 높아요.',
-    w: [['가장 가까운 역까지 거리', 60], ['동 안 지하철역 수', 40]], key: d => d.m.stations ? `지하철역 ${d.m.stations}개` : `역까지 ${fmt(d.m.subway)}m` },
+    crit: '지하철역 · 버스정류장', line: '아침 10분이 여유로운 동네',
+    desc: '가장 가까운 지하철역까지 짧고, 동 안에 역과 버스정류장이 많을수록 높아요.',
+    w: [['가장 가까운 역까지 거리', 50], ['버스정류장 밀도', 30], ['동 안 지하철역 수', 20]], key: d => d.m.stations ? `지하철역 ${d.m.stations}개` : `역까지 ${fmt(d.m.subway)}m` },
   { k: 'afford', name: '주거비 가성비 동네', short: '가성비', icon: '💰', c: '#16a34a', bg: '#e8f7ee', ours: true,
-    crit: '월세 · 전세 대비 생활 인프라', line: '같은 돈으로 더 누리는 동네',
-    desc: '월세 · 전세가 싸면서 생활 인프라(편의 · 교통)는 괜찮을수록 높아요.',
-    w: [['월세 중간값 (쌀수록)', 50], ['전세 중간값 (쌀수록)', 20], ['편의 · 교통 인프라', 30]], key: d => `월세 ${d.m.monthly}만원` },
+    crit: '월세 대비 생활 인프라', line: '같은 돈으로 더 누리는 동네',
+    desc: '월세가 싸면서 생활 인프라(편의 · 교통)는 괜찮을수록 높아요.',
+    w: [['월세 중간값 (쌀수록)', 70], ['편의 · 교통 인프라', 30]], key: d => `월세 ${d.m.monthly}만원` },
   { k: 'wellness', name: '갓생 살기 좋은 동네', short: '자기관리', icon: '🏃', c: '#ea580c', bg: '#fff0e6', ours: false,
     crit: '헬스장 · 병원 · 공원', line: '운동하고 병원 가기 편한 동네',
     desc: '헬스장 · 병원 · 공원이 가까이 많을수록 높아요.',
@@ -152,14 +152,14 @@ Object.entries(window.NATION_DONGS).forEach(([sido, gus]) => Object.entries(gus)
 const val = k => d => d.m[k], neg = k => d => d.m[k] == null ? null : -d.m[k];
 const far = k => d => d.m[k] == null ? null : -Math.log1p(d.m[k]);                       // 거리(m) : 가까울수록 좋음
 const den = k => d => d.m[k] == null || !d.m.area ? null : Math.log1p(d.m[k] / d.m.area);   // 밀도 = 개수 ÷ 면적 (동이 크면 개수가 많은 게 당연해서 면적으로 나눔)
-// [2026-12-24] 가로등 · 보안등은 자료가 있는 시군구가 적고, 드럭스토어는 자료가 없어서 점수에서 뺌 (넣으면 대부분의 동네가 점수를 못 받음)
+// [2026-12-24] 가로등 · 보안등은 자료가 있는 시군구가 적고, 드럭스토어는 자료가 없어서 점수에서 뺌 (넣으면 대부분의 동네가 점수를 못 받음). 전세는 거래가 적은 동이 많아 가성비 점수에서 뺌
 //   전국 자료를 채우면 되돌리기 → safe : cctv .45, den('lamp') .3, policeDist .25  /  beauty : den('olive') .35, hair .4, nail .25  (THEMES 의 w · crit · desc 도)
 const RECIPE = {
   safe: [[.65, den('cctv')], [.35, far('policeDist')]],
   conv: [[.45, den('conv')], [.3, den('cafe')], [.25, den('laundry')]],
   beauty: [[.6, den('hair')], [.4, den('nail')]],
-  commute: [[.6, far('subway')], [.4, val('stations')]],
-  afford: [[.5, neg('monthly')], [.2, neg('jeonse')], [.15, d => d.s.conv], [.15, d => d.s.commute]],   // 편의 · 역세권 점수를 먼저 계산한 다음
+  commute: [[.5, far('subway')], [.2, val('stations')], [.3, den('bus')]],
+  afford: [[.7, neg('monthly')], [.15, d => d.s.conv], [.15, d => d.s.commute]],   // 편의 · 역세권 점수를 먼저 계산한 다음
   wellness: [[.4, den('gym')], [.35, den('hospital')], [.25, val('park')]],
   green: [[.5, val('park')], [.5, val('green')]],
   pet: [[.45, den('vet')], [.3, den('petshop')], [.25, val('park')]],

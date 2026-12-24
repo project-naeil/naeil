@@ -77,6 +77,7 @@
 .sub-top.has-photo .wrap { position: relative; }
 .sub-top.life { --photo: url(../images/life/top_life.webp); }
 .sub-top.match { --photo: url(../images/life/top_match.webp); }
+.sub-top.apply { --photo: url(../images/life/top_apply.webp); }
 .sub-top.guide { --photo: url(../images/life/top_guide.webp); }
 .sub-top.has-photo p { max-width: 460px; }
 @media (max-width: 860px) {

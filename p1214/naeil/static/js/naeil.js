@@ -90,15 +90,23 @@ const DESC = {
 };
 const nameOf = code => `${ADJ[code[0] + code[1]]} ${NOUN[code[2] + code[3]]}`;
 
-/* ---------- [추가 2026-12-24] 생활 취향 질문 3개 (동네궁합테스트 1단계) ----------
+/* ---------- [추가 2026-12-24] 집 구하기 질문 6개 (동네궁합테스트 1단계) ----------
+   [수정 2026-12-24] 일반 취향 질문을 우리 서비스에 맞는 질문으로 바꿈 : 안심 귀가 · 생활 편의 · 비용 · 관리(뷰티 · 운동 · 반려동물) · 이동 · 청약
+     q · 버튼 글자는 함수로 적으면 직장인 / 대학생에 따라 바뀜 (st = 대학생이면 true)
+     사진 이름을 비워 두면('') 글자 버튼으로 나옴.  6번(청약)은 점수에 안 넣고 결과에 청약 안내를 보여 줄지만 정함
    PDF '생활 취향으로 시작하는 추천' : 취향 3개 + 생활 조건 7개 (예전 나의 하루 7 + 성향 8 을 줄임)
    opts 한 줄 = [버튼 글자, 사진 이름(static/images/life/○○.webp), 크게 볼 점수]   점수 키는 LBL 과 같음
    회사 · 학교 · 시각 · 수단은 '생활맞춤 > 기준점 설정' 에서 고른 값을 씀 */
 const TASTE = [
-  { q: '집에 돌아오는 길, 어떤 순간에 마음이 놓이나요?', opts: [['늦은 밤에도 골목이 환할 때', 'q1a', { safe: 2 }], ['집 가까이에 가게가 열려 있을 때', 'q1b', { conv: 2 }], ['역에서 금방 집에 도착할 때', 'q1c', { commute: 2 }]] },
-  { q: '쉬는 날 오후, 어디에 있고 싶나요?', opts: [['나무가 많은 산책길', 'q2a', { green: 2 }], ['동네 카페 창가 자리', 'q2b', { conv: 1, beauty: 1 }], ['가볍게 땀 흘리는 운동 공간', 'q2c', { wellness: 2 }]] },
-  { q: '월급이나 용돈이 남으면 어디에 쓰나요?', opts: [['월세를 아끼고 저축해요', 'q3a', { afford: 2 }], ['내 방을 마음에 들게 꾸며요', 'q3b', { total: 2 }], ['친구들을 불러 밥을 먹어요', 'q3c', { conv: 1, commute: 1 }]] },
+  { q: st => `밤 11시, ${st ? '도서관에서 나와' : '야근을 마치고'} 집까지 걸어가요. 가장 먼저 챙기고 싶은 건?`, opts: [['CCTV가 많고 지구대가 가까운 길', 'q1a', { safe: 2 }], ['늦게까지 불 켜진 편의점', 'q1b', { conv: 2 }], ['역에서 집까지 짧은 거리', 'q1c', { commute: 2 }]] },
+  { q: () => '이사한 첫 주말, 집 근처에 꼭 있었으면 하는 곳은?', opts: [['산책하기 좋은 공원', 'q2a', { wellness: 1, pet: 1 }], ['편하게 들를 카페와 세탁소', 'q2b', { conv: 2 }], ['바로 등록할 헬스장', 'q2c', { wellness: 2 }]] },
+  { q: () => '마음에 드는 방 세 개 중 하나만 골라야 해요. 마지막에 보는 건?', opts: [['월세가 가장 낮은 방', 'q3a', { afford: 3 }], ['동네가 골고루 괜찮은 방', 'q3b', { total: 2 }], ['친구 만나러 나가기 편한 방', 'q3c', { commute: 1, conv: 1 }]] },
+  { q: st => `${st ? '통학' : '출퇴근'}과 월세 중 하나를 양보한다면?`, opts: [[st => `${st ? '통학' : '출퇴근'}이 짧으면 월세를 더 낼 수 있어요`, '', { c: 2 }], ['조금 멀어도 월세를 아낄래요', '', { afford: 2 }], ['둘 다 적당한 곳이 좋아요', '', { c: 1, afford: 1 }]] },
+  { q: () => '혼자 살면서 가장 자주 갈 것 같은 곳은?', opts: [['미용실 · 네일샵', '', { beauty: 2 }], ['병원 · 약국', '', { wellness: 1 }], ['동물병원 · 펫샵 (반려동물과 살아요)', '', { pet: 3 }], ['딱히 없어요', '', {}]] },
+  { q: () => '행복주택 · 매입임대 같은 청약도 함께 볼까요?', opts: [['네, 신청할 수 있는 청약도 볼래요', '', {}], ['일반 전월세만 볼래요', '', {}]] },
 ];
+const APPLY_Q = 5;                                                // 청약 질문 번호 (0부터). 답이 0 이면 결과에 청약 안내
+const say = (v, st) => typeof v === 'function' ? v(st) : v;        // 직장인 · 대학생에 따라 바뀌는 글자
 // 테스트를 아직 안 했을 때 쓰는 예시 답 (화면 확인용 : 강남 출근 직장인)
 const SAMPLE_ANS = { mode2: 'full', who: 'worker', place: 'gangnam', time: '09:00', mode: 'pt', late: '1', remote: 0, hobby: '', taste: [0, 0, 0], f: { night: 0, subway: 1, rent: 1, loud: 1, conv: 1, green: 1, pet: 1 } };
 
@@ -237,5 +245,5 @@ const photoOf = l => `${(window.URLS || {}).img || ''}${{ 원룸: 'room_one', �
 const tagTxt = t => t === '셰어' ? '셰어하우스' : '단기 계약 가능';
 const regBadge = l => { const g = reg(l); return `<span class="ne-bd ${g.cls}">등기 ${g.lv} ${g.s}점</span>`; };
 
-window.NE = { around, allHomes, byBest, nz, FINDER, TASTE, placesOf, NO_MAP, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, days, estFare, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
+window.NE = { say, APPLY_Q, around, allHomes, byBest, nz, FINDER, TASTE, placesOf, NO_MAP, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, days, estFare, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
 })();
