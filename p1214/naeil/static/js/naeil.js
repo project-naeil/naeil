@@ -6,7 +6,8 @@
    꺼내 쓰는 법 :  const { LISTINGS, profile, lCost } = window.NE;
    [수정 2026-12 · 3차] 타깃 = 전국 1인 20·30대 청년 (직장인 · 대학생)
      - 출근지 WORK → 기준점 PLACES (직장인 = 업무지구 / 대학생 = 대학교, 시도 포함)
-     - 서울 밖 예시 동네 NATION (부산 · 대구 · 대전) 을 DONGS 에 붙임 → 지역별로 동네를 고름
+     - 서울 밖 예시 동네 NATION (부산 · 대구 · 대전) 을 DONGS 에 붙임
+   [수정 2026-12-24] 전국 기준 : nation.js 의 전국 행정동을 DONGS 에 붙이고, 회사 · 학교에서 60분 안 동네를 시도 구분 없이 비교 (around)
      - 생활 프로필 = 동네궁합테스트 답 + 생활맞춤 '기준점 설정' 에서 고친 값 (Store 의 prof)
    ★ 수정 포인트
      - 기준점 목록 (회사 · 학교) : PLACES (이름 · 시도 · 위도 · 경도)
@@ -27,7 +28,7 @@ const PLACES = [
   { id: 'gangnam', type: 'worker', n: '강남 · 역삼', sido: '서울', lat: 37.498, lng: 127.028 },
   { id: 'yeouido', type: 'worker', n: '여의도', sido: '서울', lat: 37.522, lng: 126.924 },
   { id: 'gwanghwamun', type: 'worker', n: '광화문 · 시청', sido: '서울', lat: 37.571, lng: 126.977 },
-  { id: 'pangyo', type: 'worker', n: '판교', sido: '서울', lat: 37.395, lng: 127.111 },
+  { id: 'pangyo', type: 'worker', n: '판교', sido: '경기', lat: 37.395, lng: 127.111 },
   { id: 'guro', type: 'worker', n: '구로 · 가산', sido: '서울', lat: 37.482, lng: 126.882 },
   { id: 'magok', type: 'worker', n: '마곡', sido: '서울', lat: 37.560, lng: 126.825 },
   { id: 'seomyeon', type: 'worker', n: '부산 서면', sido: '부산', lat: 35.158, lng: 129.059 },
@@ -45,11 +46,11 @@ const PLACES = [
 // [추가 2026-12-24] 'custom' = 생활맞춤 > 주소 검색으로 고른 곳 (Store 의 prof.custom · 구 중심 좌표로 추정)
 // [추가 2026-12-24] 이름 검색으로 고를 수 있는 학교 · 회사 (static/js/places.js) : 자주 찾는 곳(PLACES)과 달리 버튼으로는 안 보임
 const FINDER = [...PLACES, ...Object.entries(window.MORE_PLACES || {}).flatMap(([type, ls]) => ls.map(([n, sido, area, lat, lng, alias]) => ({ id: `${type}-${n}`, type, n, sido, area, lat, lng, alias })))];
-const W = id => (id === 'custom' && window.Store && (Store.get().prof || {}).custom) || FINDER.find(w => w.id === id && w.sido) || PLACES[0];
+const W = id => (id === 'custom' && window.Store && (Store.get().prof || {}).custom) || FINDER.find(w => w.id === id) || PLACES[0];
 const placesOf = who => who === 'etc' ? PLACES : PLACES.filter(w => w.type === who);   // '그 외' 는 회사 · 학교 모두에서 고름
 const WORK = PLACES;   // 예전 이름 (다른 파일에서 NE.WORK 를 써도 동작하게)
 const WHO = { worker: '직장인', student: '대학생', etc: '그 외' };
-const REGIONS = ['서울', '부산', '대구', '대전'];
+const REGIONS = Object.keys(window.NATION_DONGS || { 서울: 1 });   // 전국 17개 시도
 // 지하철 막차 (예시, 분) ★ 실제 노선 시간표로 바꾸기
 const LAST = { 서울: 24 * 60, 부산: 23 * 60 + 30, 대구: 23 * 60 + 30, 대전: 23 * 60 + 30 };
 const MODE = { pt: '대중교통', car: '자차', walk: '자전거 · 도보' };
@@ -161,6 +162,22 @@ NATION.forEach(([sido, gu, dong, lat, lng, monthly, like]) => {
   c.m.monthly = monthly; c.m.deposit = Math.round(c.m.deposit * monthly / b.m.monthly);
   DONGS.push(c);
 });
+// 전국 행정동 (nation.js) : 서울 말고는 점수 데이터가 없어서 비슷한 규모의 서울 동네 점수를 본뜬 예시
+//   SIDO_P = 월세 · 전세 배율 (서울 = 1, 예시)  ★ 전국 실데이터를 넣으면 이 부분을 바꾸기
+const SIDO_P = { 부산: .68, 대구: .6, 인천: .72, 광주: .55, 대전: .6, 울산: .58, 세종: .68, 경기: .82, 강원: .52, 충북: .5, 충남: .52, 전북: .48, 전남: .45, 경북: .47, 경남: .52, 제주: .68 };
+const NO_MAP = { 성수동: '성수2가3동', 화곡동: '화곡1동', 잠실동: '잠실3동', 부전동: '부전1동', 장전동: '장전1동', 대연동: '대연1동', 둔산동: '둔산1동', 궁동: '온천2동', 산격동: '산격1동' };   // 행정동이 아닌 이름 → 지도 경계에서 묶을 행정동
+const CENTER = {};   // 실제 행정동 가운데 좌표
+(() => {
+  const seoul = DONGS.filter(d => d.sido === '서울'), calm = seoul.filter(d => d.pct.conv > 65), had = new Set(DONGS.map(d => d.id));
+  Object.entries(window.NATION_DONGS || {}).forEach(([sido, gus]) => Object.entries(gus).forEach(([gu, list]) => list.split(';').forEach(t => {
+    const [dong, lat, lng] = t.split(','), at = { lat: +lat, lng: +lng };
+    if (sido === '서울') { CENTER[`${gu} ${dong}`] = at; return; }
+    const id = `${sido} ${gu} ${dong}`; if (had.has(id)) return;
+    const h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7), rural = /[읍면]$/.test(dong), from = rural ? calm : seoul, b = from[h % from.length], q = .88 + (h >> 5) % 25 / 100, f = SIDO_P[sido] * (rural ? .85 : 1);
+    const monthly = Math.round(55 * f * q), s = { ...b.s, afford: lim(b.s.afford + Math.round((b.m.monthly - monthly) * .6), 0, 100) };
+    DONGS.push({ ...b, id, sido, gu, dong, ...at, example: true, reg: undefined, s, m: { ...b.m, monthly, jeonse: Math.round(21000 * f * q / 100) * 100, deposit: Math.round(b.m.deposit * f / 10) * 10 } });
+  })));
+})();
 const sidoOf = d => (d && d.sido) || '서울';
 const dongsIn = sido => DONGS.filter(d => sidoOf(d) === sido);
 
@@ -179,6 +196,7 @@ const hashOf = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483
 function coordOf(d) {
   if (d.lat) return { lat: d.lat, lng: d.lng };
   if (DONG_C[d.id]) return DONG_C[d.id];
+  if (CENTER[d.id]) return CENTER[d.id];   // [추가 2026-12-24] 실제 행정동 가운데 좌표 (nation.js)
   const c = GU_C[d.gu] || [37.55, 126.98], h = hashOf(d.id);
   return { lat: c[0] + ((h % 100) / 100 - 0.5) * 0.024, lng: c[1] + ((Math.floor(h / 100) % 100) / 100 - 0.5) * 0.03 };
 }
@@ -200,7 +218,7 @@ const fare = (pt, p, m = p.mode) => {
 };
 const walkMin = m => Math.max(1, Math.round(m / 67));   // 걸음 분속 67m (약 4km/h)
 // 밤 10시에 회사 · 학교에서 출발했을 때 막차까지 남는 시간 (분, 대중교통만 · 아니면 null)
-const margin = (pt, p) => p.mode !== 'pt' ? null : LAST[regionOf(p)] - 22 * 60 - trip(pt, p);
+const margin = (pt, p) => p.mode !== 'pt' ? null : (LAST[regionOf(p)] || 23 * 60 + 30) - 22 * 60 - trip(pt, p);
 const mm = v => v >= 60 ? `${Math.floor(v / 60)}시간${v % 60 ? ' ' + (v % 60) + '분' : ''}` : `${v}분`;
 
 /* ---------- 생활만족도 : 가중치 · 점수 (동네궁합테스트 결과 · 생활맞춤 페이지가 같이 씀) ---------- */
@@ -270,7 +288,6 @@ LISTINGS.forEach(l => { l.sido = l.sido || '서울'; l.tags = l.tags || []; cons
    같은 번호는 항상 같은 매물 (동 이름과 순서로 시드를 정함) · 시세는 data.js 의 동 월세 · 전세 중간값 기준
    ★ 매물 모델(DB)을 만들면 allSeoul() 을 JSON API 로 바꾸기 / 구별 개수는 GU_CNT */
 const GU_CNT = { 종로구: 395, 중구: 329, 용산구: 369, 성동구: 433, 광진구: 393, 동대문구: 347, 중랑구: 411, 성북구: 444, 강북구: 306, 도봉구: 291, 노원구: 435, 은평구: 356, 서대문구: 315, 마포구: 384, 양천구: 419, 강서구: 450, 구로구: 369, 금천구: 240, 영등포구: 403, 동작구: 366, 관악구: 496, 서초구: 424, 강남구: 596, 송파구: 638, 강동구: 425 };
-const NO_MAP = { 성수동: '성수2가3동', 화곡동: '화곡1동', 잠실동: '잠실3동' };   // 행정동이 아닌 이름 → 지도 경계에서 묶을 행정동
 let ALL = null;
 function allSeoul() {
   if (ALL) return ALL;
@@ -293,7 +310,26 @@ function allSeoul() {
   });
   return ALL;
 }
-const L = id => LISTINGS.find(l => l.id === +id) || (+id > 1000 ? allSeoul().find(l => l.id === +id) : undefined);
+// 전국 예시 매물 : 서울 10,034건 + 다른 시도는 동마다 3~13건 (번호는 20001 부터)
+let NATION_L = null;
+function allHomes() {
+  if (NATION_L) return NATION_L;
+  NATION_L = [...allSeoul(), ...LISTINGS.filter(l => l.sido !== '서울')];
+  let id = 20000;
+  DONGS.forEach(d => {
+    if (d.sido === '서울' || NO_MAP[d.dong]) return;
+    let seed = hashOf(d.id + '매물') || 1; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let n = 3 + Math.floor(r() * 11); n > 0; n--) {
+      const t = r(), [type, a0, a1, k] = t < .46 ? ['원룸', 16, 27, 1] : t < .62 ? ['오피스텔', 20, 33, 1.25] : t < .82 ? ['빌라', 36, 60, 1.18] : ['투룸', 32, 48, 1.3];
+      const q = .86 + r() * .3, je = r() < .3, jeonse = Math.round(d.m.jeonse * k * q * .85 / 100) * 100, dep = je ? jeonse : [200, 300, 500, 500, 1000, 1000, 2000][Math.floor(r() * 7)], market = Math.round(jeonse * (1.25 + r() * .5) / 100) * 100;
+      NATION_L.push({ id: ++id, sido: d.sido, gu: d.gu, dong: d.dong, kind: je ? '전세' : '월세', type, dep, rent: je ? 0 : Math.max(12, Math.round(d.m.monthly * k * q - (dep - 500) * .0045)), fee: 3 + Math.floor(r() * (type === '오피스텔' ? 8 : 4)), area: Math.round(a0 + r() * (a1 - a0)),
+        floor: r() < .03 ? -1 : 1 + Math.floor(r() * (type === '오피스텔' ? 14 : 5)), built: 1995 + Math.floor(r() * 30), st: '가까운 정류장', walk: 2 + Math.floor(r() * 9), lat: d.lat + (r() - .5) * .008, lng: d.lng + (r() - .5) * .01,
+        mort: r() < .45 ? 0 : Math.round(market * r() * .3 / 100) * 100, market, f: { ...F0, recent: r() < .04, ins: r() > .06 }, dir: ['남향', '남동향', '동향', '서향', '북향'][Math.floor(r() * 5)], road: 30 + Math.floor(r() * 37) * 10, opt: ['도어락', '도어락 · CCTV', '도어락 · 공동현관', '없음'][Math.floor(r() * 4)], tags: r() < .05 ? ['단기'] : [], d });
+    }
+  });
+  return NATION_L;
+}
+const L = id => LISTINGS.find(l => l.id === +id) || (+id > 1000 ? allSeoul().find(l => l.id === +id) : undefined) || (+id > 20000 ? allHomes().find(l => l.id === +id) : undefined);
 
 /* ---------- 매물 계산 ---------- */
 const man = v => v >= 10000 ? (v % 10000 ? r1(v / 10000) + '억' : v / 10000 + '억') : v.toLocaleString() + '만';
@@ -317,11 +353,16 @@ const detailUrl = id => (window.URLS && URLS.detail ? URLS.detail.replace(/\/0\/
 // 배지 HTML
 const gapBadge = l => { const g = gapOf(l); return g === null ? '' : g <= -2 ? `<span class="ne-bd ok">시세보다 ${-g}만 저렴</span>` : g >= 5 ? `<span class="ne-bd warn">시세보다 ${g}만 비쌈</span>` : '<span class="ne-bd soft">시세 수준</span>'; };
 // 매물까지 출근 · 통학 시간 글자 (다른 지역 매물이면 시간 대신 지역 이름)
-const sameRegion = (l, p) => l.sido === regionOf(p);
+const sameRegion = (l, p) => km(l, W(p.place)) <= 40;   // 회사 · 학교에서 40km 안이면 이동 시간 · 교통비를 계산 (시도가 달라도 됨)
+// 회사 · 학교에서 60분 안 동네 (전국, 시도 구분 없음)
+const around = p => {
+  const ls = DONGS.filter(d => trip(coordOf(d), p) <= 60);
+  return ls.length > 4 ? ls : [...DONGS].sort((a, b) => trip(coordOf(a), p) - trip(coordOf(b), p)).slice(0, 20);   // 외진 곳이면 가까운 20곳
+};
 const tripTxt = (l, p) => sameRegion(l, p) ? `${goWord(p)} ${trip(l, p)}분` : `${l.sido} 매물`;
 const photoOf = l => `${(window.URLS || {}).img || ''}${{ 원룸: 'room_one', 오피스텔: 'room_officetel', 셰어하우스: 'room_share' }[l.type] || 'room_two'}.webp`;   // 방 유형별 예시 사진 (AI 로 만든 이미지)
 const tagTxt = t => t === '셰어' ? '셰어하우스' : '단기 계약 가능';
 const regBadge = l => { const g = reg(l); return `<span class="ne-bd ${g.cls}">등기 ${g.lv} ${g.s}점</span>`; };
 
-window.NE = { FINDER, TASTE, placesOf, allSeoul, NO_MAP, GU_C, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, NATION, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
+window.NE = { around, allHomes, FINDER, TASTE, placesOf, allSeoul, NO_MAP, GU_C, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, NATION, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
 })();

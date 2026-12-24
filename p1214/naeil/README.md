@@ -17,17 +17,19 @@ python -m venv .venv
 | 화면 | 바뀐 것 | 파일 |
 |---|---|---|
 | 메인 배너 | 전달받은 시안으로 교체, 조건을 고르면 맞춤매물로 이동 | `home/templates/index.html` · `static/css/main.css` · `static/images/main_banner.webp` |
-| 맞춤매물 | 서울 경계 지도(구 → 동 → 가격 핀), 조건 팝업 4개, 안전점수순 목록, 우편번호 찾기 | `find/templates/listing.html` · `static/js/listing.js` · `static/json/seoul_map.json` |
+| 맞춤매물 | 전국 경계 지도(전국 → 시·도 → 시·군·구 → 동 → 가격 핀), 조건 팝업 4개, 안전점수순 목록, 우편번호 찾기 | `find/templates/listing.html` · `static/js/listing.js` · `static/json/korea_sido.json` · `korea_gu.json` · `dong/` |
 | 매물 상세 | 보는 기준 탭, 이동수단 선택, 귀갓길 약도 · 점수 원그래프, 계약 전에 한 번 더 | `static/js/detail.js` · `static/js/partner.js` |
 | 출퇴근 · 통학 → **생활맞춤** | 이름 변경, 4단계 표시, 이동 조건 + 추천 동네 · 비용 비교, 주소로 찾기 | `commute/` · `static/js/commute.js` |
 | 동네궁합 | 생활 취향 3개(사진) + 생활 조건 7개, 조건만 고르기 | `static/js/recommend.js` · `naeil.js` 의 `TASTE` |
 | 자취 가이드 | 체크리스트 12개, 내 집 준비 현황, 제휴 · 유료 카드 | `static/js/guide.js` |
-| 자동완성 | 학교 · 회사 이름(초성도 됨), 맞춤매물 구 · 동 검색 | `static/js/suggest.js` · `places.js` (학교 70 · 회사 57곳, 대략 좌표) |
+| 자동완성 | 학교 · 회사 이름(초성도 됨), 맞춤매물 구 · 동 검색 | `static/js/suggest.js` · `places.js` (학교 100 · 회사 77곳, 대략 좌표) |
+| 통근 · 통학 동네 지도 | 추천 동네를 지도에 순위 핀으로 표시, 표와 같이 반응. 2단계 이름이 직장인 · 대학생에 따라 바뀜 | `static/js/dongmap.js` · `store.js` 의 `stepName` |
+| 전국 기준 | 모든 지도 · 검색 · 동네 추천이 17개 시·도 3,554개 동 기준. 서울 밖 점수 · 시세 · 매물은 서울 동네를 본뜬 예시 | `static/js/nation.js` · `naeil.js` · `board/migrations/0003_nationwide_faq.py` |
 | 실행 | `start.bat` · `.env.example` 추가 | |
 
 - 앱 폴더 · 주소는 `commute` 그대로예요. 화면 이름만 `home/context_processors.py` 의 `MENU` 에서 바꿨어요.
 - `static/images/life/` 의 사진 17장은 Nano Banana 3 로 만든 예시 이미지예요. 실제 매물 사진이 아니에요.
-- 매물 10,034건 · 점수 · 시세 · 이동 시간은 **예시 데이터**예요 (`naeil.js` 의 `allSeoul`). 지도 경계는 통계청 SGIS · vuski/admdongkor (CC BY 4.0) 이고 출처 표시를 지우면 안 돼요.
+- 매물 전국 35,081건(서울 10,034건) · 점수 · 시세 · 이동 시간은 **예시 데이터**예요 (`naeil.js` 의 `allSeoul` · `allHomes`). 지도 경계는 통계청 SGIS · vuski/admdongkor (CC BY 4.0) 이고 출처 표시를 지우면 안 돼요.
 - 제휴 · 유료 버튼은 안내 창만 열려요. 신청 · 결제 기능은 없어요.
 
 ## 시설 데이터 · 관리자
@@ -123,7 +125,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 - **생활 프로필** = 동네궁합 답(`Store.ans`) + 기준점 찾기에서 고친 값(`Store.prof`). 모든 페이지가 `NE.profile()` 로 같은 값을 씀
 - **동네궁합 나의 하루 7문항** : 맨 앞 '직장인 / 대학생' 에 따라 회사 ↔ 학교, 야근 ↔ 수업 · 알바 질문으로 바뀜. 고른 회사 · 학교가 있는 지역의 동네만 비교
 - **기준점** (업무지구 9 · 대학 8) : `static/js/naeil.js` 의 `PLACES`
-- **서울 밖 동네** : data.js 는 서울만 있어서 `naeil.js` 의 `NATION` 에 부산 · 대구 · 대전 예시 동네 7곳 (비슷한 서울 동네 점수를 본뜸) → 전국 데이터를 넣으면 진짜 점수로 바꾸기
+- **서울 밖 동네** : data.js 는 서울만 있어서 `nation.js` 의 전국 동 이름 · 위치에 서울 동네 점수를 본떠 채운 예시 → 전국 데이터를 넣으면 진짜 점수로 바꾸기
 - **매물 22개** (서울 15 · 부산 3 · 대구 2 · 대전 2) : `naeil.js` 의 `LISTINGS` (`tags` : 단기 · 셰어)
 - **가성비 지수** = (생활만족도 ÷ 한 달 비용) ÷ 60분 안 동네 평균 × 100
 - 우리동네 소식 페이지(/community/news/)는 동네 이야기 오른쪽 칸으로 합침 (예전 주소는 그쪽으로 보냄)

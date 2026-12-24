@@ -58,14 +58,14 @@
 .mb-search svg { position: absolute; right: 14px; pointer-events: none; }
 .mb-search button { flex: none; width: 102px; height: 46px; border-radius: 23px; background: var(--main-dark); color: #fff; font-size: 15px; font-weight: 700; letter-spacing: -0.03em; transition: background .2s; }
 .mb-search button:hover { background: #0a6338; }
-.mb-feats { display: grid; grid-template-columns: repeat(4, 1fr); height: 92px; background: #3a302b url(../images/main_banner_strip.webp) center / 100% 100%; border-top: 1px solid rgba(255,255,255,.22); padding: 0 45px; }
+.mb-feats { display: grid; grid-template-columns: repeat(4, 1fr); height: 92px; background: var(--main-dark); padding: 0 45px; }
 .mb-feats li { position: relative; display: flex; align-items: center; justify-content: center; }
 .mb-feats li + li::before { content: ""; position: absolute; left: 0; top: 24px; height: 44px; width: 1px; background: rgba(255,255,255,.3); }
 .mb-feats a { display: flex; align-items: center; gap: 13px; }
-.mb-feats i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; background: #5d4f3b; transition: background .2s; }
-.mb-feats a:hover i { background: var(--main-dark); }
+.mb-feats i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; background: rgba(255,255,255,.17); transition: background .2s, color .2s; }
+.mb-feats a:hover i { background: #fff; color: var(--main-dark); }
 .mb-feats b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.04em; }
-.mb-feats small { display: block; margin-top: 3px; font-size: 13px; color: rgba(255,255,255,.74); letter-spacing: -0.03em; }
+.mb-feats small { display: block; margin-top: 3px; font-size: 13px; color: rgba(255,255,255,.86); letter-spacing: -0.03em; }
 @media (max-width: 860px) {
   .mb { margin: var(--header-h) 0 0; }
   .mb-photo { height: 560px; background-position: 84% center; }
@@ -76,7 +76,7 @@
   .mb-search label:nth-of-type(3) { border-left: 0; }
   .mb-search label:nth-of-type(-n+2) { border-bottom: 1px solid #e6e6e6; }
   .mb-search button { width: 100%; height: 50px; margin-top: 8px; }
-  .mb-feats { grid-template-columns: 1fr 1fr; height: auto; padding: 8px 12px; background-size: cover; }
+  .mb-feats { grid-template-columns: 1fr 1fr; height: auto; padding: 8px 12px; }
   .mb-feats li { justify-content: flex-start; padding: 12px 8px; }
   .mb-feats li::before { display: none; }
   .mb-feats a { gap: 10px; } .mb-feats i { width: 38px; height: 38px; flex: none; }

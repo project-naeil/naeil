@@ -29,6 +29,17 @@ function badge(s = get()) {
 // 배열에 있으면 빼고 없으면 넣기 (찜 · 담기 버튼)
 const toggle = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); return i < 0; };
 
-window.Store = { get, save, update, badge, toggle };
+// [추가 2026-12-24] 생활맞춤 2단계 이름 : 직장인 = 통근 동네 / 대학생 = 통학 동네 / 그 외 = 가까운 동네
+//   단계 표시 · 전체 메뉴 · 브라우저 탭 제목을 같이 바꿈 (서버는 누가 보는지 몰라서 html 에는 '통근 동네' 로 적혀 있음)
+const STEP2 = { worker: '통근 동네', student: '통학 동네', etc: '가까운 동네' };
+function stepName() {
+  const s = get(), name = STEP2[(s.prof && s.prof.who) || (s.ans && s.ans.who)] || STEP2.worker, url = (window.URLS || {}).cdong;
+  document.querySelectorAll(`.cm-steps a[href="${url}"] b, .dr-sub a[href="${url}"]`).forEach(e => { e.textContent = name; });
+  if (location.pathname === url) document.title = document.title.replace(/^.*?(?= \|)/, name);
+  return name;
+}
+
+window.Store = { get, save, update, badge, toggle, stepName };
 badge();
+stepName();
 })();

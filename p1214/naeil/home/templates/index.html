@@ -18,12 +18,12 @@
 {% block content %}
 <!-- ================= 메인 배너 ([수정 2026-12-24] 전달받은 시안 그대로) =================
      사진 : static/images/main_banner.webp (바꾸려면 같은 이름으로 덮어쓰기)
-     조건을 고르고 '동네 찾기' → 맞춤매물 지도 (/find/listing/?gu=관악구&kind=월세&type=원룸&max=70) -->
+     조건을 고르고 '동네 찾기' → 맞춤매물 지도 (/find/listing/?sido=서울&kind=월세&type=원룸&max=70) -->
 <section class="mb" aria-label="메인 배너">
   <div class="mb-photo">
     <h1>처음 사는 동네도 안심할 수 있게</h1>
     <form class="mb-search" action="{% url 'find:listing' %}" method="get">
-      <label><span class="blind">지역 선택</span><select name="gu"><option value="">지역 선택</option>{% for g in gus %}<option>{{ g }}</option>{% endfor %}</select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <label><span class="blind">지역 선택</span><select name="sido"><option value="">지역 선택</option>{% for s in sidos %}<option>{{ s }}</option>{% endfor %}</select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
       <label><span class="blind">거래 유형</span><select name="kind"><option value="">거래 유형</option><option>월세</option><option>전세</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
       <label><span class="blind">주거 형태</span><select name="type"><option value="">주거 형태</option><option>원룸</option><option>투룸</option><option>오피스텔</option><option>빌라</option><option>셰어하우스</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
       <label><span class="blind">예산 선택</span><select name="max"><option value="">예산 선택</option><option value="50">월 50만원 이하</option><option value="60">월 60만원 이하</option><option value="70">월 70만원 이하</option><option value="80">월 80만원 이하</option><option value="100">월 100만원 이하</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
@@ -69,8 +69,8 @@
       </div>
       <div class="svc-txt">
         <span class="tag">맞춤매물</span>
-        <h3>서울 지도에서 고르고<br/>한 달 비용까지 한눈에</h3>
-        <p>구와 동을 눌러 매물을 좁히고, 매물 상세에서 등기부 사전 분석 점수와 월세 · 관리비 · 교통비를 합친 한 달 총비용을 보여 드려요.</p>
+        <h3>전국 지도에서 고르고<br/>한 달 비용까지 한눈에</h3>
+        <p>시·도부터 동까지 눌러 매물을 좁히고, 매물 상세에서 등기부 사전 분석 점수와 월세 · 관리비 · 교통비를 합친 한 달 총비용을 보여 드려요.</p>
         <ul><li>중개사 등록 시점에 미리 분석한 등기 안심 점수</li><li>귀갓길 보안등 · CCTV와 입주 전 진단</li></ul>
         <a href="{% url 'find:listing' %}" class="more">맞춤매물 보러가기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </div>
@@ -128,9 +128,9 @@
     <h2 data-reveal>청년 자취에 필요한 공공데이터를 모아<br/>동네의 하루를 숫자로 보여드려요</h2>
     <!-- ★ 숫자는 실제 넣은 데이터 개수에 맞춰 data-to 를 고치기 (지금은 서울 DB + 기준점 예시 기준) -->
     <div class="stats" data-reveal>
-      <div class="stat"><strong><span class="count" data-to="424">0</span><small>개 동</small></strong><p>생활만족도를 계산한 행정동</p></div>
+      <div class="stat"><strong><span class="count" data-to="3554">0</span><small>개 동</small></strong><p>생활만족도를 계산한 행정동</p></div>
       <div class="stat"><strong><span class="count" data-to="12800">0</span><small>건</small></strong><p>CCTV · 보안등 · 편의시설 · 실거래 데이터</p></div>
-      <div class="stat"><strong><span class="count" data-to="17">0</span><small>곳</small></strong><p>기준점으로 고를 수 있는 업무지구 · 대학</p></div>
+      <div class="stat"><strong><span class="count" data-to="194">0</span><small>곳</small></strong><p>이름으로 찾을 수 있는 학교 · 회사</p></div>
       <div class="stat"><strong><span class="count" data-to="6">0</span><small>가지</small></strong><p>통근 · 편의 · 안전 · 여가 · 가성비 · 자연</p></div>
     </div>
   </div>

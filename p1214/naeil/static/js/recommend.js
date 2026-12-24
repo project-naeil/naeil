@@ -71,7 +71,7 @@ if (rcBox) {
     const prog = `<div class="rc-prog"><i style="width:${step / seq.length * 100}%"></i></div>`;
     const back = step ? '<button class="rc-back">‹ 이전 질문</button>' : '';
     let head, title, sub = '', opts;
-    const region = NE.regionOf(NE.profile().p), pool = NE.dongsIn(region);   // 생활맞춤에서 고른 회사 · 학교가 있는 지역의 동네
+    const me = NE.profile().p, region = `${NE.W(me.place).n} 60분 안`, pool = NE.around(me);   // 생활맞춤에서 고른 회사 · 학교에서 60분 안 동네 (전국)
     if (kind === 't') {
       const q = NE.TASTE[i];
       head = `나의 생활 취향 <small>${i + 1}/${NE.TASTE.length}</small>`; title = q.q;
@@ -112,7 +112,7 @@ const rsBox = byId('rsBox');
 if (rsBox) {
   const { p, ans, sample, noTest } = NE.profile();
   const w = weightsOf(p), wsum = Object.values(w).reduce((x, y) => x + y, 0), f = ans.f || {};
-  const region = NE.regionOf(p), DONGS = NE.dongsIn(region), N = DONGS.length, go = NE.goWord(p), st = p.who === 'student';
+  const region = `${NE.W(p.place).n}에서 60분 안`, DONGS = NE.around(p), N = DONGS.length, go = NE.goWord(p), st = p.who === 'student';
   const out = DONGS.map(d => ({ d, why: reasonsOf(d, f) })).filter(x => x.why.length);
   const pool = DONGS.filter(d => !reasonsOf(d, f).length);
   const ranked = (pool.length ? pool : DONGS).map(d => ({ d, ...scoreOf(d, p, w) })).sort((x, y) => y.tot - x.tot);
@@ -133,7 +133,7 @@ if (rsBox) {
   }
 
   function draw() {
-    const x = pick, d = x.d, lc = (region === '서울' ? NE.allSeoul() : NE.LISTINGS).filter(l => l.d === d).length, sw = NE.walkMin(d.m.subway), mg = NE.margin(NE.coordOf(d), p);
+    const x = pick, d = x.d, lc = NE.allHomes().filter(l => l.d === d).length, sw = NE.walkMin(d.m.subway), mg = NE.margin(NE.coordOf(d), p);
     rsBox.innerHTML = `
     ${noTest ? `<div class="rs-sample">아직 테스트를 하지 않아서 <b>예시 답변</b>으로 보여 드려요. <a href="${URLS.match}">테스트 하러 가기</a></div>` : sample ? `<div class="rs-sample">이동 시간은 예시 조건(강남 출근)으로 계산했어요. <a href="${URLS.cbase}">내 회사 · 학교 정하기</a></div>` : ''}
     <p class="rs-prof">${NE.profLine(p)} · ${st ? '밤 10시 넘은 귀가' : '야근'} ${{ 0: '거의 없음', 1: '주 1~2회', 3: '주 3회 이상' }[p.late]}${p.hobby.length ? ` · 쉬는 날 ${p.hobby.map(k => NE.HOB[k]).join(', ')}` : ''}</p>
@@ -175,12 +175,12 @@ if (rsBox) {
       <ul>${out.slice(0, 60).map(o => `<li>${esc(o.d.dong)} <small>${o.d.gu}</small> <em>${o.why.join(' · ')}</em></li>`).join('')}</ul>${out.length > 60 ? `<p class="rc-sub">… 외 ${out.length - 60}곳</p>` : ''}</details>` : ''}
 
     <div class="rc-end">
-      <a class="dr-btn main" href="${URLS.listing}?${region === '서울' ? `gu=${encodeURIComponent(d.gu)}&dong=` : 'q='}${encodeURIComponent(d.dong)}">${esc(d.dong)} 매물 보기${lc ? ` (${lc}개)` : ''}</a>
+      <a class="dr-btn main" href="${URLS.listing}?sido=${encodeURIComponent(NE.sidoOf(d))}&gu=${encodeURIComponent(d.gu)}&dong=${encodeURIComponent(d.dong)}">${esc(d.dong)} 매물 보기${lc ? ` (${lc}개)` : ''}</a>
       <a class="dr-btn" href="${URLS.cvalue}">가성비 동네로 비교</a>
       <a class="dr-btn" href="${URLS.match}">↺ 처음부터</a>
       ${noTest ? '' : `<a class="dr-btn" href="${URLS.match}?step=filter">🚫 거르기 조건 바꾸기</a>`}
     </div>
-    <p class="dr-note">답은 이 브라우저에만 저장돼요. 점수 · 시세 · 시간은 화면 구성용 예시 데이터예요${d.example ? ' (서울 밖 동네는 비슷한 서울 동네 점수를 본뜬 예시)' : ''}.</p>`;
+    <p class="dr-note">답은 이 브라우저에만 저장돼요. 점수 · 시세 · 시간은 화면 구성용 예시 데이터예요${d.example ? ' (서울 밖 동네는 서울 동네 점수를 본뜬 예시)' : ''}.</p>`;
   }
   rsBox.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; pick = top.find(o => o.d.id === b.dataset.pick); draw(); });
   draw();

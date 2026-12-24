@@ -8,13 +8,13 @@ from django.shortcuts import render
 from board.models import Notice, Faq   # 다른 앱(board)의 모델도 이렇게 불러와서 쓸 수 있음
 
 
-# 메인 배너 '지역 선택' 목록 (static/js/data.js 의 구 이름과 같아야 함)
-GUS = '강남구 강동구 강북구 강서구 관악구 광진구 구로구 금천구 노원구 도봉구 동대문구 동작구 마포구 서대문구 서초구 성동구 성북구 송파구 양천구 영등포구 용산구 은평구 종로구 중구 중랑구'.split()
+# 메인 배너 '지역 선택' 목록 : 전국 17개 시도 (static/js/nation.js 의 이름과 같아야 함)
+SIDOS = '서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split()
 
 
 def index(request):
     context = {
-        'gus': GUS,
+        'sidos': SIDOS,
         # [:3] = 앞에서 3개만 (SQL 의 LIMIT 3)
         # 순서는 board/models.py 의 Meta ordering 대로 (공지 : 고정글 → 최신순 / FAQ : order 순)
         'notices': Notice.objects.all()[:3],

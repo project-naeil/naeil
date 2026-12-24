@@ -19,6 +19,7 @@
 
 {% block sub_js %}
 <script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 #}
 <script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
 <script src="{% static 'js/naeil.js' %}"></script>   {# 기준점 · 생활 프로필 · 시간 · 교통비 · 생활만족도 계산 #}
 {% if KAKAO_MAP_KEY %}<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ KAKAO_MAP_KEY }}&libraries=services&autoload=false"></script>{% endif %}

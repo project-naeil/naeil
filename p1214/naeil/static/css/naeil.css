@@ -119,7 +119,7 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .mg { stroke: #6fae8d !important; }
 .mg:not(.dimmed), .md { cursor: pointer; } .mg.hot:not(.dimmed):not(.cur), .md.hot { fill: #4fc48a !important; stroke: var(--main-dark) !important; stroke-width: 3; }
 .mg.dimmed { fill: #e3eae6 !important; stroke: #cdd8d2 !important; cursor: pointer; }
-.mg.cur { fill: #d6eade; stroke: var(--main-dark) !important; stroke-width: 5; }
+.mg.cur { fill: #d6eade; stroke: none !important; } .mo path { fill: none; stroke: var(--main-dark) !important; stroke-width: 5 !important; }
 .md.cur { stroke: var(--main-dark); stroke-width: 3; }
 .han { fill: none; stroke: #8fc4dc; stroke-opacity: .62; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .mlabels, .mlabels button { position: absolute; left: 0; top: 0; }
@@ -128,7 +128,7 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .mlb b { display: block; font-size: 16px; font-weight: 800; color: var(--main-dark); }
 .mlb.hot { background: var(--main-dark); color: #fff; z-index: 5; } .mlb.hot b { color: #fff; }
 .mlb.sm { padding: 4px 8px 3px; font-size: 12px; } .mlb.sm b { font-size: 14px; }
-.tight .mlb { padding: 3px 6px; font-size: 11px; } .tight .mlb b { font-size: 12px; }
+.tight .mlb { padding: 2px 5px; border-radius: 7px; font-size: 11px; line-height: 1.15; } .tight .mlb b { font-size: 12px; }
 .mpin { padding: 6px 10px; border: 2px solid #fff; border-radius: 9px; background: var(--main-dark); color: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 4px 12px rgba(10,60,35,.28); z-index: 2; }
 .mpin.on, .mpin:hover { background: #111; z-index: 9; }
 .mkakao { position: absolute; inset: 0; z-index: 3; }
@@ -408,3 +408,28 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .sg-list [aria-disabled="true"] { cursor: default; } .sg-list [aria-disabled="true"] b { color: var(--muted); } .sg-list [aria-disabled="true"]:hover { background: none; }
 .sg-list .none { cursor: default; font-size: 14px; color: var(--sub); }
 .cm-step:focus-within { position: relative; z-index: 5; } .cm-form .cm-byname { display: block; min-height: 0; margin-top: -6px; }
+
+/* 통근 · 통학 동네 지도 (static/js/dongmap.js) */
+.dm-map { position: relative; height: 440px; margin-top: 14px; overflow: hidden; border-radius: 14px; background: #eef3f0 radial-gradient(#d5dfd9 1px, transparent 1.5px) 0 0 / 20px 20px; cursor: grab; touch-action: pan-y; user-select: none; }
+.dm-map:active { cursor: grabbing; }
+.dm-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dm-map > svg path, .dm-map .reach { vector-effect: non-scaling-stroke; }
+.dm-map .out { fill: #e4eae7; stroke: #f4f7f5; stroke-width: .8; } .dm-map .in { stroke: #fff; stroke-width: 1; cursor: pointer; transition: fill .15s; }
+.dm-map .gu { fill: none; stroke: #8fa79b; stroke-width: 1.1; pointer-events: none; }
+.dm-map path.hot, .dm-map path.sel { stroke: var(--main-dark); stroke-width: 2.6; } .dm-map path.hot { fill: #35b87a !important; }
+.dm-map .reach { fill: #1fae66; fill-opacity: .05; stroke: #111; stroke-opacity: .6; stroke-width: 1.6; stroke-dasharray: 5 5; pointer-events: none; }
+.dm-pins { position: absolute; left: 0; top: 0; } .dm-pins > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.dm-pin, .dm-table .no i { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; background: var(--main-dark); color: #fff; font-size: 13px; font-weight: 800; font-style: normal; }
+.dm-pin { border: 2px solid #fff; min-width: 28px; height: 28px; border-radius: 14px; box-shadow: 0 3px 8px rgba(10,60,35,.35); z-index: 1; } .dm-pin.sel { z-index: 3; box-shadow: 0 0 0 3px rgba(15,127,73,.35), 0 3px 8px rgba(10,60,35,.35); } .dm-pin.hot { background: #111; z-index: 4; }
+.dm-me { padding: 5px 10px; margin-top: -7px; border-radius: 8px; background: #111; color: #fff; font-size: 12px; font-weight: 700; z-index: 2; pointer-events: none; } .dm-me::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: #111; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+.dm-map .mz { right: 12px; top: 12px; } .dm-map .mz button { display: grid; place-items: center; width: 38px; height: 38px; }
+.dm-key { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; max-width: calc(100% - 80px); padding: 7px 11px; border-radius: 9px; background: rgba(255,255,255,.94); font-size: 12px; font-weight: 600; color: #3f4d46; pointer-events: none; }
+.dm-key span { display: inline-flex; align-items: center; gap: 5px; } .dm-key .me { width: 10px; height: 10px; border-radius: 3px; background: #111; } .dm-key .ring { width: 13px; height: 13px; border: 1.6px dashed #444; border-radius: 50%; } .dm-key .tone { width: 34px; height: 9px; border-radius: 5px; background: linear-gradient(90deg, hsl(150 40% 88%), hsl(146 56% 58%)); }
+.dm-card { position: absolute; left: 12px; bottom: 12px; width: 270px; padding: 14px 16px; border-radius: 13px; background: #fff; box-shadow: 0 8px 24px rgba(20,60,40,.2); cursor: default; }
+.dm-card b { font-size: 17px; font-weight: 800; } .dm-card small { margin-left: 6px; font-size: 13px; color: var(--sub); }
+.dm-card dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 10px 0; } .dm-card dt { font-size: 12px; color: var(--sub); } .dm-card dd { font-size: 16px; font-weight: 800; color: var(--main-dark); }
+.dm-card p { display: flex; gap: 14px; } .dm-card a { font-size: 13px; font-weight: 700; color: var(--main-dark); text-decoration: underline; text-underline-offset: 3px; }
+.dm-table .no { width: 52px; padding-right: 0; text-align: left; } .dm-table th:nth-child(2), .dm-table td:nth-child(2) { text-align: left; } .dm-table td:nth-child(2) small { display: block; font-size: 12px; color: var(--muted); }
+.dm-table tbody tr { cursor: pointer; } .dm-table tr.hot, .dm-table tr.sel { background: var(--main-pale); } .dm-table tr.hot .no i { background: #111; }
+@media (max-width: 640px) { .dm-map { height: 460px; } .dm-card { width: auto; right: 12px; } }
+.dm-map .far { fill: #e4eae7; stroke: #c3cec8; stroke-width: 1; pointer-events: none; } .dm-map .mz .kr { font-size: 13px; font-weight: 700; } .dm-table .no i { width: 26px; }

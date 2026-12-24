@@ -74,7 +74,7 @@ function draw() {
       <div><dt>${l.kind === '전세' ? '보증금 이자 환산 (연 4.5% 예시)' : '월세'}</dt><dd>${NE.eqRent(l)}만</dd></div>
       <div><dt>관리비</dt><dd>${l.fee}만</dd></div>
       ${same ? `<div><dt class="dt-mode">이동수단 <select data-mode aria-label="이동수단">${Object.entries(NE.MODE).map(([key, v]) => `<option value="${key}"${m === key ? ' selected' : ''}>${v}</option>`).join('')}</select></dt><dd>${fr ? fr + '만' : '0원'}</dd></div>`
-        : `<div><dt>교통비</dt><dd class="ne-mute">내 회사 · 학교(${NE.W(p.place).n})와 다른 지역이라 빼고 계산했어요</dd></div>`}
+        : `<div><dt>교통비</dt><dd class="ne-mute">내 회사 · 학교(${NE.W(p.place).n})에서 40km보다 멀어서 빼고 계산했어요</dd></div>`}
       <div class="sum"><dt>한 달 합계</dt><dd>${total}만</dd></div>
     </dl>
     <p class="ne-note">${same ? `${NE.W(p.place).n}까지 ${m === 'car' ? '자차 (유류비 · 주차비 예시)' : m === 'walk' ? '자전거 · 도보' : '대중교통 (정기권 예시)'} 기준 · 편도 약 ${NE.trip(l, p, m)}분 · ` : ''}${d ? `같은 동 월세 중간값 ${d.m.monthly}만` : ''}${same ? ' · 이동수단은 내 생활 프로필에 저장돼서 다른 화면에도 같이 쓰여요' : ''}</p>
@@ -118,7 +118,7 @@ function draw() {
       <div><span class="ne-bd warn">제휴</span><h3>이사 · 입주청소 견적 한 번에</h3><p>${l.type} 기준 이사 · 청소 업체 3곳의 견적을 무료로 비교해요.</p><button class="ne-btn" data-partner="move">무료 견적 받기</button></div>
     </div></section>
 
-  <div class="dt-end"><a class="ne-btn" href="${URLS.result}?dong=${encodeURIComponent(d ? d.id : '')}">이 동네 자취생활 미리보기 →</a><a class="ne-btn" href="${URLS.listing}?q=${encodeURIComponent(l.dong)}">근처 비슷한 매물 →</a>${same ? `<a class="ne-btn" href="${URLS.cvalue}">가성비 동네로 비교 →</a>` : ''}</div>`;
+  <div class="dt-end"><a class="ne-btn" href="${URLS.result}?dong=${encodeURIComponent(d ? d.id : '')}">이 동네 자취생활 미리보기 →</a><a class="ne-btn" href="${URLS.listing}?sido=${encodeURIComponent(l.sido)}&gu=${encodeURIComponent(l.gu)}&dong=${encodeURIComponent(NE.NO_MAP[l.dong] || l.dong)}">근처 비슷한 매물 →</a>${same ? `<a class="ne-btn" href="${URLS.cvalue}">가성비 동네로 비교 →</a>` : ''}</div>`;
 }
 
 box.addEventListener('click', e => {

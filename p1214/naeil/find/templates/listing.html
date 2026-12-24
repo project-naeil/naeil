@@ -7,7 +7,7 @@
   주소 : /find/listing/  (?q=신림동 처럼 동네 이름을 넘기면 그 동네 매물만)       함수 : find/views.py 의 listing()
   [수정 2026-12-24] PDF '지도와 매물 목록' 화면으로 바꿈
     · 왼쪽 : 검색 · 조건 4개(지역 / 전월세 / 매물 형식 / 비용) · 안전점수순 목록 → 누르면 상세(/find/listing/3/)
-    · 오른쪽 : 서울 구별 매물 수 → 구 → 동 → 가격 핀 (경계 : static/json/seoul_map.json)
+    · 오른쪽 : 전국 시·도별 매물 수 → 시·군·구 → 동 → 가격 핀 (경계 : static/json/korea_*.json · dong/)
   카카오맵 : .env 의 KAKAO_MAP_KEY 가 있으면 '거리 지도' 버튼이 생김 (없어도 경계 지도는 동작)
   CSS  : static/css/naeil.css      JS : static/js/data.js → naeil.js → listing.js
   ★ 빈 칸(id="...")만 있고 내용은 JS 가 그려 넣어요 → id 이름을 바꾸면 listing.js 의 $('○○') 도 같이 바꾸기
@@ -39,7 +39,7 @@
     </div>
   </aside>
 
-  <!-- ② 오른쪽 : 서울 경계 지도 (구 → 동 → 매물) -->
+  <!-- ② 오른쪽 : 전국 경계 지도 (시·도 → 시·군·구 → 동 → 매물) -->
   <div class="lp-map" id="lsMap">
     <svg id="lsSvg" aria-hidden="true"><g id="lsG"></g></svg>
     <div class="mlabels" id="lsLabels"></div>
@@ -59,6 +59,7 @@
 {% if KAKAO_MAP_KEY %}<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ KAKAO_MAP_KEY }}&autoload=false"></script>{% endif %}
 <script>window.LS_Q = "{{ q|escapejs }}";</script>   {# 메인 검색 · 테스트 결과에서 넘어온 동네 이름 #}
 <script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 #}
 <script src="{% static 'js/places.js' %}"></script>  {# 학교 · 회사 이름 목록 #}
 <script src="{% static 'js/naeil.js' %}"></script>   {# 매물 예시 · 출근 시간 · 교통비 · 등기 점수 계산 #}
 <script src="{% static 'js/suggest.js' %}"></script>  {# 구 · 동 자동완성 #}
