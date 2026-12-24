@@ -2,13 +2,15 @@
 {% load static %}
 {% comment %}
 =====================================================================
- commute/templates/commute_value.html : 🚇 출퇴근 · 통학 > 가성비 동네 · 함수 commute/views.py 의 value()  [추가 2026-12]
+ commute/templates/commute_value.html : 🧭 생활맞춤 > 가성비 비교 · 함수 commute/views.py 의 value()  [추가 2026-12]
    #cmBox 안 내용은 static/js/commute.js 가 그림 (data-page="value")
 =====================================================================
 {% endcomment %}
-{% block tab_title %}가성비 동네{% endblock %}
-{% block page_title %}가성비 동네{% endblock %}
+{% block tab_title %}가성비 비교{% endblock %}
+{% block page_title %}가성비 비교{% endblock %}
 {% block page_desc %}같은 돈으로 더 만족스럽게 살 수 있는 동네를 찾아요.{% endblock %}
+{% block top_class %}has-photo life{% endblock %}
+{% block sub_tabs %}{% include 'commute_steps.html' with step=3 %}{% endblock %}
 {% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
 
 {% block sub_content %}

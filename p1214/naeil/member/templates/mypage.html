@@ -51,13 +51,13 @@
 (() => {
   const box = document.getElementById('myLife'); if (!box || !window.NE) return;
   const st = Store.get(), NE = window.NE, done = Object.values(st.checks).filter(Boolean).length;
-  const { p: prof, sample } = NE.profile(), p = sample ? null : prof;   // 테스트 답 + 기준점 찾기에서 고친 값
+  const { p: prof, sample } = NE.profile(), p = sample ? null : prof;   // 테스트 답 + 기준점 설정에서 고친 값
   box.innerHTML = `<section class="ne-card"><h2>나의 생활 프로필</h2>${p ? `<dl class="ne-rows">
       <div><dt>구분</dt><dd>${NE.WHO[p.who]}</dd></div><div><dt>${p.who === 'student' ? '학교' : '회사'}</dt><dd>${NE.W(p.place).n} ${p.time}</dd></div><div><dt>수단</dt><dd>${NE.MODE[p.mode]}</dd></div>
       <div><dt>늦은 귀가</dt><dd>${{ 0: '거의 없음', 1: '주 1~2회', 3: '주 3회 이상' }[p.late]}</dd></div>
       ${p.code ? `<div><dt>동네 MBTI</dt><dd>${p.code} ${NE.nameOf(p.code)}</dd></div>` : ''}</dl>
       <div class="ws-btns" style="margin-top:12px"><a class="ne-btn" href="${URLS.result}">결과 다시 보기</a><a class="ne-btn" href="${URLS.cbase}">기준점 바꾸기</a><a class="ne-btn" href="${URLS.match}">테스트 다시 하기</a></div>`
-    : `<p class="ne-mute">아직 동네궁합테스트나 기준점 찾기를 하지 않았어요.</p><a class="ne-btn main" style="margin-top:12px" href="${URLS.match}">테스트 하러 가기</a>`}</section>
+    : `<p class="ne-mute">아직 동네궁합테스트나 기준점 설정를 하지 않았어요.</p><a class="ne-btn main" style="margin-top:12px" href="${URLS.match}">테스트 하러 가기</a>`}</section>
     <section class="ne-card"><h2>찜 목록 · 체크 기록</h2><dl class="ne-rows">
       <div><dt>찜한 매물</dt><dd><a href="${URLS.likes}">${st.likes.length}개</a></dd></div>
       <div><dt>비교함</dt><dd><a href="${URLS.compare}">${st.cmp.length}개</a></dd></div>

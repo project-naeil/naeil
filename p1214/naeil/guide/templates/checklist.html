@@ -5,9 +5,10 @@
  guide/templates/checklist.html : 📘 자취 가이드 > 계약·입주 체크 · 함수 guide/views.py 의 checklist()  [추가 2026-12]
 =====================================================================
 {% endcomment %}
-{% block tab_title %}계약·입주 체크{% endblock %}
-{% block page_title %}계약·입주 체크{% endblock %}
-{% block page_desc %}집 보기 전부터 입주 당일까지 단계별로 확인하세요. 체크한 내용은 이 브라우저에 남아요.{% endblock %}
+{% block tab_title %}자취 가이드{% endblock %}
+{% block page_title %}자취 가이드{% endblock %}
+{% block page_desc %}지금 내가 해야 할 일과 놓치기 쉬운 정보를 한 곳에서 확인하세요.{% endblock %}
+{% block top_class %}has-photo guide{% endblock %}
 {% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
 
 {% block sub_content %}
@@ -16,4 +17,5 @@
 
 {% block sub_js %}
 <script src="{% static 'js/guide.js' %}"></script>
+<script src="{% static 'js/partner.js' %}"></script>   {# 제휴 · 유료 안내 창 #}
 {% endblock %}

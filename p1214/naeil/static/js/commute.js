@@ -1,16 +1,16 @@
 /* =====================================================================
-   내일의 집 - [🚇 출퇴근 · 통학] static/js/commute.js  [추가 2026-12]
+   내일의 집 - [🧭 생활맞춤] static/js/commute.js  [추가 2026-12 · 수정 2026-12-24 이름 '출퇴근 · 통학' → '생활맞춤']
    ---------------------------------------------------------------------
    commute/templates/commute_○○.html 의 <div id="cmBox" data-page="○○"> 를 채움
-     base  기준점 찾기 : 직장인 · 대학생 탭 → 회사 · 학교 고르기 → 출근 시각 · 수단 · 야근 · 재택 (+ 월 실수령액, 저장 안 함)
-     dong  통근 동네   : 30 · 45 · 60분 범위 그림 + 동네 표(시간 · 막차 여유 / 귀갓길 · 월세 · 주거비 비율 · 점수) + 한 줄 분석
-     value 가성비 동네 : 한 달 예산 슬라이더 · 원룸 / 오피스텔 → 비용 대비 만족도 그래프 + 예산 안 TOP 3
-     near  근처 매물   : 30 · 45 · 60분 · 월세 50만 이하 · 방 유형 · (대학생) 단기 계약 → 매물 카드 → 매물 상세
+     base  1 기준점 설정 : 직장인 · 대학생 · 그 외 → 위치(목록 · 주소 검색) → 이동수단 · 생활 (+ 월 실수령액, 저장 안 함)
+     dong  2 통근 동네   : 왼쪽 '나의 이동 조건' + 오른쪽 추천 요약 3개 · 시간과 비용 표 · 월 비용 막대 · 범위 그림
+     value 3 가성비 비교 : 한 달 예산 슬라이더 · 원룸 / 오피스텔 → 비용 대비 만족도 그래프 + 예산 안 TOP 3
+     near  4 근처 매물   : 30 · 45 · 60분 · 월세 50만 이하 · 방 유형 · (대학생) 단기 계약 → 매물 카드 → 매물 상세
    생활 프로필은 static/js/naeil.js 의 NE.profile() / NE.setLife() (Store 의 prof 에 저장)
    ※ data.js → naeil.js 다음에 불러와야 함
    ★ 수정 포인트
      - 통근 동네 범위 (분)            : MAX_MIN
-     - 표에 보여 줄 동네 수           : ROWS
+     - 표에 처음 보여 줄 동네 수       : ROWS
      - 오피스텔 월세 차이 (만원, 예시) : OFFICE_PLUS
      - 관리비 (만원, 예시)             : naeil.js 의 scoreOf 안 '+ 7'
 ===================================================================== */
@@ -19,13 +19,14 @@ if (!window.NE) return;
 const NE = window.NE, { esc } = window.DR, box = document.getElementById('cmBox');
 if (!box) return;
 const page = box.dataset.page;
-const MAX_MIN = 60, ROWS = 15, OFFICE_PLUS = 12;
+const MAX_MIN = 60, ROWS = 8, OFFICE_PLUS = 12;
 const inc = +(new URLSearchParams(location.search).get('inc') || 0);   // 월 실수령액 (주소로만 받음, 저장 안 함)
-const S = { q: '', nmin: 45, cheap: false, type: '전체', short: false, vb: 70, vt: '원룸' };
-const LATE = { 0: '거의 없음', 1: '주 1~2회', 3: '주 3회 이상' };
+const S = { q: '', nmin: 45, cheap: false, type: '전체', short: false, vb: 70, vt: '원룸', rows: ROWS, cards: 20 };
+const enc = encodeURIComponent;
+const mapLink = d => NE.sidoOf(d) === '서울' ? `${URLS.listing}?gu=${enc(d.gu)}&dong=${enc(d.dong)}` : `${URLS.listing}?q=${enc(d.dong)}`;
 
 /* ---------- 공통 ---------- */
-const whoTabs = p => `<div class="ne-tabs cm-who" role="group" aria-label="직장인 · 대학생">${Object.entries(NE.WHO).map(([k, v]) => `<button class="ne-chip" data-who="${k}" aria-pressed="${p.who === k}">${v}</button>`).join('')}</div>`;
+const whoTabs = p => `<div class="ne-tabs cm-who" role="group" aria-label="생활 유형">${Object.entries(NE.WHO).map(([k, v]) => `<button class="ne-chip" data-who="${k}" aria-pressed="${p.who === k}">${v}</button>`).join('')}</div>`;
 const sampleNote = sample => sample ? `<p class="cm-sample">아직 기준점을 고르지 않아서 예시 프로필(강남 출근 직장인)로 보여 드려요 · <a href="${URLS.cbase}">기준점 고르기</a></p>` : '';
 const profBar = p => `<p class="ne-note cm-prof">${NE.profLine(p)} · <a href="${URLS.cbase}">기준 바꾸기</a></p>`;
 // 기준점 지역의 동네 + 생활만족도 (60분 안만)
@@ -39,78 +40,98 @@ const nightTxt = (x, p) => p.who === 'student'
 const dongLink = d => `<a href="${URLS.result}?dong=${encodeURIComponent(d.id)}">${esc(d.dong)}</a>`;
 
 /* =====================================================================
-   1. 기준점 찾기
+   1. 기준점 설정
 ===================================================================== */
+const spot = p => p.who === 'student' ? '학교' : p.who === 'etc' ? '자주 가는 곳' : '회사';
+const chip = (k, v, n, on) => `<button class="ne-chip" data-life="${k}" data-v="${v}" aria-pressed="${on}">${n}</button>`;
+const modeSel = p => `<select data-lifesel="mode" aria-label="이동수단">${Object.entries(NE.MODE).map(([k, v]) => `<option value="${k}"${p.mode === k ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
 function base() {
-  const { p, sample } = NE.profile(), st = p.who === 'student', q = S.q.trim();
-  const ps = NE.PLACES.filter(w => w.type === p.who && (!q || w.n.includes(q) || w.sido.includes(q)));
-  const LIFE = [
-    ['time', st ? '첫 수업' : '출근 시각', [['08:00', '오전 8시'], ['09:00', '오전 9시'], ['10:00', '오전 10시']]],
-    ['mode', '수단', Object.entries(NE.MODE)],
-    ['late', st ? '수업 · 알바로 밤 10시 넘어 귀가' : '야근으로 밤 10시 넘어 퇴근', [['0', '거의 없음'], ['1', '주 1~2회'], ['3', '주 3회 이상']]],
-    ['remote', st ? '온라인 수업' : '재택근무', [[0, '없음'], [2, '주 1~2일'], [3, '주 3일 이상']]],
-  ];
-  return `${whoTabs(p)}${sampleNote(sample)}
-  <section class="ne-card"><h2>${st ? '학교 고르기' : '회사 위치 고르기'}</h2>
-    <label class="cm-search">${st ? '대학 이름 검색' : '업무지구 검색'}<input type="search" id="cmQ" value="${esc(S.q)}" placeholder="${st ? '예 : 부산대' : '예 : 판교'}"></label>
-    <div class="ne-tabs" style="margin-top:14px">${ps.length ? ps.map(w => `<button class="ne-chip" data-place="${w.id}" aria-pressed="${p.place === w.id}">${w.n} <small class="ne-mute">${w.sido}</small></button>`).join('')
-      : '<span class="ne-mute">찾는 곳이 없어요. 실제 서비스에서는 카카오맵 주소 검색으로 어디든 고를 수 있어요.</span>'}</div>
-  </section>
-  <section class="ne-card"><h2>${st ? '수업 · 생활' : '출퇴근 · 생활'}</h2>
-    <div class="cm-life">${LIFE.map(([k, t, os]) => `<div><b>${t}</b><div class="ne-tabs">${os.map(([v, n]) => `<button class="ne-chip" data-life="${k}" data-v="${v}" aria-pressed="${String(p[k]) === String(v)}">${n}</button>`).join('')}</div></div>`).join('')}
-      ${st ? '' : `<label class="cm-search">월 실수령액 (선택, 만원)<input type="number" id="cmInc" min="0" step="10" value="${inc || ''}" placeholder="예 : 260"><small class="ne-mute">통근 동네의 주거비 비율 계산에만 쓰고 저장하지 않아요</small></label>`}
-    </div>
-  </section>
-  <div class="cm-btns"><a class="ne-btn main" id="cmGoDong" href="${URLS.cdong}${inc ? '?inc=' + inc : ''}">통근 동네 보기</a><a class="ne-btn" href="${URLS.cvalue}">가성비 동네</a><a class="ne-btn" href="${URLS.cnear}">근처 매물</a></div>`;
+  const { p, sample } = NE.profile(), st = p.who === 'student', q = S.q.trim(), pl = NE.W(p.place);
+  const ps = NE.placesOf(p.who).filter(w => !q || w.n.includes(q) || w.sido.includes(q));
+  const step = (n, t, body) => `<section class="ne-card cm-step"><h2><i>${n}</i>${t}</h2>${body}</section>`;
+  const life = (t, k, os) => `<div><b>${t}</b><div class="ne-tabs">${os.map(([v, n]) => chip(k, v, n, String(p[k]) === String(v))).join('')}</div></div>`;
+  return `${step(1, '누구의 하루에 맞출까요?', whoTabs(p))}
+  ${step(2, `${spot(p)} 위치`, `
+    <div class="cm-addr"><label class="cm-search">${st ? '학교' : p.who === 'etc' ? '장소' : '업무지구'} 이름<input type="search" id="cmQ" value="${esc(S.q)}" placeholder="${st ? '예 : 부산대' : '예 : 판교'}"></label><button class="ne-btn" data-addr>주소로 찾기</button></div>
+    <p class="cm-msg" id="cmMsg" role="status">${p.place === 'custom' ? `<b>${esc(pl.n)}</b>으로 정했어요. 거리는 동네 중심을 기준으로 추정해요.` : ''}</p>
+    <p class="cm-cap">자주 찾는 ${st ? '학교' : p.who === 'etc' ? '장소' : '업무지구'}</p>
+    <div class="ne-tabs">${ps.length ? ps.map(w => `<button class="ne-chip" data-place="${w.id}" aria-pressed="${p.place === w.id}">${w.n} <small>${w.sido}</small></button>`).join('') : '<span class="ne-mute">찾는 곳이 목록에 없어요. 주소로 찾기를 눌러 보세요.</span>'}</div>`)}
+  ${step(3, '이동수단 · 생활', `<div class="cm-life">
+      <div><b>이동수단</b>${modeSel(p)}</div>
+      ${life(st ? '첫 수업 시각' : p.who === 'etc' ? '도착 시각' : '출근 시각', 'time', [['08:00', '오전 8시'], ['09:00', '오전 9시'], ['10:00', '오전 10시']])}
+      ${life(st ? '수업 · 알바로 밤 10시 넘어 귀가' : p.who === 'etc' ? '밤 10시 넘어 귀가' : '야근으로 밤 10시 넘어 퇴근', 'late', [['0', '거의 없음'], ['1', '주 1~2회'], ['3', '주 3회 이상']])}
+      ${life(st ? '온라인 수업' : p.who === 'etc' ? '집에 있는 날' : '재택근무', 'remote', [[0, '없음'], [2, '주 1~2일'], [3, '주 3일 이상']])}
+      ${p.who !== 'worker' ? '' : `<label class="cm-search">월 실수령액 (선택, 만원)<input type="number" id="cmInc" min="0" step="10" value="${inc || ''}" placeholder="예 : 260"><small>통근 동네의 주거비 비율 계산에만 쓰고 저장하지 않아요</small></label>`}
+    </div>`)}
+  <section class="cm-next"><div><h2>${esc(pl.n)}까지 ${NE.MODE[p.mode]} 기준으로 동네를 찾아요</h2><p>${sample ? '아직 고르지 않아서 예시 조건이 들어 있어요. ' : ''}여기서 정한 내용은 맞춤매물 · 매물 상세 · 동네궁합테스트 결과에도 그대로 쓰여요</p></div>
+    <a class="ne-btn main big" id="cmGoDong" href="${URLS.cdong}${inc ? '?inc=' + inc : ''}">다음 : ${NE.goWord(p)} 시간 안 동네 보기</a></section>`;
+}
+// 주소로 찾기 : 카카오 우편번호 서비스 (키 없이 무료) → 동네 중심 좌표로 추정 (지금은 서울만)
+function findAddr() {
+  const say = t => { const m = document.getElementById('cmMsg'); if (m) m.textContent = t; };
+  const run = () => new daum.Postcode({ oncomplete: r => {
+    if (!/^서울/.test(r.sido)) return say('아직 서울 주소만 정할 수 있어요. 다른 지역은 아래 목록에서 골라 주세요.');
+    const c = window.DR.DONGS.filter(d => d.gu === r.sigungu && NE.sidoOf(d) === '서울'), key = (r.hname || r.bname || '').replace(/[0-9·.\s]|동$/g, '');
+    const d = c.find(x => x.dong === r.hname) || c.find(x => key && x.dong.replace(/[0-9·.\s]|동$/g, '') === key), g = NE.GU_C[r.sigungu];
+    if (!d && !g) return say('이 주소의 위치를 찾지 못했어요. 목록에서 가까운 곳을 골라 주세요.');
+    const at = d ? NE.coordOf(d) : { lat: g[0], lng: g[1] };
+    NE.setLife('custom', { id: 'custom', type: '', sido: '서울', n: r.buildingName || `${r.sigungu} ${r.bname || ''}`.trim(), addr: `${r.zonecode} · ${r.roadAddress || r.address}`, lat: at.lat, lng: at.lng });
+    NE.setLife('place', 'custom'); draw();
+  } }).open();
+  if (window.daum && daum.Postcode) return run();
+  const s = document.createElement('script'); s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+  s.onload = run; s.onerror = () => say('주소 검색을 불러오지 못했어요. 인터넷 연결을 확인하거나 목록에서 골라 주세요.'); document.head.appendChild(s);
 }
 
 /* =====================================================================
-   2. 통근 동네
+   2. 통근 동네 : 나의 이동 조건 + 추천 동네 · 비용 비교
 ===================================================================== */
+const before = (t, m) => { const [h, mi] = t.split(':').map(Number), v = (h * 60 + mi - m + 1440) % 1440; return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; };
+function form(p) {
+  const pl = NE.W(p.place), sel = (k, os) => `<select name="${k}">${os.map(([v, t]) => `<option value="${v}"${String(p[k]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  return `<form class="ne-card cm-form" id="cmForm"><h2>나의 이동 조건</h2>
+    <div class="cm-seg" role="group" aria-label="생활 유형">${['student', 'worker', 'etc'].map(k => `<button type="button" data-who="${k}" aria-pressed="${p.who === k}">${NE.WHO[k]}</button>`).join('')}</div>
+    <label>${spot(p)} 위치<select name="place">${p.place === 'custom' ? `<option value="custom" selected>${esc(pl.n)}</option>` : ''}${NE.placesOf(p.who).map(w => `<option value="${w.id}"${p.place === w.id ? ' selected' : ''}>${w.n} (${w.sido})</option>`).join('')}</select></label>
+    <button type="button" class="ne-link" data-addr>목록에 없으면 주소 검색</button><p class="cm-msg" id="cmMsg" role="status">${p.place === 'custom' ? esc(pl.addr || '') : ''}</p>
+    <label>이동수단${sel('mode', Object.entries(NE.MODE))}</label>
+    <div class="cm-pair"><label>도착 시각<input type="time" name="time" value="${p.time}" step="600" required></label><label>편도 최대${sel('maxT', [[30, '30분'], [45, '45분'], [60, '60분']])}</label></div>
+    <label>월 주거 · 교통 예산 (만원)<input type="number" name="budget" min="20" max="300" step="1" value="${p.budget}" required></label>
+    <button class="ne-btn main">맞춤 동네 분석하기</button>
+    <p class="ne-note">등록한 이동 조건은 매물 상세와 궁합테스트에도 적용돼요.</p></form>`;
+}
 function dong() {
   const { p, sample } = NE.profile(), st = p.who === 'student', pl = NE.W(p.place), go = NE.goWord(p);
-  const all = rowsOf(p).sort((a, b) => b.tot - a.tot), rows = all.slice(0, ROWS), n = all.length;
-  if (!n) return `${whoTabs(p)}${profBar(p)}<div class="ne-card ne-empty"><p>${go} ${MAX_MIN}분 안에 동네가 없어요. 다른 기준점을 골라 보세요.</p><a class="ne-btn main" href="${URLS.cbase}">기준점 바꾸기</a></div>`;
-  // 한 줄 분석 : 시간과 월세의 기울기 (10분 늘 때 월세 변화)
-  const mt = all.reduce((a, x) => a + x.t, 0) / n, mr = all.reduce((a, x) => a + x.d.m.monthly, 0) / n;
-  const cov = all.reduce((a, x) => a + (x.t - mt) * (x.d.m.monthly - mr), 0), vt = all.reduce((a, x) => a + (x.t - mt) ** 2, 0), slope = vt ? cov / vt * 10 : 0;
-  const fast = [...all].sort((a, b) => a.t - b.t)[0], cheap = [...all].sort((a, b) => a.d.m.monthly - b.d.m.monthly)[0];
+  const all = rowsOf(p).filter(x => x.t <= p.maxT && x.cost <= p.budget).sort((a, b) => b.tot - a.tot), n = all.length, rows = all.slice(0, S.rows);
+  const cond = `${NE.MODE[p.mode]} · ${p.time} 도착 · 편도 ${p.maxT}분 이내 · 월 ${p.budget}만원 이내`;
+  if (!n) return `<div class="cm-dash">${form(p)}<div class="ne-card ne-empty"><h2>조건에 맞는 동네가 없어요</h2><p>${cond}<br>편도 시간이나 예산을 조금 올려 보세요.</p></div></div>`;
+  const fast = [...all].sort((a, b) => a.t - b.t)[0], cheap = [...all].sort((a, b) => a.cost - b.cost)[0], best = all[0], useInc = inc && p.who === 'worker';
+  const top5 = all.slice(0, 5), full = Math.max(...top5.map(x => x.cost)) * 1.12, seg = (v, c) => `<i class="${c}" style="width:${(v / full * 100).toFixed(1)}%"></i>`;
   // 범위 그림 : 가운데 = 기준점, 원 = 30 · 45 · 60분, 점 = 동네 (방향은 실제 방향, 거리는 시간)
-  const R = 96, cx = 120, cy = 110, top3 = rows.slice(0, 3).map(x => x.d.id);
+  const R = 96, cx = 120, cy = 108, all60 = rowsOf(p), ok = new Set(all.map(x => x.d.id));
   const pos = x => { const c = NE.coordOf(x.d), dx = (c.lng - pl.lng) * 88, dy = (c.lat - pl.lat) * 111, dist = Math.hypot(dx, dy) || 1, rr = Math.min(x.t, MAX_MIN) / MAX_MIN * R; return [cx + dx / dist * rr, cy - dy / dist * rr]; };
-  const dots = all.filter(x => !top3.includes(x.d.id)).map(x => {
-    const [X, Y] = pos(x), col = x.tot >= 70 ? 'var(--ok)' : x.tot >= 55 ? '#e7a100' : '#b8c2bd';
-    return `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="2.6" fill="${col}" opacity=".8"><title>${esc(x.d.dong)} ${x.t}분 · ${x.tot}점</title></circle>`;
-  }).join('');
-  // 상위 3곳 : 위에 크게 + 이름표 (겹치면 아래로 비켜서, 선으로 연결)
-  const lab = [], tops = rows.slice(0, 3).map((x, i) => {
-    const [X, Y] = pos(x); let lx = Math.min(X + 10, 190), ly = Y - 8;
-    while (lab.some(([a, b]) => Math.abs(a - lx) < 55 && Math.abs(b - ly) < 13)) ly += 13;
-    lab.push([lx, ly]);
-    return `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="5" fill="var(--main)" stroke="#fff" stroke-width="1.5"><title>${esc(x.d.dong)} ${x.t}분 · ${x.tot}점</title></circle><line x1="${X.toFixed(1)}" y1="${Y.toFixed(1)}" x2="${lx - 1}" y2="${ly - 3}" stroke="#111" stroke-width=".7"/><text x="${lx}" y="${ly}" font-size="10" font-weight="800" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="3">${i + 1}. ${esc(x.d.dong)}</text>`;
-  }).join('');
-  return `${whoTabs(p)}${sampleNote(sample)}${profBar(p)}
-  <div class="cm-two">
-    <section class="ne-card"><h2>${esc(pl.n)} 기준 ${go} 범위</h2>
-      <svg viewBox="0 0 240 220" class="cm-ring" role="img" aria-label="${esc(pl.n)}을 가운데 두고 30분, 45분, 60분 범위와 동네 점">
-        <circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef7f1" stroke="#d6e6dc"/><circle cx="${cx}" cy="${cy}" r="${R * .75}" fill="none" stroke="#cfdcd4" stroke-dasharray="3 3"/><circle cx="${cx}" cy="${cy}" r="${R * .5}" fill="none" stroke="#cfdcd4" stroke-dasharray="3 3"/>
-        ${[[.5, '30분'], [.75, '45분'], [1, '60분']].map(([k, t]) => `<text x="${cx}" y="${cy - R * k + 12}" text-anchor="middle" font-size="9" fill="#8a948f">${t}</text>`).join('')}
-        ${dots}<circle cx="${cx}" cy="${cy}" r="6" fill="#111"/>${tops}</svg>
-      <p class="ne-note">가운데 = ${esc(pl.n)} · 점 색 = 내 생활만족도 (초록 높음) · 이름은 상위 3곳 · 거리는 직선거리로 추정한 시간</p>
-    </section>
-    <section class="ne-card"><h2>${go} ${MAX_MIN}분 안 동네 ${n}곳 <small class="ne-mute">상위 ${rows.length}곳</small></h2>
-      <div class="ne-scroll"><table class="ws-table cm-table"><thead><tr><th>동네</th><th>${go}</th><th>${st ? '밤 11시 귀갓길' : '22시 퇴근 막차'}</th><th>월세</th>${inc && !st ? '<th>주거비</th>' : ''}<th>점수</th></tr></thead>
-      <tbody>${rows.map(x => `<tr><td>${dongLink(x.d)} <small class="ne-mute">${x.d.gu}</small></td><td>${x.t}분</td><td>${nightTxt(x, p)}</td><td>${x.d.m.monthly}만</td>${inc && !st ? `<td>${Math.round(x.d.m.monthly / inc * 100)}%</td>` : ''}<td><b>${x.tot}</b></td></tr>`).join('')}</tbody></table></div>
-      <p class="ne-note">동네 이름을 누르면 자취생활 미리보기로 이동해요${inc && !st ? ` · 주거비 = 월세 ÷ 실수령액 ${inc}만` : ''}</p>
-    </section>
-  </div>
-  ${n > 1 ? `<section class="ne-card cm-insight"><b>${go}이 10분 늘면 월세는 평균 ${Math.abs(NE.r1(slope))}만 원 ${slope <= 0 ? '줄어요' : '늘어요'}</b>
-    <p class="ne-mute">${esc(pl.n)} 기준 ${n}곳으로 계산 · 가장 빠른 ${esc(fast.d.dong)}(${fast.t}분 · ${fast.d.m.monthly}만)${fast !== cheap ? `과 가장 싼 ${esc(cheap.d.dong)}(${cheap.t}분 · ${cheap.d.m.monthly}만)은 ${cheap.t - fast.t}분 차이에 월 ${fast.d.m.monthly - cheap.d.m.monthly}만 원 차이예요` : '이 가장 싼 동네이기도 해요'}</p></section>` : ''}
-  <div class="cm-btns"><a class="ne-btn main" href="${URLS.cvalue}">가성비로 비교</a><a class="ne-btn" href="${URLS.cnear}">근처 매물 보기</a></div>`;
+  const dots = all60.map(x => { const [a, b] = pos(x), on = ok.has(x.d.id); return `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${on ? 2.8 : 1.8}" fill="${on ? 'var(--main)' : '#c3ccc7'}"><title>${esc(x.d.dong)} ${x.t}분 · 월 ${x.cost}만</title></circle>`; }).join('');
+  // 시간과 월세의 기울기 (10분 늘 때 월세 변화)
+  const N = all60.length, mt = all60.reduce((a, x) => a + x.t, 0) / N, mr = all60.reduce((a, x) => a + x.rent, 0) / N;
+  const cov = all60.reduce((a, x) => a + (x.t - mt) * (x.rent - mr), 0), vt = all60.reduce((a, x) => a + (x.t - mt) ** 2, 0), slope = vt ? cov / vt * 10 : 0;
+  return `${sampleNote(sample)}<div class="cm-dash">${form(p)}<div class="cm-out">
+    <section class="ne-card"><div class="dt-h"><h2>${esc(pl.n)} 기준 추천 동네</h2><span class="ne-bd ok">조건 충족 ${n}곳</span></div><p class="ne-mute">${cond}</p>
+      <div class="cm-three"><div><span>가장 빠른 동네</span><b>${esc(fast.d.dong)} ${fast.t}분</b></div><div><span>가장 저렴한 동네</span><b>${esc(cheap.d.dong)} ${cheap.cost}만</b></div><div class="best"><span>추천 만족도</span><b>${esc(best.d.dong)} ${best.tot}점</b></div></div></section>
+    <section class="ne-card"><div class="dt-h"><h2>시간과 비용 함께 비교</h2><span class="ne-mute">월 주거비 + 교통비</span></div>
+      <div class="ne-scroll"><table class="ws-table cm-table"><thead><tr><th>동네</th><th>편도</th><th>출발 시각</th><th>월 예상비용</th>${useInc ? '<th>주거비 비율</th>' : ''}<th>${st ? '밤 귀갓길' : '22시 뒤 막차'}</th><th>생활점수</th><th>매물</th></tr></thead>
+      <tbody>${rows.map(x => `<tr><td>${dongLink(x.d)}<small>${x.d.gu}</small></td><td>${x.t}분</td><td>약 ${before(p.time, x.t)}</td><td><b class="c-ok">${x.cost}만</b></td>${useInc ? `<td>${Math.round((x.rent + x.fee) / inc * 100)}%</td>` : ''}<td>${nightTxt(x, p)}</td><td>${x.tot}점</td><td><a class="cm-go" href="${mapLink(x.d)}">보기</a></td></tr>`).join('')}</tbody></table></div>
+      ${n > rows.length ? `<button class="ne-btn cm-more" data-rows>동네 더 보기 (${rows.length} / ${n})</button>` : ''}</section>
+    <section class="ne-card"><h2>월 예상 주거 · 교통비 구성</h2><p class="cm-legend"><span class="a">월세</span><span class="b">관리비</span><span class="c">교통비</span></p>
+      ${top5.map(x => `<div class="cm-bar"><span>${esc(x.d.dong)}</span><div title="월세 ${x.rent}만 · 관리비 ${x.fee}만 · 교통비 ${x.fare}만">${seg(x.rent, 'a')}${seg(x.fee, 'b')}${seg(x.fare, 'c')}</div><b>${x.cost}만</b></div>`).join('')}
+      <p class="ne-note">직선거리를 이용한 예시 추정치예요. 실제 길찾기 · 교통 상황은 반영하지 않아요. 월세는 동네 중간값, 관리비는 7만원으로 계산해요.</p></section>
+    <section class="ne-card cm-range-card"><svg viewBox="0 0 240 216" role="img" aria-label="${esc(pl.n)}을 가운데 두고 30분, 45분, 60분 범위 안 동네"><circle cx="${cx}" cy="${cy}" r="${R}" fill="#f1f8f4"/><circle cx="${cx}" cy="${cy}" r="${R * .75}" fill="#e6f3ec"/><circle cx="${cx}" cy="${cy}" r="${R * .5}" fill="#d9ecdf"/>${dots}
+      ${[[.5, '30분'], [.75, '45분'], [1, '60분']].map(([k, t]) => `<text x="${cx}" y="${cy - R * k + 11}" text-anchor="middle" font-size="9" font-weight="700" fill="#4c5a53" paint-order="stroke" stroke="#fff" stroke-width="3">${t}</text>`).join('')}<circle cx="${cx}" cy="${cy}" r="6" fill="#111" stroke="#fff" stroke-width="2"/></svg>
+      <div><h2>${go}이 10분 늘면 월세는 평균 ${Math.abs(NE.r1(slope))}만원 ${slope <= 0 ? '줄어요' : '늘어요'}</h2><p class="ne-mute">${esc(pl.n)}에서 60분 안에 있는 ${N}곳을 비교했어요. 초록 점이 지금 조건에 맞는 동네예요.</p>
+      <div class="cm-btns"><a class="ne-btn main" href="${URLS.cvalue}">가성비로 비교하기</a><a class="ne-btn" href="${URLS.cnear}">근처 매물 보기</a></div></div></section>
+  </div></div>`;
 }
 
 /* =====================================================================
-   3. 가성비 동네
+   3. 가성비 비교
    가성비 지수 = (생활만족도 ÷ 한 달 비용) ÷ 60분 안 동네 평균 × 100  → 100 = 평균, 120 = 같은 돈으로 20% 더 만족
 ===================================================================== */
 function value() {
@@ -154,7 +175,7 @@ function vbox() {
     ${top.length ? `<div class="ne-scroll"><table class="ws-table cm-table cm-rank"><thead><tr><th></th><th>동네</th><th>${go}</th><th>한 달</th><th>만족도</th><th>가성비</th></tr></thead><tbody>
       ${top.map((x, i) => `<tr><td>${i + 1}</td><td>${dongLink(x.d)} <small class="ne-mute">${x.d.gu} · ${Math.round(b - x.c)}만 남음</small></td><td>${x.t}분</td><td>${Math.round(x.c)}만</td><td>${x.tot}점</td><td><b class="c-${x.idx >= 100 ? 'ok' : 'warn'}">${x.idx}</b></td></tr>`).join('')}</tbody></table></div>
       ${pricey && pricey !== best ? `<p class="cm-sum"><b>${esc(best.d.dong)}</b>은(는) 예산 안에서 가장 비싼 ${esc(pricey.d.dong)}보다 한 달 ${Math.round(pricey.c - best.c)}만 원(1년 ${Math.round((pricey.c - best.c) * 12)}만 원) 덜 들고, 만족도는 ${best.tot >= pricey.tot ? (best.tot - pricey.tot) + '점 더 높아요' : (pricey.tot - best.tot) + '점만 낮아요'}.</p>` : ''}
-      <div class="cm-btns"><a class="ne-btn main" href="${URLS.listing}?q=${encodeURIComponent(best.d.dong)}">${esc(best.d.dong)} 매물 보기</a><span class="ne-note">동네 이름을 누르면 자취생활 미리보기로 이동해요</span></div>`
+      <div class="cm-btns"><a class="ne-btn main" href="${mapLink(best.d)}">${esc(best.d.dong)} 매물 보기</a><span class="ne-note">동네 이름을 누르면 자취생활 미리보기로 이동해요</span></div>`
       : '<p class="ne-mute">예산 안에 들어오는 동네가 없어요. 예산을 올려 보세요.</p>'}
     <p class="ne-note">가성비 지수 100 = ${R} ${go} ${MAX_MIN}분 안 동네 평균 · 120이면 같은 돈으로 20% 더 만족 · 만족도는 내 생활패턴 가중치 점수 · 한 달 비용 = 동네 월세 중간값 + 관리비 7만${plus ? ` + 오피스텔 차이 ${OFFICE_PLUS}만` : ''} + 교통비 (예시)</p>
   </section>`;
@@ -165,20 +186,22 @@ function vbox() {
 ===================================================================== */
 function near() {
   const { p, sample } = NE.profile(), st = p.who === 'student', go = NE.goWord(p), s = Store.get();
-  const ls = NE.LISTINGS.filter(l => NE.sameRegion(l, p) && NE.trip(l, p) <= S.nmin && (!S.cheap || (l.kind === '월세' && l.rent <= 50))
+  const src = NE.regionOf(p) === '서울' ? NE.allSeoul() : NE.LISTINGS;
+  const ls = src.filter(l => NE.sameRegion(l, p) && NE.trip(l, p) <= S.nmin && (!S.cheap || (l.kind === '월세' && l.rent <= 50))
     && (S.type === '전체' || l.type === S.type) && (!S.short || l.tags.includes('단기'))).sort((a, b) => NE.trip(a, p) - NE.trip(b, p));
   return `${whoTabs(p)}${sampleNote(sample)}${profBar(p)}
   <div class="ne-tabs">${[30, 45, 60].map(v => `<button class="ne-chip" data-nmin="${v}" aria-pressed="${S.nmin === v}">${v}분 안</button>`).join('')}
     <button class="ne-chip" data-cheap aria-pressed="${S.cheap}">월세 50만 이하</button>
-    ${['전체', '원룸', '오피스텔', '셰어하우스'].map(t => `<button class="ne-chip" data-ntype="${t}" aria-pressed="${S.type === t}">${t}</button>`).join('')}
+    ${['전체', '원룸', '투룸', '오피스텔', '빌라', '셰어하우스'].map(t => `<button class="ne-chip" data-ntype="${t}" aria-pressed="${S.type === t}">${t}</button>`).join('')}
     ${st ? `<button class="ne-chip" data-short aria-pressed="${S.short}">단기 계약 가능</button>` : ''}</div>
-  ${ls.length ? `<div class="ws-grid" style="margin-top:16px">${ls.map(l => {
+  <p class="cm-count">조건에 맞는 매물 <b>${ls.length.toLocaleString()}</b>건 · ${go} 시간이 짧은 순</p>
+  ${ls.length ? `<div class="ws-grid cm-cards">${ls.slice(0, S.cards).map(l => {
     const on = s.cmp.includes(l.id), g = NE.reg(l);
-    return `<section class="ne-card"><div class="dt-h"><h3><a href="${NE.detailUrl(l.id)}">${l.dong} ${l.type} · ${NE.price(l)}</a></h3><span class="ne-bd ${g.cls}">등기 ${g.s}점</span></div>
+    return `<section class="ne-card"><img src="${NE.photoOf(l)}" alt="" loading="lazy" width="666" height="372"><div class="dt-h"><h3><a href="${NE.detailUrl(l.id)}">${l.dong} ${l.type} · ${NE.price(l)}</a></h3><span class="ne-bd ${g.cls}">등기 ${g.s}점</span></div>
       <p class="ne-mute">${go} ${NE.trip(l, p)}분 · 한 달 약 ${Math.round(NE.lCost(l, p))}만 · ${l.st} 도보 ${l.walk}분${l.tags.length ? ' · ' + l.tags.map(NE.tagTxt).join(' · ') : ''}</p>
       <div class="ws-btns"><a class="ne-btn main" href="${NE.detailUrl(l.id)}">매물 보기</a><button class="ne-btn" data-add="${l.id}" aria-pressed="${on}">${on ? '담김' : '담기'}</button></div></section>`;
-  }).join('')}</div>` : '<div class="ne-card ne-empty" style="margin-top:16px"><p>조건에 맞는 매물이 없어요. 시간을 늘리거나 필터를 풀어 보세요.</p></div>'}
-  <p class="ne-note">예시 매물이에요 · 담기는 맞춤매물과 같은 찜 목록 > 비교함에 쌓여요</p>`;
+  }).join('')}</div>${ls.length > S.cards ? '<button class="ne-btn cm-more" data-cards>매물 더 보기</button>' : ''}` : '<div class="ne-card ne-empty"><p>조건에 맞는 매물이 없어요. 시간을 늘리거나 필터를 풀어 보세요.</p></div>'}
+  <p class="ne-note">예시 매물이고 사진은 방 유형별 AI 예시 이미지예요 · 담기는 맞춤매물과 같은 찜 목록 > 비교함에 쌓여요</p>`;
 }
 
 /* ---------- 그리기 · 이벤트 ---------- */
@@ -186,9 +209,12 @@ const PAGES = { base, dong, value, near };
 const draw = () => { box.innerHTML = (PAGES[page] || base)(); };
 
 box.addEventListener('click', e => {
-  const t = e.target.closest('[data-who],[data-place],[data-life],[data-vt],[data-nmin],[data-cheap],[data-ntype],[data-short],[data-add]');
+  const t = e.target.closest('[data-who],[data-place],[data-life],[data-vt],[data-nmin],[data-cheap],[data-ntype],[data-short],[data-add],[data-addr],[data-rows],[data-cards]');
   if (!t) return;
-  if (t.dataset.who) { NE.setLife('who', t.dataset.who); S.q = ''; }
+  if (t.hasAttribute('data-addr')) return findAddr();
+  if (t.hasAttribute('data-rows')) S.rows += 20;
+  else if (t.hasAttribute('data-cards')) S.cards += 20;
+  else if (t.dataset.who) { NE.setLife('who', t.dataset.who); S.q = ''; }
   else if (t.dataset.place) NE.setLife('place', t.dataset.place);
   else if (t.dataset.life) NE.setLife(t.dataset.life, t.dataset.life === 'remote' ? +t.dataset.v : t.dataset.v);
   else if (t.dataset.vt) S.vt = t.dataset.vt;
@@ -205,9 +231,17 @@ box.addEventListener('click', e => {
 });
 box.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'cmQ') { S.q = t.value; const pos = t.selectionStart; draw(); const n = document.getElementById('cmQ'); n.focus(); n.setSelectionRange(pos, pos); }
+  if (t.dataset.lifesel) { NE.setLife(t.dataset.lifesel, t.value); draw(); }
+  else if (t.id === 'cmQ') { S.q = t.value; const pos = t.selectionStart; draw(); const n = document.getElementById('cmQ'); n.focus(); n.setSelectionRange(pos, pos); }
   else if (t.id === 'cmInc') { const v = +t.value; document.getElementById('cmGoDong').href = URLS.cdong + (v > 0 ? '?inc=' + v : ''); }
   else if (t.id === 'cmVb') { S.vb = +t.value; document.getElementById('cmVbo').textContent = t.value + '만'; document.getElementById('cmV').innerHTML = vbox(); }
+});
+// 통근 동네 '맞춤 동네 분석하기'
+box.addEventListener('submit', e => {
+  e.preventDefault(); const f = new FormData(e.target);
+  ['place', 'mode', 'time'].forEach(k => NE.setLife(k, f.get(k))); ['maxT', 'budget'].forEach(k => NE.setLife(k, +f.get(k)));
+  S.rows = ROWS; draw();
+  const h = box.querySelector('.cm-out h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); if (innerWidth < 1000) h.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 });
 draw();
 })();

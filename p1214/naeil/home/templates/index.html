@@ -5,62 +5,37 @@
  home/templates/index.html : 메인 화면
    주소 : /      함수 : home/views.py 의 index()
    views 에서 받는 값 : notices (공지 3개) · faqs (자주묻는질문 3개)  → 맨 아래 소통창구 칸
-   섹션 순서 : 동네 슬라이드 배너(동네 하나씩 ‹ › → 동네 성적표) → 메인 서비스 3개 → 숫자 → 더 둘러보기 → 데이터 배너 → 소통창구
+   섹션 순서 : 메인 배너(조건 검색 → 맞춤매물) → 메인 서비스 3개 → 숫자 → 더 둘러보기 → 데이터 배너 → 소통창구
    [수정 2026-12] 디자인 · 순서는 그대로, 내용만 '전국 1인 20·30대 청년 자취 (직장인 · 대학생)' 기준으로 바꿈
-                  메인 서비스 2번 구별비교 → 출퇴근 · 통학 / 더 둘러보기 → 자취 가이드 · 커뮤니티 · 찜 목록
+                  메인 서비스 2번 구별비교 → 생활맞춤 / 더 둘러보기 → 자취 가이드 · 커뮤니티 · 찜 목록
    섹션 하나를 빼거나 순서를 바꾸려면 <section> ~ </section> 통째로 지우거나 옮기면 됨
    스타일 : static/css/main.css  /  숫자 · 막대 움직임 : static/js/main.js
 =====================================================================
 {% endcomment %}
-{% block body_class %}has-hero{% endblock %}
+{% block body_class %}home{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/main.css' %}" />{% endblock %}
 
 {% block content %}
-<!-- ================= HERO (동네 슬라이드 배너) =================
-     화면 하나 = 동네 하나. 동네 사진 위에 큰 동네 이름 · 설명만 나오고
-     오른쪽 아래 ‹ › · 키보드 ← → · 휴대폰 밀기로 다른 동네로 넘어감 (static/js/main.js '1')
-     큰 동네 이름을 누르면 그 동의 동네 성적표 (/compare/dong/view/?gu=&dong=)
-       data-gu · data-dong : 데이터(static/js/data.js)의 행정동 이름 그대로 (성수동 → 성수1가1동)
-       사진 : static/images/dong/○○.webp
-     ★ 동네 추가 : <article class="ds"> 한 덩어리 복사 → 이름 · 문구 · 사진 바꾸기 + 넘기기의 '04' 숫자 고치기 -->
-<section class="hero dslider" id="hero" aria-roledescription="carousel" aria-label="이 동네, 어때요?">
-    <article class="ds on" data-gu="종로구" data-dong="혜화동" aria-roledescription="slide" aria-label="1 / 4 혜화동">
-      <div class="ds-bg" style="background-image:url('{% static 'images/dong/hyehwa.webp' %}')"></div>
-      <div class="wrap ds-inner">
-        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=종로구&dong=혜화동">혜화동<i class="ds-arrow" aria-hidden="true">→</i></a>
-        <p class="ds-desc"><b>대학가 첫 자취, 걸어서 통학하는 동네</b>학교와 소극장 · 카페가 모여 있어 수업 끝나고도 걸어서 다닐 곳이 많아요. 4호선 혜화역이 가깝고, 큰길이 밝아 밤 귀갓길도 덜 불안해요.</p>
-      </div>
-    </article>
-    <article class="ds" data-gu="성동구" data-dong="성수1가1동" aria-roledescription="slide" aria-label="2 / 4 성수동">
-      <div class="ds-bg" style="background-image:url('{% static 'images/dong/seongsu.webp' %}')"></div>
-      <div class="wrap ds-inner">
-        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=성동구&dong=성수1가1동">성수동<i class="ds-arrow" aria-hidden="true">→</i></a>
-        <p class="ds-desc"><b>출근은 짧게, 퇴근 후엔 서울숲 산책</b>2호선 성수역과 수인분당선 서울숲역으로 강남 · 판교 출근이 편해요. 오피스텔이 많아 사회초년생 첫 독립으로 많이 찾는 동네예요.</p>
-      </div>
-    </article>
-    <article class="ds" data-gu="마포구" data-dong="연남동" aria-roledescription="slide" aria-label="3 / 4 연남동">
-      <div class="ds-bg" style="background-image:url('{% static 'images/dong/yeonnam.webp' %}')"></div>
-      <div class="wrap ds-inner">
-        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=마포구&dong=연남동">연남동<i class="ds-arrow" aria-hidden="true">→</i></a>
-        <p class="ds-desc"><b>대학가와 직장 사이, 혼자 살아도 심심하지 않은 동네</b>경의선숲길이 동네 한가운데를 지나고, 홍대입구역에서 2호선 · 공항철도 · 경의중앙선을 모두 탈 수 있어요. 학교에도 회사에도 가기 편해요.</p>
-      </div>
-    </article>
-    <article class="ds" data-gu="송파구" data-dong="잠실3동" aria-roledescription="slide" aria-label="4 / 4 잠실동">
-      <div class="ds-bg" style="background-image:url('{% static 'images/dong/jamsil.webp' %}')"></div>
-      <div class="wrap ds-inner">
-        <a class="ds-name" href="{% url 'compare:dong_view' %}?gu=송파구&dong=잠실3동">잠실동<i class="ds-arrow" aria-hidden="true">→</i></a>
-        <p class="ds-desc"><b>야근이 잦다면, 밤길이 밝은 동네</b>2 · 8호선 잠실역 덕분에 막차 시간에 여유가 있고, 대단지 사이 큰길이라 늦은 퇴근길도 밝아요. 월세는 높은 편이라 가성비 동네와 같이 비교해 보세요.</p>
-      </div>
-    </article>
-
-  <!-- 넘기기 : 틀 없는 투명 · 짧은 형태 (번호 · 진행 막대 · ‹ ›) -->
-  <div class="ds-pager">
-    <span class="ds-count"><b id="dsCur">01</b></span>
-    <span class="ds-line"><i></i></span>
-    <span class="ds-count">04</span>
-    <button type="button" class="ds-prev" id="dsPrev" aria-label="이전 동네"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <button type="button" class="ds-next" id="dsNext" aria-label="다음 동네"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+<!-- ================= 메인 배너 ([수정 2026-12-24] 전달받은 시안 그대로) =================
+     사진 : static/images/main_banner.webp (바꾸려면 같은 이름으로 덮어쓰기)
+     조건을 고르고 '동네 찾기' → 맞춤매물 지도 (/find/listing/?gu=관악구&kind=월세&type=원룸&max=70) -->
+<section class="mb" aria-label="메인 배너">
+  <div class="mb-photo">
+    <h1>처음 사는 동네도 안심할 수 있게</h1>
+    <form class="mb-search" action="{% url 'find:listing' %}" method="get">
+      <label><span class="blind">지역 선택</span><select name="gu"><option value="">지역 선택</option>{% for g in gus %}<option>{{ g }}</option>{% endfor %}</select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <label><span class="blind">거래 유형</span><select name="kind"><option value="">거래 유형</option><option>월세</option><option>전세</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <label><span class="blind">주거 형태</span><select name="type"><option value="">주거 형태</option><option>원룸</option><option>투룸</option><option>오피스텔</option><option>빌라</option><option>셰어하우스</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <label><span class="blind">예산 선택</span><select name="max"><option value="">예산 선택</option><option value="50">월 50만원 이하</option><option value="60">월 60만원 이하</option><option value="70">월 70만원 이하</option><option value="80">월 80만원 이하</option><option value="100">월 100만원 이하</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <button>동네 찾기</button>
+    </form>
   </div>
+  <ul class="mb-feats">
+    <li><a href="{% url 'commute:base' %}"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></i><span><b>출퇴근 · 통학 시간</b><small>이동 시간 미리 확인</small></span></a></li>
+    <li><a href="{% url 'compare:gu' %}"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg></i><span><b>동네 안전점수</b><small>CCTV · 가로등 · 치안 정보</small></span></a></li>
+    <li><a href="{% url 'find:listing' %}"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5V20h15v-9.5M3.5 8l1.5-4h14l1.5 4c0 1.5-1 2.5-2.4 2.5S15.5 9.5 15.5 8c0 1.5-1.200 2.5-3.5 2.5S8.5 9.5 8.5 8c0 1.5-1.200 2.5-2.600 2.5S3.5 9.5 3.5 8zM10 20v-5h4v5"/></svg></i><span><b>생활편의시설</b><small>편의점 · 마트 · 병원 · 운동시설</small></span></a></li>
+    <li><a href="{% url 'guide:checklist' %}"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></i><span><b>자취가이드</b><small>계약 · 지원정책 한눈에</small></span></a></li>
+  </ul>
 </section>
 
 <!-- ================= 메인 서비스 ================= -->
@@ -76,17 +51,17 @@
       <div class="svc-visual">
         <div class="mock-list">
           <div class="m-item">
-            <div class="m-thumb"></div>
+            <img class="m-thumb" src="{% static 'images/life/room_one.webp' %}" alt="" loading="lazy">
             <div><b>월세 500 / 45</b><small>서울 관악구 신림동 · 원룸</small><div class="m-chips"><span>한 달 약 58만</span><span>출근 38분</span></div></div>
             <div class="safe"><strong>92</strong>등기 안심</div>
           </div>
           <div class="m-item">
-            <div class="m-thumb" style="background:linear-gradient(135deg,#e3ecdf,#bcd8c3)"></div>
+            <img class="m-thumb" src="{% static 'images/life/room_officetel.webp' %}" alt="" loading="lazy">
             <div><b>월세 200 / 32</b><small>부산 금정구 장전동 · 원룸</small><div class="m-chips"><span>한 달 약 42만</span><span>부산대 도보</span></div></div>
             <div class="safe"><strong>92</strong>등기 안심</div>
           </div>
           <div class="m-item">
-            <div class="m-thumb" style="background:linear-gradient(135deg,#efe9d6,#e2d3a4)"></div>
+            <img class="m-thumb" src="{% static 'images/life/room_two.webp' %}" alt="" loading="lazy">
             <div><b>전세 1억 8천</b><small>서울 강서구 화곡동 · 투룸</small><div class="m-chips"><span>보증보험 확인 필요</span></div></div>
             <div class="safe mid"><strong>62</strong>등기 주의</div>
           </div>
@@ -94,14 +69,14 @@
       </div>
       <div class="svc-txt">
         <span class="tag">맞춤매물</span>
-        <h3>전국 지도에서 고르고<br/>한 달 비용까지 한눈에</h3>
-        <p>지도에서 매물을 누르면 옆에 요약이 뜨고, 매물 상세에서 등기부 사전 분석 점수와 월세 · 관리비 · 교통비를 합친 한 달 총비용을 보여 드려요.</p>
+        <h3>서울 지도에서 고르고<br/>한 달 비용까지 한눈에</h3>
+        <p>구와 동을 눌러 매물을 좁히고, 매물 상세에서 등기부 사전 분석 점수와 월세 · 관리비 · 교통비를 합친 한 달 총비용을 보여 드려요.</p>
         <ul><li>중개사 등록 시점에 미리 분석한 등기 안심 점수</li><li>귀갓길 보안등 · CCTV와 입주 전 진단</li></ul>
         <a href="{% url 'find:listing' %}" class="more">맞춤매물 보러가기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </div>
     </div>
 
-    <!-- 2. 출퇴근 · 통학 : 기준점 찾기 → 통근 동네 → 가성비 동네 → 근처 매물  (막대는 static/js/main.js 가 data-w % 만큼 늘림) -->
+    <!-- 2. 생활맞춤 : 기준점 설정 → 통근 동네 → 가성비 비교 → 근처 매물  (막대는 static/js/main.js 가 data-w % 만큼 늘림) -->
     <div class="svc rev" data-reveal>
       <div class="svc-visual v2">
         <div class="mock-bars" id="bars">
@@ -115,9 +90,9 @@
         </div>
       </div>
       <div class="svc-txt">
-        <span class="tag">출퇴근 · 통학</span>
+        <span class="tag">생활맞춤</span>
         <h3>회사나 학교에서 시작하는<br/>동네 찾기</h3>
-        <p>직장인은 업무지구, 대학생은 학교를 고르면 출근 · 통학 시간 안의 동네를 보여 드려요. 같은 돈으로 더 만족스럽게 살 수 있는 가성비 동네도 찾아 드려요.</p>
+        <p>직장인은 업무지구, 대학생은 학교를 고르면 출근 · 통학 시간 안의 동네를 보여 드려요. 같은 돈으로 더 만족스럽게 살 수 있는 동네도 찾아 드려요.</p>
         <ul><li>통근 시간 · 막차 여유 · 밤 귀갓길 안전</li><li>예산 안 가성비 지수 TOP 3</li></ul>
         <a href="{% url 'commute:base' %}" class="more">회사 · 학교로 찾기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </div>
@@ -127,20 +102,20 @@
     <div class="svc" data-reveal>
       <div class="svc-visual v3">
         <div class="mock-quiz">
-          <div class="mq-prog"><span>Q 5 / 22</span><span>23%</span></div>
-          <div class="mq-bar"><i></i></div>
-          <h4>야근으로 밤 10시 넘어<br/>퇴근하는 날은?</h4>
-          <div class="mq-opt">거의 없어요</div>
-          <div class="mq-opt on">주 1~2회 <span>✓</span></div>
-          <div class="mq-opt">주 3회 이상</div>
+          <div class="mq-prog"><span>나의 생활 취향 1/3</span></div>
+          <div class="mq-bar"><i style="width:10%"></i></div>
+          <h4>집에 돌아오는 길,<br/>어떤 순간에 마음이 놓이나요?</h4>
+          <div class="mq-opt on">늦은 밤에도 골목이 환할 때 <span>✓</span></div>
+          <div class="mq-opt">집 가까이에 가게가 열려 있을 때</div>
+          <div class="mq-opt">역에서 금방 집에 도착할 때</div>
         </div>
-        <div class="mq-res">도심 효율 알뜰 멋쟁이 · 대학동 76점</div>
+        <div class="mq-res">취향 3개 · 생활 조건 7개</div>
       </div>
       <div class="svc-txt">
         <span class="tag">동네궁합테스트</span>
-        <h3>나의 하루를 답하면<br/>그 동네의 하루를 미리</h3>
-        <p>출근 · 수업 시간, 야근 · 귀가, 취미와 동네 성향을 답하면 안 맞는 동네는 걸러 내고, 맞는 동네에서의 하루와 한 달 생활비를 미리 보여 드려요.</p>
-        <ul><li>나의 하루 · 동네 성향 · 이건 싫어요 3단계, 약 3분</li><li>동네 MBTI · 하루 미리보기 · AI 생활분석</li></ul>
+        <h3>세 가지 일상을 떠올리면<br/>그 동네의 하루를 미리</h3>
+        <p>마음이 놓이는 순간과 포기하기 힘든 조건을 고르면 안 맞는 동네는 걸러 내고, 맞는 동네에서의 하루와 한 달 생활비를 미리 보여 드려요.</p>
+        <ul><li>생활 취향 3개와 생활 조건 7개, 약 2분</li><li>하루 미리보기 · 한 달 생활비 · AI 생활분석</li></ul>
         <a href="{% url 'recommend:match' %}" class="more">궁합테스트 시작하기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </div>
     </div>

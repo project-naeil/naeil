@@ -2,13 +2,15 @@
 {% load static %}
 {% comment %}
 =====================================================================
- commute/templates/commute_near.html : 🚇 출퇴근 · 통학 > 근처 매물 · 함수 commute/views.py 의 near()  [추가 2026-12]
+ commute/templates/commute_near.html : 🧭 생활맞춤 > 근처 매물 · 함수 commute/views.py 의 near()  [추가 2026-12]
    #cmBox 안 내용은 static/js/commute.js 가 그림 (data-page="near")
 =====================================================================
 {% endcomment %}
 {% block tab_title %}근처 매물{% endblock %}
 {% block page_title %}근처 매물{% endblock %}
-{% block page_desc %}회사 · 학교까지 가까운 매물부터 보여 드려요. 누르면 매물 상세로 이동해요.{% endblock %}
+{% block page_desc %}정한 조건 안에서 바로 볼 수 있는 매물이에요.{% endblock %}
+{% block top_class %}has-photo life{% endblock %}
+{% block sub_tabs %}{% include 'commute_steps.html' with step=4 %}{% endblock %}
 {% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
 
 {% block sub_content %}

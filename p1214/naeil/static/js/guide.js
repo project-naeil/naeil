@@ -1,39 +1,47 @@
 /* =====================================================================
    내일의 집 - [📘 자취 가이드] static/js/guide.js
    ---------------------------------------------------------------------
-   계약·입주 체크 (checklist.html #gcBox) : 4단계 체크리스트, 체크한 내용은 Store.checks 에 저장
+   집 구하기 체크리스트 (checklist.html #gcBox) : 3단계 × 4개 + 지원 · 피해 대처, 체크한 내용은 Store.checks 에 저장
    전세 자가진단 (selfcheck.html #scBox)  : 보증금 · 시세 · 근저당 + 등기부 질문 4개 → 양호 / 주의 / 위험
    ★ 수정 포인트
-     - 체크 항목 : STAGES  ([키, 제목, 설명, 필수/권장]) → 나중에 관리자 페이지에서 고치려면 모델로 옮기기
+     - 체크 항목 : STAGES  ([키, 제목, 설명]) → 나중에 관리자 페이지에서 고치려면 모델로 옮기기
      - 위험 기준 : RISK (70% 주의 · 90% 위험은 화면 확인용 예시 → 공식 기준으로 바꾸기)
 ===================================================================== */
 (() => {
 const $ = id => document.getElementById(id);
 
-/* ---------- 1. 계약·입주 체크 ---------- */
+/* ---------- 1. 집 구하기 체크리스트 ([수정 2026-12-24] PDF '집 보러 가기 체크리스트' : 3단계 × 4개 = 12개 + 지원 · 피해 대처) ---------- */
 const STAGES = [
-  { n: '집 보기 전', it: [['s1a', '등기 분석 점수 확인', '매물 상세의 등기부 사전 분석에서 위험 신호가 없는지 봐요', '필수'], ['s1b', '시세 대비 가격', '같은 동 평균보다 지나치게 싸면 이유를 물어보세요', '필수'], ['s1c', '반지하 · 침수 위험', '층 정보와 침수 이력이 있는 지역인지 확인해요', '필수'], ['s1d', '관리비 포함 항목', '수도, 인터넷, 청소비 중 무엇이 포함인지 물어봐요', '권장']] },
-  { n: '현장 체크', it: [['s2a', '수압 · 온수', '변기 물을 내리면서 세면대와 샤워기를 같이 틀어 보세요', '필수'], ['s2b', '곰팡이 · 결로', '창틀, 붙박이장 뒤, 욕실 천장을 확인해요', '필수'], ['s2c', '방음 · 소음', '창문을 닫고 저녁에 한 번 더 들어 보세요', '필수'], ['s2d', '보안', '공동현관 잠금, 도어락, 저층이면 방범창', '필수'], ['s2e', '채광 · 환기', '낮에 방문해서 해가 드는지 봐요', '권장'], ['s2f', '옵션 작동', '에어컨, 세탁기, 보일러를 직접 켜 봐요', '권장'], ['s2g', '하자 사진 남기기', '벽지 얼룩, 바닥 흠집을 날짜가 보이게 찍어 둬요', '권장']] },
-  { n: '계약할 때', it: [['s3a', '계약 당일 등기부 다시 떼기', '그사이 근저당이나 소유자가 바뀌지 않았는지 봐요', '필수'], ['s3b', '임대인 신분증과 소유자 일치', '대리인이면 위임장과 인감증명서를 확인해요', '필수'], ['s3c', '보증금은 임대인 명의 계좌로', '다른 사람 명의 계좌라면 계약을 멈춰요', '필수'], ['s3d', '하자 수리 특약 넣기', '현장에서 찍은 하자를 특약에 적어요', '권장']] },
-  { n: '입주 당일', it: [['s4a', '전입신고 + 확정일자', '대항력은 전입신고 다음 날부터 생겨서 잔금 당일 바로 해요', '필수'], ['s4b', '전세보증금 반환보증 가입', 'HUG · SGI · HF 상품 중 가입 가능한 곳을 확인해요', '필수'], ['s4c', '도어락 비밀번호 바꾸기', '이전 세입자가 알던 번호를 바꿔요', '권장']] },
+  { n: '집 보러 가기', d: '계약하기 전 확인할 집 상태와 주변 환경', it: [['v1', '낮과 밤에 동네를 둘러보기', '역에서 집까지 실제로 걸어보고 조명과 주변 환경을 확인합니다.'], ['v2', '수압·배수·채광·환기 확인', '수도와 창문을 직접 확인하고 하자 여부를 기록합니다.'], ['v3', '관리비 포함 항목 확인', '인터넷·수도·전기 등 별도 지출 항목을 물어봅니다.'], ['v4', '주변 생활시설 확인', '편의점, 세탁소, 교통수단 등 필요한 시설을 확인합니다.']] },
+  { n: '계약 전 확인', d: '도장을 찍기 전에 서류와 상대방을 확인하는 단계', it: [['c1', '계약 당일 등기부 다시 떼기', '그사이 근저당이나 소유자가 바뀌지 않았는지 확인합니다.'], ['c2', '임대인 신분증과 소유자 일치', '대리인이면 위임장과 인감증명서를 함께 확인합니다.'], ['c3', '보증금은 임대인 명의 계좌로', '다른 사람 명의 계좌를 안내받으면 계약을 멈춥니다.'], ['c4', '하자 수리 특약 넣기', '집을 볼 때 기록한 하자를 특약에 적습니다.']] },
+  { n: '입주 준비', d: '이사 당일과 첫 주에 끝내야 할 일', it: [['m1', '전입신고와 확정일자', '대항력은 전입신고 다음 날부터 생기므로 잔금 당일 바로 신청합니다.'], ['m2', '전세보증금 반환보증 확인', 'HUG·SGI·HF 상품 중 가입할 수 있는 곳을 확인합니다.'], ['m3', '입주 상태 사진 남기기', '벽지·바닥·옵션 상태를 날짜가 보이게 찍어 둡니다.'], ['m4', '도어락 비밀번호 바꾸기', '이전 세입자가 알던 번호를 새 번호로 바꿉니다.']] },
 ];
+const HELP = [['청년 지원', '월세 지원, 전월세 보증금 대출, 공공임대를 공식 사이트로 연결해요.', 'youth', '지원 제도 보기'], ['전세 자가진단', '보증금, 시세, 근저당을 넣으면 위험 신호를 알려 드려요.', 'selfcheck', '자가진단 하기'], ['피해 대처', '보증금을 돌려받지 못할 때 해야 할 일을 순서대로 안내해요.', 'damage', '대처 순서 보기']];
 const gc = $('gcBox');
 if (gc) {
   let stage = 0;
-  const all = STAGES.flatMap(s => s.it);
+  const all = STAGES.flatMap(s => s.it), tabs = [...STAGES.map(s => s.n), '청년 지원·피해 대처'];
   function draw() {
-    const ck = Store.get().checks, done = all.filter(i => ck[i[0]]).length, st = STAGES[stage];
-    gc.innerHTML = `<div class="ne-card"><div class="dt-h"><b>전체 진행</b><span>${done} / ${all.length}</span></div><div class="ne-bar"><i style="width:${Math.round(done / all.length * 100)}%"></i></div></div>
-      <div class="ne-tabs" role="group" aria-label="단계">${STAGES.map((s, i) => `<button class="ne-chip" data-stage="${i}" aria-pressed="${stage === i}">${i + 1} ${s.n} · ${s.it.filter(x => ck[x[0]]).length}/${s.it.length}</button>`).join('')}</div>
-      <section class="ne-card"><h2>${stage + 1}. ${st.n}</h2>${st.it.map(([k, t, d, lv]) => `<label class="gc-item"><input type="checkbox" data-ck="${k}" ${ck[k] ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span><em class="ne-bd ${lv === '필수' ? 'bad' : 'soft'}">${lv}</em></label>`).join('')}</section>
-      <div class="ws-btns">${stage > 0 ? `<button class="ne-btn" data-stage="${stage - 1}">이전 단계</button>` : ''}${stage < 3 ? `<button class="ne-btn main" data-stage="${stage + 1}">다음 단계</button>` : `<a class="ne-btn main" href="${URLS.selfcheck}">전세라면 자가진단도 해 보세요</a>`}<button class="ne-btn" data-reset>처음부터 다시</button></div>`;
+    const ck = Store.get().checks, done = all.filter(i => ck[i[0]]).length, st = STAGES[stage], n = st ? st.it.filter(x => ck[x[0]]).length : 0;
+    gc.innerHTML = `<div class="gc-tabs" role="group" aria-label="단계">${tabs.map((t, i) => `<button type="button" data-stage="${i}" aria-pressed="${stage === i}">${t}</button>`).join('')}</div>
+    <div class="gc-grid"><div class="gc-main">
+      ${st ? `<section class="ne-card"><div class="dt-h"><h2>${st.n}</h2><span class="ne-bd ${n === st.it.length ? 'ok' : 'soft'}" id="gcN">${n} / ${st.it.length}</span></div><p class="ne-mute">${st.d}</p>
+        <div class="gc-list">${st.it.map(([k, t, d]) => `<label class="gc-item"><input type="checkbox" data-ck="${k}" ${ck[k] ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>
+        <div class="gc-foot">${stage < 2 ? `<button type="button" class="ne-btn" data-stage="${stage + 1}">다음 : ${STAGES[stage + 1].n}</button>` : `<button type="button" class="ne-btn" data-stage="3">지원 제도도 확인하기</button>`}${done ? '<button type="button" class="ne-link" data-reset>체크 모두 지우기</button>' : ''}</div></section>`
+      : `<section class="ne-card gc-help">${HELP.map(([t, d, u, b]) => `<div><div><h2>${t}</h2><p class="ne-mute">${d}</p></div><a class="ne-btn" href="${URLS[u]}">${b}</a></div>`).join('')}</section>`}
+      <p class="gc-info">체크리스트는 일반적인 정보 확인용입니다. 계약 관련 실제 권리관계와 지원 자격은 별도로 확인해야 합니다.</p></div>
+    <aside class="gc-side">
+      <section class="ne-card"><h2>내 집 준비 현황</h2><div class="dt-h"><b class="gc-num">${done} / ${all.length}</b><span class="ne-mute">완료한 체크 항목</span></div><div class="ne-bar" role="progressbar" aria-label="완료한 체크 항목" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${done}"><i style="width:${done / all.length * 100}%"></i></div><p class="ne-note">${done === all.length ? '모두 확인했어요. 새집에서 편안하게 지내세요.' : '체크한 항목은 이 브라우저에 저장돼요.'}</p></section>
+      <section class="ne-card"><span class="ne-bd soft">제휴 서비스 · 광고</span><h2>입주 준비 비용 줄이기</h2><p class="ne-mute">이사·입주청소·인터넷 설치 견적을 비교하고 원하는 업체를 선택하세요.</p><button type="button" class="ne-btn soft" data-partner="move">제휴 견적 비교 체험</button><p class="ne-note">실제 신청·결제는 되지 않아요</p></section>
+      <section class="ne-card"><span class="ne-bd ok">선택형 유료 서비스</span><h2>매물 안심 리포트</h2><p class="ne-mute">비용, 주변 환경, 계약 전 확인 항목을 한 문서로 저장하는 프리미엄 기능입니다.</p><button type="button" class="ne-btn" data-partner="safe">리포트 상품 확인</button></section>
+    </aside></div>`;
   }
   gc.addEventListener('click', e => {
     const t = e.target.closest('[data-stage],[data-reset]'); if (!t) return;
     if (t.dataset.stage) stage = +t.dataset.stage; else Store.update(s => { s.checks = {}; });
-    draw();
+    draw(); gc.querySelector(`.gc-tabs [data-stage="${stage}"]`).focus();
   });
-  gc.addEventListener('change', e => { const k = e.target.dataset.ck; if (k) { Store.update(s => { s.checks[k] = e.target.checked; }); draw(); } });
+  gc.addEventListener('change', e => { const k = e.target.dataset.ck; if (k) { Store.update(s => { s.checks[k] = e.target.checked; }); draw(); gc.querySelector(`[data-ck="${k}"]`).focus(); } });
   draw();
 }
 

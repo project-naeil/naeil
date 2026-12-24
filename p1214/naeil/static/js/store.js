@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    찜한 매물 · 비교함 · 비교 기록 · 동네궁합테스트 답 · 체크리스트를 브라우저(localStorage)에 저장
      Store.get()          → 저장된 값 전체 { likes, cmp, hist, ans, prof, checks, gb, posts, bposts }
-       ans : 동네궁합테스트 답 / prof : 출퇴근 · 통학 '기준점 찾기' 에서 고친 생활패턴 / bposts : 학교 · 회사 글
+       ans : 동네궁합테스트 답 / prof : 생활맞춤 '기준점 설정' 에서 고친 생활패턴 / bposts : 학교 · 회사 글
      Store.update(s => {…}) → 꺼내서 고치고 바로 저장 (헤더 찜 숫자도 같이 바뀜)
    ★ 지금은 이 브라우저에만 남아요. 로그인한 사람은 DB 에 저장하려면
      wish/views.py 의 TODO 처럼 모델(Like · CompareLog)을 만들고 fetch 로 보내 주면 됨

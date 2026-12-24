@@ -1,17 +1,40 @@
 # 내일의 집 (naeil) — 안심 자취 웹서비스
 
 ## 실행 방법
-```bash
-pip install -r requirements.txt
-python manage.py migrate          # DB 만들기 (공지사항 · FAQ 예시 글 3개씩 같이 들어감)
-python manage.py load_json        # data/통합데이터.json 의 서울 CCTV · 가로등 · 보안등 · 편의점 · 카페 · 세탁소 · 약국 · 미용실
-                                  #   + data/지구대파출소_좌표.json 의 경찰서 · 지구대 → DB (약 16만 건, 10초 남짓)
-                                  #   경찰서만 다시 넣기 : python manage.py load_json --police-only
-                                  #   파일이 다른 곳에 있으면 : python manage.py load_json --path "경로/통합데이터.json"
-                                  #   (예전 방식 : python manage.py load_facility  ← data/ 의 편의_*.csv 4개)
-python manage.py createsuperuser  # 관리자 계정 → /admin/ 에서 공지 · FAQ 작성, Q&A 답변
-python manage.py runserver
+**`start.bat` 을 더블클릭**하면 가상환경(.venv) · 패키지 설치 · DB 준비 · 브라우저 열기까지 한 번에 돼요. (멈추기 : 검은 창에서 Ctrl + C)
+
+직접 실행할 때 (PowerShell)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py runserver
 ```
+
+## 2026-12-24 변경 내역
+`main` 폴더 구성 위에 `dev` 브랜치(naeil_14)를 합친 다음, `내일의집_기본디자인_화면모음.pdf` 에 맞춰 고쳤어요.
+
+| 화면 | 바뀐 것 | 파일 |
+|---|---|---|
+| 메인 배너 | 전달받은 시안으로 교체, 조건을 고르면 맞춤매물로 이동 | `home/templates/index.html` · `static/css/main.css` · `static/images/main_banner.webp` |
+| 맞춤매물 | 서울 경계 지도(구 → 동 → 가격 핀), 조건 팝업 4개, 안전점수순 목록, 우편번호 찾기 | `find/templates/listing.html` · `static/js/listing.js` · `static/json/seoul_map.json` |
+| 매물 상세 | 보는 기준 탭, 이동수단 선택, 귀갓길 약도 · 점수 원그래프, 계약 전에 한 번 더 | `static/js/detail.js` · `static/js/partner.js` |
+| 출퇴근 · 통학 → **생활맞춤** | 이름 변경, 4단계 표시, 이동 조건 + 추천 동네 · 비용 비교, 주소로 찾기 | `commute/` · `static/js/commute.js` |
+| 동네궁합테스트 | 생활 취향 3개(사진) + 생활 조건 7개, 조건만 고르기 | `static/js/recommend.js` · `naeil.js` 의 `TASTE` |
+| 자취 가이드 | 체크리스트 12개, 내 집 준비 현황, 제휴 · 유료 카드 | `static/js/guide.js` |
+| 실행 | `start.bat` · `.env.example` 추가 | |
+
+- 앱 폴더 · 주소는 `commute` 그대로예요. 화면 이름만 `home/context_processors.py` 의 `MENU` 에서 바꿨어요.
+- `static/images/life/` 의 사진 17장은 Nano Banana 3 로 만든 예시 이미지예요. 실제 매물 사진이 아니에요.
+- 매물 10,034건 · 점수 · 시세 · 이동 시간은 **예시 데이터**예요 (`naeil.js` 의 `allSeoul`). 지도 경계는 통계청 SGIS · vuski/admdongkor (CC BY 4.0) 이고 출처 표시를 지우면 안 돼요.
+- 제휴 · 유료 버튼은 안내 창만 열려요. 신청 · 결제 기능은 없어요.
+
+## 시설 데이터 · 관리자
+```powershell
+python manage.py load_facility    # data/ 폴더의 CSV 가 있을 때 : 편의점 · 카페 · 세탁소 · 약국 → DB
+python manage.py createsuperuser  # 관리자 계정 → /admin/
+```
+(data 폴더는 저장소에 없어서 따로 받아야 해요. 없으면 동네 예시 수치로 보여요)
 
 ## 처음 naeil 프로젝트에서 옮겨 온 것
 | 새 메뉴 | 처음 프로젝트 | 파일 |
@@ -85,12 +108,12 @@ python manage.py runserver
 ## [2026-12] 타깃 변경 : 전국 1인 20·30대 청년 (직장인 · 대학생) (naeil_14)
 
 메인 화면은 디자인 · 순서 그대로 두고 글만 바꿈 (`home/templates/index.html`).
-헤더 메뉴는 5개 : 맞춤매물 · **출퇴근 · 통학** · 동네궁합테스트 · 자취 가이드 · 커뮤니티
+헤더 메뉴는 5개 : 맞춤매물 · **생활맞춤** · 동네궁합테스트 · 자취 가이드 · 커뮤니티
 
 | 메뉴 | 하위 페이지 | 주소 | 파일 |
 |---|---|---|---|
 | 맞춤매물 | 전국 지도 · 매물 상세 | /find/listing/ · /find/listing/3/ | find/templates/listing.html · detail.html, static/js/listing.js · detail.js |
-| 출퇴근 · 통학 (새 앱 `commute`) | 기준점 찾기 · 통근 동네 · 가성비 동네 · 근처 매물 | /commute/base/ · dong/ · value/ · near/ | commute/templates/commute_○○.html, static/js/commute.js |
+| 생활맞춤 (새 앱 `commute`) | 기준점 찾기 · 통근 동네 · 가성비 동네 · 근처 매물 | /commute/base/ · dong/ · value/ · near/ | commute/templates/commute_○○.html, static/js/commute.js |
 | 동네궁합테스트 | 테스트 · 결과 · 미리보기 | /recommend/match/ · result/ | static/js/recommend.js |
 | 자취 가이드 | 계약·입주 체크 · 전세 자가진단 · 피해 대처 · **청년 지원** | /guide/… · /guide/youth/ | guide/templates/youth.html |
 | 커뮤니티 | 동네 이야기(+ 우리동네 소식) · **학교 · 회사 글** · 자취생 공구 | /community/story/ · board/ · groupbuy/ | static/js/community.js |
@@ -103,5 +126,5 @@ python manage.py runserver
 - **매물 22개** (서울 15 · 부산 3 · 대구 2 · 대전 2) : `naeil.js` 의 `LISTINGS` (`tags` : 단기 · 셰어)
 - **가성비 지수** = (생활만족도 ÷ 한 달 비용) ÷ 60분 안 동네 평균 × 100
 - 우리동네 소식 페이지(/community/news/)는 동네 이야기 오른쪽 칸으로 합침 (예전 주소는 그쪽으로 보냄)
-- 생활만족도 계산(`weightsOf` · `scoreOf`)은 테스트 결과와 출퇴근 · 통학이 같이 쓰도록 `naeil.js` 로 옮김
+- 생활만족도 계산(`weightsOf` · `scoreOf`)은 테스트 결과와 생활맞춤이 같이 쓰도록 `naeil.js` 로 옮김
 - 시간 · 교통비 · 막차 여유는 직선거리로 추정한 예시 → 길찾기 API · 지하철 시간표로 바꾸기

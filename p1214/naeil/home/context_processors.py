@@ -17,24 +17,30 @@ from django.urls import reverse
 
 MENU = [
     # [수정 2026-12] 동네비교(비교) 메뉴를 빼고, 헤더 메인을 맞춤매물 · 동네궁합테스트 · 자취 가이드 · 커뮤니티 4개로 바꿈
+    # [수정 2026-12-24] '출퇴근 · 통학' → '생활맞춤' 으로 이름 변경 (앱 폴더 · 주소는 commute 그대로)
     # [수정 2026-12 · 3차] 타깃 = 전국 1인 20·30대 청년 (직장인 · 대학생) → 헤더 5개
-    #   맞춤매물(지역으로 찾기) · 출퇴근 · 통학(회사 · 학교로 찾기) · 동네궁합테스트(성향으로 찾기) · 자취 가이드(계약 · 지원) · 커뮤니티(이웃과 나누기)
+    #   맞춤매물(지역으로 찾기) · 생활맞춤(회사 · 학교로 찾기) · 동네궁합테스트(성향으로 찾기) · 자취 가이드(계약 · 지원) · 커뮤니티(이웃과 나누기)
     #   비교는 맞춤매물에서 '담기' → 찜 목록 > 비교함 으로 옮김 (wish 앱)
     {'key': 'find', 'en': 'FIND', 'name': '맞춤매물', 'items': [
         ('find:listing', '맞춤매물', True),
     ]},
-    {'key': 'commute', 'en': 'COMMUTE', 'name': '출퇴근 · 통학', 'items': [
-        ('commute:base', '기준점 찾기', True),
+    {'key': 'commute', 'en': 'MY LIFE', 'name': '생활맞춤', 'items': [
+        ('commute:base', '기준점 설정', True),
         ('commute:dong', '통근 동네', False),
-        ('commute:value', '가성비 동네', False),
+        ('commute:value', '가성비 비교', False),
         ('commute:near', '근처 매물', False),
     ]},
     {'key': 'recommend', 'en': 'MATCH', 'name': '동네궁합테스트', 'items': [
         ('recommend:match', '동네궁합테스트', True),
         ('recommend:result', '결과 · 미리보기', False),
     ]},
+    # [추가 2026-12-24] main 에 있던 구별비교 · 동별비교를 전체 메뉴(햄버거)에 다시 넣음 (헤더에도 보이게 하려면 False → True)
+    {'key': 'compare', 'en': 'COMPARE', 'name': '구별비교', 'items': [
+        ('compare:gu', '구별비교', False),
+        ('compare:dong', '동별비교', False),
+    ]},
     {'key': 'guide', 'en': 'GUIDE', 'name': '자취 가이드', 'items': [
-        ('guide:checklist', '계약·입주 체크', True),
+        ('guide:checklist', '집 구하기 체크리스트', True),
         ('guide:selfcheck', '전세 자가진단', False),
         ('guide:damage', '피해 대처', False),
         ('guide:youth', '청년 지원', False),
@@ -70,6 +76,9 @@ TAB_ALIAS = {
     'qwrite': 'qna',
     'nview': 'notice',        # 공지 상세 → 공지사항 탭
     'detail': 'listing',      # [추가] 매물 상세 → 지도 · 매물 탭
+    'dong_view': 'dong',      # 동네 성적표 → 동별비교 탭
+    'gu_view': 'gu',          # 구 상세 · 테마 순위 → 구별비교 탭
+    'theme': 'gu',
 }
 
 

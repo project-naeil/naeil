@@ -2,13 +2,15 @@
 {% load static %}
 {% comment %}
 =====================================================================
- commute/templates/commute_base.html : 🚇 출퇴근 · 통학 > 기준점 찾기 · 함수 commute/views.py 의 base()  [추가 2026-12]
+ commute/templates/commute_base.html : 🧭 생활맞춤 > 기준점 설정 · 함수 commute/views.py 의 base()  [추가 2026-12]
    #cmBox 안 내용은 static/js/commute.js 가 그림 (data-page="base")
 =====================================================================
 {% endcomment %}
-{% block tab_title %}기준점 찾기{% endblock %}
-{% block page_title %}기준점 찾기{% endblock %}
-{% block page_desc %}직장인은 회사, 대학생은 학교를 고르세요. 여기서 고른 내용은 동네궁합테스트 · 맞춤매물에도 그대로 쓰여요.{% endblock %}
+{% block tab_title %}기준점 설정{% endblock %}
+{% block page_title %}기준점 설정{% endblock %}
+{% block page_desc %}어디로 다니고 어떻게 지내는지 알려 주세요. 내 생활에 맞는 동네를 찾아 드려요.{% endblock %}
+{% block top_class %}has-photo life{% endblock %}
+{% block sub_tabs %}{% include 'commute_steps.html' with step=1 %}{% endblock %}
 {% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
 
 {% block sub_content %}

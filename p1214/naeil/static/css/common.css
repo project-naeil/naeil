@@ -25,6 +25,9 @@ ul { list-style: none; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 40px; }
 .skip { position: absolute; left: -9999px; }
 
+.blind { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+
 /* ================= HEADER ================= */
 header { position: fixed; inset: 0 0 auto; height: var(--header-h); z-index: 100; background: rgba(255,255,255,0); transition: background .3s, box-shadow .3s; }
 header.scrolled { background: rgba(255,255,255,.95); backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
@@ -124,3 +127,19 @@ footer { background: #111; padding: 36px 0; }
 /* [추가 2026-12] 헤더 하트(찜 목록) 옆 숫자 = 찜한 매물 개수 (static/js/store.js 가 채움) */
 .wish-cnt { position: absolute; top: 2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--main); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
 .wish-cnt[hidden] { display: none; }
+
+/* ===== [추가 2026-12-24] 헤더 : 화면 너비 전체 · 메뉴 가운데 (메인 배너 시안 · 02 브랜치와 같은 배치) ===== */
+header .wrap { max-width: none; position: relative; }
+.gnb { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; gap: 40px; white-space: nowrap; }
+.gnb a { font-size: 16px; }
+@media (max-width: 1180px) { .gnb { gap: 24px; } .auth { display: none; } }
+@media (max-width: 860px) { .gnb { display: none; } }
+/* 메인 화면 : 시안처럼 오른쪽에 '로그인' 만 (휴대폰에서는 햄버거 메뉴를 보여 줌) */
+@media (min-width: 861px) {
+  body.home header .icon-btn, body.home header .menu-btn { display: none; }
+  body.home header .auth { display: flex; margin: 0; color: var(--text); }
+  body.home header .auth.guest a + i, body.home header .auth.guest i + a { display: none; }
+}
+
+/* 닫혀 있을 때 전체 메뉴 그림자가 화면 오른쪽에 비치던 것 수정 */
+.drawer:not(.open) { box-shadow: none; visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s .45s; }
