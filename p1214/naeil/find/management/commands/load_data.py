@@ -7,7 +7,7 @@
 import csv
 import gzip
 import json
-from itertools import islice
+from itertools import count, islice
 from pathlib import Path
 from django.conf import settings
 from django.core.management import call_command
@@ -67,7 +67,8 @@ class Command(BaseCommand):
 
     def deal(self, path):
         text = {'type', 'name', 'sido', 'gu', 'dong', 'address', 'spot', 'last', 'apply', 'place'}
-        self.table(path, Deal, lambda r: Deal(**{c: v if c in text else (None if v == '' else float(v) if c in ('lat', 'lng', 'w_area', 'j_area') else int(v)) for c, v in zip(Deal.COLS, r)}))
+        no = count(1)                         # 번호를 파일의 줄 순서로 고정 → 같은 파일을 다시 넣어도 상세 페이지 주소가 그대로
+        self.table(path, Deal, lambda r: Deal(id=next(no), **{c: v if c in text else (None if v == '' else float(v) if c in ('lat', 'lng', 'w_area', 'j_area') else int(v)) for c, v in zip(Deal.COLS, r)}))
 
     def apply(self, path):
         with gzip.open(path, 'rt', encoding='utf-8') as f:

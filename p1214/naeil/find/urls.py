@@ -11,6 +11,7 @@ urlpatterns = [
     path('community/', views.community, name='community'),        # (옮김) → /community/story/ 로 이동
     path('guide/', views.guide, name='guide'),                    # (옮김) → /community/seoulguide/ 로 이동
     path('listings.js', views.listings_js, name='listings_js'),    # [추가] DB 매물 → window.DB_LISTINGS (naeil.js 보다 먼저 불러옴)
+    path('deal/<int:pk>/', views.deal, name='deal'),               # [추가] 실거래 건물 상세 (매물 상세와 같은 화면)
     path('apply/', apply.page, name='apply'),                      # [추가] /find/apply/        청약주택
     path('apply/place/<str:pk>/', apply.place, name='apply_place'),  # [추가] 공고가 없는 공공임대 단지 상세
     path('apply/<str:pk>/', apply.detail, name='apply_detail'),    # [추가] 청약 공고 상세

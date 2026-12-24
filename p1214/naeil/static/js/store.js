@@ -3,6 +3,7 @@
    ---------------------------------------------------------------------
    찜한 매물 · 비교함 · 비교 기록 · 동네궁합테스트 답 · 체크리스트를 브라우저(localStorage)에 저장
      Store.get()          → 저장된 값 전체 { likes, applies(찜한 청약 공고), cmp, hist, ans, prof, checks, gb, posts, bposts }
+       items : 찜 · 비교에 담은 실거래 · 청약의 내용 (등록 매물은 번호만 저장)
        ans : 동네궁합테스트 답 / prof : 생활맞춤 '기준점 설정' 에서 고친 생활패턴 / bposts : 학교 · 회사 글
      Store.update(s => {…}) → 꺼내서 고치고 바로 저장 (헤더 찜 숫자도 같이 바뀜)
    ★ 지금은 이 브라우저에만 남아요. 로그인한 사람은 DB 에 저장하려면
@@ -10,7 +11,7 @@
 ===================================================================== */
 (() => {
 const KEY = 'naeil';
-const DEF = { likes: [], cmp: [], hist: [], ans: null, prof: null, applies: [], checks: {}, gb: {}, posts: [], bposts: [] };
+const DEF = { items: {}, likes: [], cmp: [], hist: [], ans: null, prof: null, applies: [], checks: {}, gb: {}, posts: [], bposts: [] };
 
 function get() {
   try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }

@@ -210,18 +210,35 @@ const LISTINGS = (window.DB_LISTINGS || []).map(l => Object.fromEntries(Object.e
 LISTINGS.forEach(l => { l.d = DONGS.find(d => sidoOf(d) === l.sido && d.gu === l.gu && d.dong === l.dong); if (l.d && l.lat == null) Object.assign(l, coordOf(l.d)); });
 const HOMES = LISTINGS.filter(l => l.d || console.warn(`매물 ${l.id} : '${l.sido} ${l.gu} ${l.dong}' 동네를 찾지 못해 뺐어요`));
 const allHomes = () => HOMES;
-const L = id => HOMES.find(l => l.id === +id);
+// [추가 2026-12-24] 실거래 건물 · 청약(상세 페이지의 dtItem) → 매물 한 줄과 같은 모양. 자료에 없는 값은 null → 화면에 '-'
+//   pi 위치 번호 · ui 주택형(거래) 번호.  행정동을 모르고 시군구만 알면 그 시군구 동네들의 평균을 씀 (d.avg)
+const mean = vs => { const a = vs.filter(ok); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
+function areaOf(sido, gu) {
+  const ds = DONGS.filter(d => sidoOf(d) === sido && (d.gu === gu || d.gu.startsWith(gu + ' '))); if (!gu || !ds.length) return null;
+  const all = k => Object.fromEntries([...new Set(ds.flatMap(d => Object.keys(d[k])))].map(n => [n, mean(ds.map(d => d[k][n]))]));
+  const s = all('s'); Object.keys(s).forEach(k => { s[k] = s[k] == null ? null : Math.round(s[k]); });
+  return { id: '', avg: true, sido, gu, dong: '', gk: `${sido} ${gu}`, lat: mean(ds.map(d => d.lat)), lng: mean(ds.map(d => d.lng)), s, m: all('m'), pct: {}, grade: {}, rank: {} };
+}
+function wrap(x, pi = 0, ui = 0) {
+  const pl = x.places[pi] || x.places[0], u = pl.units[ui] || pl.units[0] || {}, d = (pl.dong && DONGS.find(a => sidoOf(a) === pl.sido && a.gu === pl.gu && a.dong === pl.dong)) || areaOf(pl.sido, pl.gu);
+  const at = pl.lat != null ? pl : d ? coordOf(d) : { lat: null, lng: null }, far = d && d.m.subway;
+  return { id: x.id, x, pl, u, src: x.src, d, sido: pl.sido || '', gu: pl.gu || '', dong: pl.dong || pl.gu || x.where || '', kind: u.kind || '', type: x.type, title: x.title, url: x.url, dep: u.dep ?? null, rent: u.rent ?? null, fee: null, area: u.area ?? null,
+    floor: null, built: x.built ?? null, st: '가까운 역', walk: ok(far) ? walkMin(far) : null, lat: at.lat, lng: at.lng, mort: null, market: null, f: {}, dir: null, road: null, opt: null, note: '', tags: [] };
+}
+const saved = id => { const it = ((window.Store ? Store.get() : {}).items || {})[id]; return it ? { ...wrap(it.x, it.pi, it.ui), ...(it.st ? { st: it.st, walk: it.walk } : {}) } : null; };   // 찜 · 비교에 담을 때 저장해 둔 실거래 · 청약
+const L = id => HOMES.find(l => l.id === +id) || saved(id);
 
 /* ---------- 매물 계산 ---------- */
 const man = v => v >= 10000 ? (v % 10000 ? r1(v / 10000) + '억' : v / 10000 + '억') : v.toLocaleString() + '만';
-const price = l => `${man(l.dep)}${l.rent ? ' / ' + l.rent : ''}`;
+const price = l => l.dep == null ? '금액은 공고문 확인' : `${l.kind === '분양' ? '분양 ' : ''}${man(r1(l.dep))}${l.rent ? ' / ' + l.rent : ''}`;
 // 전세는 보증금을 연 4.5%(예시) 이자로 바꿔서 월 비용처럼 비교
-const eqRent = l => l.kind === '전세' ? r1(l.dep * 0.045 / 12) : l.rent;
-const lCost = (l, p, m) => r1(eqRent(l) + l.fee + fare(l, p, m));
+const eqRent = l => l.kind === '전세' ? r1(l.dep * 0.045 / 12) : l.kind === '월세' ? l.rent : null;      // 분양 · 금액 모름은 null
+const lCost = (l, p, m) => eqRent(l) == null ? null : r1(eqRent(l) + (l.fee || 0) + (l.src && !sameRegion(l, p) ? 0 : fare(l, p, m)));
 // 같은 동 월세 중간값(data.js 의 m.monthly)과 차이 (전세는 null)
-const gapOf = l => l.kind === '월세' && l.d && ok(l.d.m.monthly) ? l.rent - Math.round(l.d.m.monthly) : null;
+const gapOf = l => l.kind === '월세' && l.d && ok(l.d.m.monthly) ? Math.round(l.rent - l.d.m.monthly) : null;
 // 등기 점수 : 100점에서 시작해서 위험 신호마다 감점 ★ 규칙은 팀에서 정해서 바꾸기
 function reg(l) {
+  if (!l.market) return { ratio: null, s: null, cls: 'none', lv: '자료 없음' };   // 등기 자료가 없는 실거래 · 청약
   const ratio = Math.round((l.mort + l.dep) / l.market * 100);
   let s = 100;
   if (l.mort > 0) s -= 8;
@@ -230,11 +247,11 @@ function reg(l) {
   s = Math.max(0, s);
   return { ratio, s, cls: s >= 85 ? 'ok' : s >= 65 ? 'warn' : 'bad', lv: s >= 85 ? '안심' : s >= 65 ? '주의' : '위험' };
 }
-const detailUrl = id => (window.URLS && URLS.detail ? URLS.detail.replace(/\/0\/$/, `/${id}/`) : `/find/listing/${id}/`);
+const detailUrl = id => (saved(id) || {}).url || (window.URLS && URLS.detail ? URLS.detail.replace(/\/0\/$/, `/${id}/`) : `/find/listing/${id}/`);
 // 배지 HTML
 const gapBadge = l => { const g = gapOf(l); return g === null ? '' : g <= -2 ? `<span class="ne-bd ok">시세보다 ${-g}만 저렴</span>` : g >= 5 ? `<span class="ne-bd warn">시세보다 ${g}만 비쌈</span>` : '<span class="ne-bd soft">시세 수준</span>'; };
 // 매물까지 출근 · 통학 시간 글자 (다른 지역 매물이면 시간 대신 지역 이름)
-const sameRegion = (l, p) => km(l, W(p.place)) <= 40;   // 회사 · 학교에서 40km 안이면 이동 시간 · 교통비를 계산 (시도가 달라도 됨)
+const sameRegion = (l, p) => l.lat != null && km(l, W(p.place)) <= 40;   // 회사 · 학교에서 40km 안이면 이동 시간 · 교통비를 계산 (시도가 달라도 됨)
 // 회사 · 학교에서 60분 안 동네 (전국, 시도 구분 없음)
 const around = p => {
   const ls = DONGS.filter(d => trip(coordOf(d), p) <= 60);
@@ -243,7 +260,7 @@ const around = p => {
 const tripTxt = (l, p) => sameRegion(l, p) ? `${goWord(p)} ${trip(l, p)}분` : `${l.sido} 매물`;
 const photoOf = l => `${(window.URLS || {}).img || ''}${{ 원룸: 'room_one', 오피스텔: 'room_officetel', 셰어하우스: 'room_share' }[l.type] || 'room_two'}.webp`;   // 방 유형별 예시 사진 (AI 로 만든 이미지)
 const tagTxt = t => t === '셰어' ? '셰어하우스' : '단기 계약 가능';
-const regBadge = l => { const g = reg(l); return `<span class="ne-bd ${g.cls}">등기 ${g.lv} ${g.s}점</span>`; };
+const regBadge = l => { const g = reg(l); return g.s == null ? `<span class="ne-bd ${l.src === 'apply' ? 'ok' : 'soft'}">${l.src === 'apply' ? '청약' : '실거래'}</span>` : `<span class="ne-bd ${g.cls}">등기 ${g.lv} ${g.s}점</span>`; };
 
-window.NE = { say, APPLY_Q, around, allHomes, byBest, nz, FINDER, TASTE, placesOf, NO_MAP, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, days, estFare, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
+window.NE = { wrap, areaOf, say, APPLY_Q, around, allHomes, byBest, nz, FINDER, TASTE, placesOf, NO_MAP, photoOf, WEIGHT, LBL, weightsOf, scoreOf, WORK, PLACES, W, WHO, REGIONS, LAST, MODE, HOB, DQ, LIFE_KEYS, MB_QS, AX, DESC, nameOf, SAMPLE_ANS, profileOf, profile, setLife, goWord, regionOf, profLine, days, estFare, sidoOf, dongsIn, margin, mm, sameRegion, tripTxt, tagTxt, coordOf, km, trip, fare, walkMin, r1, LISTINGS, L, man, price, eqRent, lCost, gapOf, reg, detailUrl, gapBadge, regBadge, lim };
 })();

@@ -84,14 +84,14 @@ function byCond(p) {
 }
 let cache = {};
 /* ---------- 실거래 건물 : 조건이 바뀔 때마다 서버에서 받아 옴 ---------- */
-let deal = { total: 0, counts: {}, items: [], page: 1, key: '' }, openDeal = null, dealSeq = 0;
+let deal = { total: 0, counts: {}, items: [], page: 1, key: '' }, dealSeq = 0;
 const dealOff = () => F.type === '셰어하우스' || F.near;       // 실거래에 없는 조건
 async function loadDeals(more) {
   const o = { sido: F.sido, gu: F.gu, dong: F.dong, kind: F.kind, type: F.type, max: F.max < COST_MAX ? F.max : '', apply: F.ap ? 1 : '', sort: { cost: 'cost', fresh: 'new' }[F.sort] || 'many' }, key = JSON.stringify(o);
   if (dealOff()) { deal = { total: 0, counts: {}, items: [], page: 1, key: '' }; return; }
   if (!more && deal.key === key) return;
   const n = ++dealSeq, page = more ? deal.page + 1 : 1;
-  if (!more) { deal = { ...deal, key, items: [], wait: true }; openDeal = null; }
+  if (!more) { deal = { ...deal, key, items: [], wait: true }; }
   try {
     const r = await fetch(`${URLS.deals}?${new URLSearchParams({ ...o, page })}`).then(x => { if (!x.ok) throw Error(x.status); return x.json(); });
     if (n !== dealSeq) return;                    // 그사이 조건이 또 바뀌었으면 버림
@@ -101,19 +101,13 @@ async function loadDeals(more) {
 }
 const wPrice = x => `월세 ${x.w_dep.toLocaleString()} / ${x.w_rent}`, jPrice = x => `전세 ${x.j_dep.toLocaleString()}`;
 const byW = x => x.w_n && (F.kind === '월세' || (F.kind !== '전세' && (F.max >= COST_MAX || x.w_rent <= F.max)));   // 월세를 앞에 보여 줄지
-const ym = s => `${s.slice(0, 4)}.${s.slice(4)}`;
+const dealUrl = id => URLS.deal.replace('/0/', `/${id}/`);
 function dealItem(x) {
-  const w = byW(x), on = openDeal === x.id;
-  return `<li><button type="button" class="lp-item lp-deal${hot === `d${x.id}` ? ' on' : ''}" data-deal="${x.id}" data-id="d${x.id}" aria-expanded="${on}">
-      <span class="lp-where">${F.sido ? '' : x.sido + ' '}${x.gu} ${esc(x.dong)} · ${x.type}</span><span class="bt">${x.apply ? '<span class="lp-bd ap">(청약)</span>' : ''}<span class="lp-bd">실거래</span></span>
+  const w = byW(x);
+  return `<li><a class="lp-item lp-deal${hot === `d${x.id}` ? ' on' : ''}" href="${dealUrl(x.id)}" data-id="d${x.id}">
+      <span class="lp-where">${F.sido ? '' : x.sido + ' '}${x.gu} ${esc(x.dong)} · ${x.type}</span><span class="bt">${x.apply ? '<span class="lp-bd ap">청약</span>' : ''}<span class="lp-bd">실거래</span></span>
       <strong>${w ? wPrice(x) : jPrice(x)}<small>만원</small></strong>
-      <span class="lp-spec">${esc(x.name)} · ${w ? x.w_area : x.j_area}m² · 최근 1년 ${w ? x.w_n : x.j_n}건</span><span class="lp-go">${on ? '접기' : '자세히'}</span></button>${on ? dealMore(x) : ''}</li>`;
-}
-function dealMore(x) {
-  const rows = [['주소', esc(x.address)], x.w_n && [`월세 (${x.w_n.toLocaleString()}건)`, `${x.w_dep.toLocaleString()} / ${x.w_rent}만원 · ${x.w_area}m²`], x.j_n && [`전세 (${x.j_n.toLocaleString()}건)`, `${NE.man(x.j_dep)} · ${x.j_area}m²`],
-    x.s_n && [`매매 (${x.s_n.toLocaleString()}건)`, NE.man(x.s_price)], x.built && ['건축', `${x.built}년`], ['마지막 계약', ym(x.last)], x.apply && ['청약 유형', esc(x.apply)]].filter(Boolean);
-  return `<div class="lp-more-info"><dl class="ne-rows">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-    ${x.spot === '정확' ? '' : `<p class="ne-note">지도 위치는 ${{ 근처: '같은 길의 가까운 건물', 길: '같은 길의 가운데', 동: '동네 가운데' }[x.spot]} 기준이에요</p>`}${x.apply ? `<a class="ne-btn main" href="${URLS.apply}place/${x.place}/">청약 정보 보기</a>` : ''}</div>`;
+      <span class="lp-spec">${esc(x.name)} · ${w ? x.w_area : x.j_area}m² · 최근 1년 ${w ? x.w_n : x.j_n}건</span><span class="lp-go">상세 보기</span></a></li>`;
 }
 const cntAt = (own, k) => (own[k] || 0) + (deal.counts[k] || 0), anyHome = () => pool().length || deal.total || deal.wait;
 function compute() {
@@ -290,8 +284,6 @@ function need() {
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-pop],[data-cancel],[data-apply],[data-reset],[data-msido],[data-mgu],[data-mdong],[data-pin],[data-up],[data-zoom]');
-  const dl = e.target.closest('[data-deal]');
-  if (dl) { const id = +dl.dataset.deal; openDeal = openDeal === id ? null : id; drawList(); listEl.querySelector(`[data-deal="${id}"]`)?.focus(); return; }
   if (!t) { if (open && !e.target.closest('#lsPop')) setPop(''); return; }
   const d = t.dataset;
   if (d.pop) return setPop(d.pop);
@@ -306,7 +298,7 @@ document.addEventListener('click', e => {
   if (d.up === '') { Object.assign(F, { sido: '', gu: '', dong: '' }); return draw(true); }
   if (d.up === 'sido') { Object.assign(F, { gu: '', dong: '' }); return draw(true); }
   if (d.up === 'gu') { F.dong = ''; return draw(true); }
-  if (d.pin && d.pin[0] === 'd') { openDeal = +d.pin.slice(1); hot = d.pin; drawList(); return listEl.querySelector(`[data-deal="${openDeal}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  if (d.pin && d.pin[0] === 'd') { location.href = dealUrl(d.pin.slice(1)); return; }
   if (d.pin) { location.href = NE.detailUrl(+d.pin); }
 });
 $('lsPop').addEventListener('input', e => {

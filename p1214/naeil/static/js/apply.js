@@ -2,7 +2,7 @@
    내일의 집 - [🏠 청약주택] static/js/apply.js   [추가 2026-12-24]
    ---------------------------------------------------------------------
    목록 (find/templates/apply.html)  : 유형 · 지역 · 검색 → 공고 카드, 나에게 맞는 청약 찾기, 절약 비교
-   상세 (apply_detail.html)          : 동네 점수 · 반경 500m 시설
+   상세는 매물 상세와 같은 static/js/detail.js
    데이터 : /find/api/apply/ (find/apply.py) · static/json/apply_save.json (load_home 이 만듦)
    ★ 수정 포인트 - 추천 규칙 : fit()      - 한 번에 보이는 카드 수 : N
 ===================================================================== */
@@ -18,7 +18,7 @@ function scores(s) {      // 행정동을 알면 그 동 점수, 시군구까지
   const ds = DONGS.filter(d => d.sido === s.sido && d.gu === s.gu); if (!ds.length) return null;
   return { s: SC.map(([k]) => { const v = ds.map(d => d.s[k]).filter(ok); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; }), at: `${s.gu} 평균` };
 }
-const scoreHtml = s => { const r = scores(s); return `<ul class="ap-score" aria-label="동네 점수">${SC.map(([, t, p], i) => `<li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${t} <b>${r && ok(r.s[i]) ? r.s[i] + '점' : '-'}</b></li>`).join('')}${r ? `<li class="at">${esc(r.at)}</li>` : ''}</ul>`; };
+const scoreHtml = (s, more = '') => { const r = scores(s); return `<ul class="ap-score" aria-label="동네 점수">${SC.map(([, t, p], i) => `<li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${t} <b>${r && ok(r.s[i]) ? r.s[i] + '점' : '-'}</b></li>`).join('')}${more}${r ? `<li class="at">${esc(r.at)}</li>` : ''}</ul>`; };
 
 /* ---------- 찜 (이 브라우저에 저장) ---------- */
 const liked = id => Store.get().applies.includes(id);
@@ -46,7 +46,7 @@ function card(x, why) {
       ${why && why.length ? `<p class="ne-badges">${why.map(t => `<span class="ne-bd ok">${t}</span>`).join('')}</p>` : ''}
     </div>
     ${x.st === 'place' ? '' : `<button type="button" class="ap-like" data-apply-like="${esc(x.id)}" aria-pressed="${liked(x.id)}" aria-label="${esc(x.title)} 찜하기">${HEART}</button>`}
-    <div class="ap-foot">${scoreHtml(x.spot)}<div class="ap-go">${x.st === 'place' ? '' : `<a class="ne-btn" href="${url(x, '#eligible')}">신청자격 확인</a>`}<a class="ne-btn main" href="${url(x)}">상세정보 보기</a></div></div></li>`;
+    <div class="ap-foot">${scoreHtml(x.spot, x.chance ? `<li class="pc">청약 확률 <b>${x.chance.pct}</b></li>` : '')}<div class="ap-go">${x.st === 'place' ? '' : `<a class="ne-btn" href="${url(x, '#eligible')}">신청자격 확인</a>`}<a class="ne-btn main" href="${url(x)}">상세정보 보기</a></div></div></li>`;
 }
 
 /* ---------- 목록 ---------- */
@@ -125,18 +125,6 @@ if ($('apCards')) {
 
   if ([...$('apSido').options].some(o => o.value && o.value === PARAM.get('sido'))) { F.sido = $('apSido').value = PARAM.get('sido'); form.elements.sido.value = F.sido; }
   load();
-}
-
-/* ---------- 상세 : 위치별 동네 점수 + 반경 500m 시설 ---------- */
-if ($('apPlaces')) {
-  const ps = JSON.parse($('apPlaceData').textContent), seen = new Set();
-  const ls = ps.filter(p => { const k = p.address || p.name; return !seen.has(k) && seen.add(k); }).slice(0, 12);
-  $('apPlaces').innerHTML = ls.map((p, i) => `<div class="ap-place"><b>${esc(p.address || p.name)}</b>${scoreHtml(p.spot)}<p class="ne-mute" id="apNear${i}">${p.exact ? '주변 시설을 찾고 있어요' : '정확한 주소가 공개되지 않아 주변 시설은 보여 드리지 않아요'}</p></div>`).join('') || '<p class="ne-mute">위치 자료가 없어요. 공고문에서 확인하세요.</p>';
-  const m = v => v == null ? '2km 안에 없음' : `${v.toLocaleString()}m`;
-  ls.forEach((p, i) => p.exact && fetch(`${URLS.nearby}?lat=${p.lat}&lng=${p.lng}&r=500`).then(r => r.json()).then(({ db_empty, kinds: k }) => {
-    $(`apNear${i}`).innerHTML = db_empty ? '주변 시설 자료를 준비하고 있어요' : `지하철역 ${m(k.station.nearest)} · 지구대 · 경찰서 ${m(k.police.nearest)} <br>반경 500m : 버스정류장 ${k.bus.places}곳 · CCTV ${k.cctv.count.toLocaleString()}대 · 편의점 ${k.conv.places}곳 · 세탁소 ${k.laundry.places}곳 · 약국 ${k.pharmacy.places}곳 · 카페 ${k.cafe.places}곳`;
-  }).catch(() => { $(`apNear${i}`).textContent = '주변 시설을 불러오지 못했어요'; }));
-  paintLikes();
 }
 
 /* ---------- 찜 목록 페이지 : 찜한 청약 ---------- */

@@ -10,20 +10,31 @@
   지금 매물은 naeil.js 의 LISTINGS (예시) → 매물 모델을 만들면 views.py 에서 꺼내서 넘기기
 =====================================================================
 {% endcomment %}
-{% block title %}매물 상세 | 내일의 집{% endblock %}
+{% block title %}{{ title|default:"매물 상세" }} | 내일의 집{% endblock %}
 {% block body_class %}ne-solid{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
 
 {% block content %}
 <section class="dt-page">
   <div class="wrap">
-    <a class="dt-back" href="{% url 'find:listing' %}">‹ 지도로 돌아가기</a>
-    <div id="dtBox"></div>   <!-- detail.js 가 그림 -->
+    {% if item.src == 'apply' %}<a class="dt-back" href="{% url 'find:apply' %}">‹ 청약주택 목록</a>{% else %}<a class="dt-back" href="{% url 'find:listing' %}">‹ 지도로 돌아가기</a>{% endif %}
+    <div id="dtBox"></div>   <!-- detail.js 가 그림 (등록 매물 · 실거래 건물 · 청약이 모두 이 화면을 씀) -->
   </div>
 </section>
+{% if extra %}
+<template id="dtExtra">   <!-- [추가] 청약에만 있는 칸 : detail.js 가 비용 아래에 끼워 넣음 -->
+  <section class="ne-card" id="eligible"><h2>{% if extra.notice %}신청자격 · 일정{% else %}단지 정보{% endif %}</h2>
+    {% if extra.who %}<ul class="ap-who">{% for k, v in extra.who %}<li><b>{{ k }}</b><span>{{ v }}</span></li>{% endfor %}</ul>{% elif extra.notice %}<p class="ne-mute">자료에 신청 대상이 따로 적혀 있지 않아요. 공고문에서 확인하세요.</p>{% endif %}
+    {% if extra.dates %}<dl class="ne-rows two">{% for k, v in extra.dates %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>{% endif %}
+    {% if extra.more %}<dl class="ne-rows ap-long">{% for k, v in extra.more %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>{% endif %}
+    <p class="ne-note">{% if extra.notice %}소득 · 자산 기준은 공고마다 달라요. 신청 전에 공고문에서 꼭 확인하세요 · {% endif %}출처 {{ extra.source }}{% if extra.collected %} ({{ extra.collected|date:"Y. n. j." }} 수집){% endif %}</p>
+  </section>
+</template>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
+{% if item %}{{ item|json_script:"dtItem" }}{% endif %}   {# 실거래 건물 · 청약 : find/views.py 의 deal() · find/apply.py #}
 <script>window.DT_PK = {{ pk }};</script>   {# 주소의 매물 번호 #}
 <script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
 <script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 (data.js 보다 먼저) #}

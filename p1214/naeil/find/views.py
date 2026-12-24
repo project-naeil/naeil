@@ -11,7 +11,7 @@
 # =====================================================================
 import json
 import math
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings   # settings.SEOUL_API_KEY 처럼 .env 의 API 키를 꺼낼 때 사용
@@ -31,6 +31,17 @@ def detail(request, pk):
     """[추가] 매물 상세 : 기본 정보 · 숫자 4개 · 비용 · 귀갓길 · 등기부 분석 · 생활 편의 · 입주 전 진단
     지금 매물은 static/js/naeil.js 의 LISTINGS (예시 데이터) → 매물 모델을 만들면 여기서 get_object_or_404 로 꺼내기"""
     return render(request, 'detail.html', {'pk': pk})
+
+
+def deal(request, pk):
+    """[추가 2026-12-24] 실거래 건물 상세 : 매물 상세와 같은 화면 (detail.html + detail.js). 자료에 없는 칸은 '-'"""
+    x = get_object_or_404(Deal, pk=pk)
+    units = [{'kind': '월세', 'dep': x.w_dep, 'rent': x.w_rent, 'area': x.w_area, 'n': x.w_n}] if x.w_n else []
+    units += [{'kind': '전세', 'dep': x.j_dep, 'rent': 0, 'area': x.j_area, 'n': x.j_n}] if x.j_n else []
+    item = {'id': f'deal-{x.pk}', 'src': 'deal', 'url': request.path, 'title': x.name, 'type': x.type, 'built': x.built, 'sale': {'n': x.s_n, 'price': x.s_price} if x.s_n else None, 'last': x.last,
+            'apply': x.apply, 'applyUrl': reverse('find:apply_place', args=[x.place]) if x.place else '',
+            'places': [{'name': '', 'address': x.address, 'lat': x.lat, 'lng': x.lng, 'spot': x.spot, 'near': x.spot != '동', 'sido': x.sido, 'gu': x.gu, 'dong': x.dong, 'units': units}]}
+    return render(request, 'detail.html', {'pk': 0, 'item': item, 'title': x.name})
 
 
 def listings_js(request):
@@ -133,14 +144,14 @@ def nearby(request):
 
     # 3) 종류별 결과 dict 준비 (dict 컴프리헨션) : {'cctv': {...}, 'lamp': {...}, ...}
     #    종류 목록은 models.py 의 Facility.KINDS 를 그대로 씀 → 종류를 추가하면 여기도 자동으로 늘어남
-    kinds = {k: {'count': 0, 'places': 0, 'nearest': None, 'points': []} for k, _ in Facility.KINDS}
+    kinds = {k: {'count': 0, 'places': 0, 'nearest': None, 'name': '', 'points': []} for k, _ in Facility.KINDS}
 
     # 4) 한 줄씩 실제 거리(m)를 재서 '원' 안에 있는지 확인
     for kind, name, la, ln, qty in rows:
         d = round(distance_m(lat, lng, la, ln))
         k = kinds[kind]
         if d <= NEAREST_RANGE and (k['nearest'] is None or d < k['nearest']):
-            k['nearest'] = d                    # 지금까지 중 가장 가까우면 갱신
+            k['nearest'], k['name'] = d, name   # 지금까지 중 가장 가까우면 갱신 (name 은 가장 가까운 역 이름에 씀)
         if d <= r:                              # 반경 안이면 개수에 더하기
             k['count'] += qty
             k['places'] += 1
