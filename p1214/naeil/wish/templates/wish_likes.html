@@ -1,0 +1,21 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ wish/templates/wish_likes.html : ♡ 찜 목록 > 찜한 매물 · 함수 wish/views.py 의 likes()  [추가 2026-12]
+=====================================================================
+{% endcomment %}
+{% block tab_title %}찜한 매물{% endblock %}
+{% block page_title %}찜한 매물{% endblock %}
+{% block page_desc %}맞춤매물에서 좋아요를 누른 매물이에요. 여기서 바로 비교함에 담을 수 있어요.{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div id="wsLikes"></div>   <!-- static/js/wish.js 가 그림 -->
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 매물 예시 · 출근 시간 · 교통비 · 등기 점수 계산 #}
+<script src="{% static 'js/wish.js' %}"></script>
+{% endblock %}

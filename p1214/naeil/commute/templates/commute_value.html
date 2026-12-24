@@ -1,0 +1,22 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ commute/templates/commute_value.html : 🚇 출퇴근 · 통학 > 가성비 동네 · 함수 commute/views.py 의 value()  [추가 2026-12]
+   #cmBox 안 내용은 static/js/commute.js 가 그림 (data-page="value")
+=====================================================================
+{% endcomment %}
+{% block tab_title %}가성비 동네{% endblock %}
+{% block page_title %}가성비 동네{% endblock %}
+{% block page_desc %}같은 돈으로 더 만족스럽게 살 수 있는 동네를 찾아요.{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div id="cmBox" data-page="value"></div>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 기준점 · 생활 프로필 · 시간 · 교통비 · 생활만족도 계산 #}
+<script src="{% static 'js/commute.js' %}"></script>
+{% endblock %}

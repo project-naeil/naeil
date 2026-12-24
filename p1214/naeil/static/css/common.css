@@ -121,8 +121,6 @@ footer { background: #111; padding: 36px 0; }
   .sec-head h2 { font-size: 34px; }
 }
 
-/* ===== TOP 버튼 ===== */
-.top-btn { position: fixed; right: 24px; bottom: 24px; z-index: 90; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--main-dark); box-shadow: 0 8px 24px rgba(27,31,36,.12); display: grid; place-items: center; gap: 0; opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .3s, transform .3s, background .2s, color .2s; }
-.top-btn.show { opacity: 1; transform: none; pointer-events: auto; }
-.top-btn:hover { background: var(--main); color: #fff; border-color: var(--main); }
-.top-btn span { font-size: 10px; font-weight: 800; line-height: 1; margin-top: -4px; }
+/* [추가 2026-12] 헤더 하트(찜 목록) 옆 숫자 = 찜한 매물 개수 (static/js/store.js 가 채움) */
+.wish-cnt { position: absolute; top: 2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--main); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+.wish-cnt[hidden] { display: none; }

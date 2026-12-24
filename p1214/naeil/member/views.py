@@ -16,6 +16,8 @@ from board.models import Question
 
 def join(request):
     """회원가입 : 가입하자마자 로그인 상태로 만들고 메인으로 이동"""
+    if request.user.is_authenticated:   # [추가] 이미 로그인했으면 가입 화면 대신 메인으로
+        return redirect('home:index')
     if request.method == 'POST':
         form = SignupForm(request.POST)
         if form.is_valid():          # 아이디 중복 · 이메일 중복 · 비밀번호 규칙 · 비밀번호 확인 일치 검사
@@ -34,9 +36,6 @@ def mypage(request):
     return render(request, 'mypage.html', {'my_questions': my_questions})
 
 
-@login_required
 def likes(request):
-    """좋아요 : 좋아요 누른 매물 목록"""
-    # TODO : find 앱에 매물 모델 + 좋아요 모델을 만들면 여기서 내 좋아요 목록을 넘겨주기
-    #   예) likes = Like.objects.filter(user=request.user)
-    return render(request, 'likes.html')
+    """좋아요 : [수정 2026-12] 찜 목록 > 찜한 매물 로 옮김 (예전 주소로 들어오면 이동만)"""
+    return redirect('wish:likes')

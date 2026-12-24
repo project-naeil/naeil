@@ -17,7 +17,7 @@
 {% block content %}
 <section class="sub-top">
   <div class="wrap">
-    <span class="crumb">{% if CUR_CAT %}{{ CUR_CAT.name }}{% else %}회원{% endif %}</span>
+    <span class="crumb">{% if CUR_CAT %}{{ CUR_CAT.name }}{% else %}{{ CUR_CRUMB }}{% endif %}</span>
     <h1>{% block page_title %}{% endblock %}</h1>
     <p>{% block page_desc %}{% endblock %}</p>
   </div>

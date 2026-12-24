@@ -14,12 +14,12 @@
 #    어느 동네 · 구를 보여 줄지는 주소 ? 뒤 값(?gu=관악구&dong=신림동)을 JS 가 직접 읽음
 #  CSS : static/css/data.css + static/css/compare.css
 # =====================================================================
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 
 def listing(request):
-    """매물비교 : 좋아요한 매물 2~3개를 골라 나란히 비교 (처음 프로젝트에 매물 데이터가 없어서 준비 중)"""
-    return render(request, 'compare_listing.html')
+    """매물비교 : [수정 2026-12] 찜 목록 > 비교함 으로 옮김 (메인 화면 카드에서 들어오면 이동만)"""
+    return redirect('wish:compare')
 
 
 def gu(request):

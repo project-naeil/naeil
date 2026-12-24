@@ -165,7 +165,7 @@
 .tr-crit .src-list { font-size: 12px; }
 
 /* ---------- 반응형 ---------- */
-@media (max-width: 1000px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } .tr-layout { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } .tr-layout { grid-template-columns: minmax(0, 1fr); } }   /* [수정] 1fr 은 표 너비보다 안 줄어들어 모바일에서 옆으로 넘쳤음 → minmax(0, 1fr) */
 @media (max-width: 640px) { .theme-grid, .podium-row { grid-template-columns: 1fr; } }
 
 /* ---------- 3. 부동산 바로가기 (처음 프로젝트 ranking.html) ---------- */

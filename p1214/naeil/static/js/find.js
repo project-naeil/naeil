@@ -340,7 +340,8 @@ addEventListener('load', () => {   // 페이지(카카오 지도 포함)를 다 
   const cur = { gu: '', dong: '', center: null, list: [] };
   let selId = null, curIdx = -1, selToken = 0;
   let pt = null, ptLabel = '', radius = 500, nb = null, ctrl = null;
-  let curCat = '안전', curType = null;
+  let curCat = '안전';
+  const onTypes = new Set();   // [수정] 지도에 핀을 켠 시설 종류들 (카드마다 따로 켜고 끔 · 처음엔 비어 있음 = 핀 없음)
   let facPins = [], homePins = {};
 
   function openPop(html, p) {
@@ -680,13 +681,15 @@ addEventListener('load', () => {   // 페이지(카카오 지도 포함)를 다 
         v = k.count.toLocaleString(); unit = t.unit;
         sub = k.count !== k.places ? `반경 ${R} 안 · ${k.places}곳에 설치` : `반경 ${R} 안`;
       }
-      return `<button class="mpl-card${curType === t.d ? ' on' : ''}" data-d="${t.d}">
+      return `<button class="mpl-card${onTypes.has(t.d) ? ' on' : ''}" data-d="${t.d}" aria-pressed="${onTypes.has(t.d)}">
         <span class="ic" style="background:${t.bg}">${t.icon}</span>
         <span><b>${t.label}</b><small>${sub}</small></span>
         <strong>${v}<em>${unit}</em></strong></button>`;
     }).join('');
     el('mplSum').querySelectorAll('.mpl-card').forEach(b => b.onclick = () => {
-      curType = curType === b.dataset.d ? null : b.dataset.d;   // 한 번 더 누르면 전체
+      // [수정] 누르면 그 시설 핀이 켜지고, 한 번 더 누르면 그 시설 핀만 꺼짐 (다른 카드는 그대로)
+      const d = b.dataset.d;
+      onTypes.has(d) ? onTypes.delete(d) : onTypes.add(d);
       renderNearby();
     });
 
@@ -694,13 +697,13 @@ addEventListener('load', () => {   // 페이지(카카오 지도 포함)를 다 
     note.classList.toggle('warn', !!(nb && (nb.error || nb.db_empty)));
     note.textContent = !pt ? '구 · 동 단계에서도 지도를 누르면 그 위치 기준으로 세어요.' : !nb ? '' : nb.error ? '시설 정보를 불러오지 못했어요. 서버(/find/api/nearby/)를 확인해 주세요.'
       : nb.db_empty ? '아직 DB에 시설 데이터가 없어요. 터미널에서 python manage.py load_facility 를 실행하면 개수가 나와요.'
-      : '지도에서 다른 곳을 누르거나 매물을 고르면 그 위치 기준으로 다시 세요. 카드를 누르면 그 시설만 지도에 보여요.';
+      : '지도에서 다른 곳을 누르거나 매물을 고르면 그 위치 기준으로 다시 세요. 카드를 누르면 그 시설 핀이 지도에 켜지고, 한 번 더 누르면 꺼져요.';
 
     // 지도 시설 핀 (지금 탭 + 고른 카드만)
     facPins.forEach(o => o.setMap(null)); facPins = [];
     if (!nb || !nb.kinds) return;
     let left = MAX_FAC_PIN;
-    types.filter(t => !curType || t.d === curType).forEach(t => {
+    types.filter(t => onTypes.has(t.d)).forEach(t => {   // 켠 카드의 시설만
       (nb.kinds[t.d].points || []).slice(0, Math.max(left, 0)).forEach(([la, ln, name, dist]) => {
         const div = document.createElement('div');
         div.className = 'fac-pin sm';
@@ -732,7 +735,7 @@ addEventListener('load', () => {   // 페이지(카카오 지도 포함)를 다 
   // 안전 · 편의 · 실용 탭
   el('mplTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
     el('mplTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    curCat = b.dataset.c; curType = null; renderNearby();
+    curCat = b.dataset.c; onTypes.clear(); renderNearby();   // 탭을 바꾸면 켠 핀은 모두 끔
   });
 
   // [수정] 오른쪽 7개 동 셀렉트는 숨김 (왼쪽 선택 상자 · 지도에서 고름)

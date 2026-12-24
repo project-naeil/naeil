@@ -2,7 +2,7 @@
 {% load static %}
 {% comment %}
 =====================================================================
- recommend/templates/match.html : 🎯 추천 > 동네궁합테스트
+ recommend/templates/match.html : 🎯 동네궁합테스트 > 테스트  ([수정 2026-12] 나의 하루 질문 추가, 결과는 result.html)
 ---------------------------------------------------------------------
   주소 : /recommend/match/  (?start=filter 면 거르기부터)        함수 : recommend/views.py 의 match()
   처음 naeil 프로젝트 : home/templates/recommend.html (맞춤 동네 찾기 = 동네 MBTI + 안 맞는 동네 거르기)
@@ -14,10 +14,11 @@
 {% endcomment %}
 {% block tab_title %}동네궁합테스트{% endblock %}
 {% block page_title %}동네궁합테스트{% endblock %}
-{% block page_desc %}성향 질문 8개 + 이건 싫어요 7개로 나와 잘 맞는 동네 TOP 5를 찾아요.{% endblock %}
+{% block page_desc %}나의 하루 7개 + 성향 질문 8개 + 이건 싫어요 7개로 잘 맞는 동네와 그 동네에서의 하루를 미리 보여 드려요.{% endblock %}
 {% block sub_css %}
 <link rel="stylesheet" href="{% static 'css/data.css' %}" />
 <link rel="stylesheet" href="{% static 'css/recommend.css' %}" />
+<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />
 {% endblock %}
 
 {% block sub_content %}
@@ -26,15 +27,15 @@
   <div class="rc-intro" id="rcIntro">
     <span class="eyebrow">맞춤 동네 찾기</span>
     <h1 class="dr-title">질문 몇 개로 찾는<br/><em>나한테 맞는 동네</em></h1>
-    <p class="dr-desc">동네 MBTI로 내 성향을 알아보고, 싫은 조건으로 안 맞는 동네를 걸러서<br/>남은 곳 중 잘 맞는 동네 TOP 5를 알려드려요. 답은 저장하지 않아요.</p>
+    <p class="dr-desc">직장인은 회사, 대학생은 학교와 생활패턴을 넣고, 동네 MBTI로 내 성향을 알아보고, 싫은 조건으로 안 맞는 동네를 걸러서<br/>잘 맞는 동네 TOP 5와 그 동네에서의 하루를 미리 보여 드려요. 답은 이 브라우저에만 저장돼요.</p>
     <ol class="rc-flow">
-      <li><b>1</b><span>성향 질문 8개<small>둘 중 하나 고르기 → 동네 MBTI</small></span></li>
-      <li><b>2</b><span>이건 싫어요 7개<small>안 맞는 동네를 먼저 빼기</small></span></li>
-      <li><b>3</b><span>결과<small>내 유형 + 잘 맞는 동네 TOP 5</small></span></li>
+      <li><b>1</b><span>나의 하루 7개<small>직장인 · 대학생 · 회사 · 학교 · 시간 · 수단 · 귀가 · 재택 · 취미</small></span></li>
+      <li><b>2</b><span>성향 질문 8개<small>둘 중 하나 고르기 → 동네 MBTI</small></span></li>
+      <li><b>3</b><span>이건 싫어요 7개<small>안 맞는 동네를 먼저 빼기</small></span></li>
     </ol>
     <div class="rc-starts">
-      <button class="dr-btn main" id="rcStart">테스트 시작하기 <small>약 2분</small></button>
-      <button class="dr-btn" id="rcFilterStart">🚫 안 맞는 동네만 거르기</button>
+      <button class="dr-btn main" id="rcStart">테스트 시작하기 <small>약 3분</small></button>
+      <button class="dr-btn" id="rcFilterStart">🚫 안 맞는 동네만 거르기 <small>나의 하루 + 거르기</small></button>
     </div>
     <h3 class="rp-h" style="margin-top:34px">동네 MBTI 16가지 유형</h3>
     <ul class="mb-types" id="mbTypes"></ul>
@@ -44,6 +45,7 @@
 {% endblock %}
 
 {% block sub_js %}
-<script src="{% static 'js/data.js' %}"></script>
+<script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 매물 예시 · 출근 시간 · 교통비 · 등기 점수 계산 #}
 <script src="{% static 'js/recommend.js' %}"></script>
 {% endblock %}

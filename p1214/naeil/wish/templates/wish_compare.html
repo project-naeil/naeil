@@ -1,0 +1,21 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ wish/templates/wish_compare.html : ♡ 찜 목록 > 비교함 · 함수 wish/views.py 의 compare()  [추가 2026-12]
+=====================================================================
+{% endcomment %}
+{% block tab_title %}비교함{% endblock %}
+{% block page_title %}비교함{% endblock %}
+{% block page_desc %}담기를 누른 매물을 같은 기준으로 비교해요. 2개 이상 비교하면 비교 기록에 남아요.{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div id="wsCompare"></div>   <!-- static/js/wish.js 가 그림 -->
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 매물 예시 · 출근 시간 · 교통비 · 등기 점수 계산 #}
+<script src="{% static 'js/wish.js' %}"></script>
+{% endblock %}

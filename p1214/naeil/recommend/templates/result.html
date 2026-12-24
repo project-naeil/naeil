@@ -1,0 +1,30 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ recommend/templates/result.html : 🎯 동네궁합테스트 > 결과 · 미리보기  [추가 2026-12]
+---------------------------------------------------------------------
+  주소 : /recommend/result/ (?dong=관악구 신림동)        함수 : recommend/views.py 의 result()
+  내용 : 동네 MBTI → 남은 동네 → TOP 5 → 고른 동네의 자취생활 미리보기 (생활만족도 · 하루 · AI 생활분석)
+  테스트 답이 없으면 예시 답으로 보여 줌 · CSS : data.css + recommend.css + naeil.css
+  JS   : static/js/data.js → naeil.js → recommend.js (#rsBox 를 채움)
+=====================================================================
+{% endcomment %}
+{% block tab_title %}결과 · 미리보기{% endblock %}
+{% block page_title %}결과 · 자취생활 미리보기{% endblock %}
+{% block page_desc %}나와 잘 맞는 동네, 그리고 그 동네에서의 하루와 한 달을 미리 살아 봐요.{% endblock %}
+{% block sub_css %}
+<link rel="stylesheet" href="{% static 'css/data.css' %}" />
+<link rel="stylesheet" href="{% static 'css/recommend.css' %}" />
+<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />
+{% endblock %}
+
+{% block sub_content %}
+<div class="rs-wrap" id="rsBox"></div>
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/data.js' %}"></script>    {# 서울 전체 동 예시 점수 · 시세 (먼저) #}
+<script src="{% static 'js/naeil.js' %}"></script>   {# 매물 예시 · 출근 시간 · 교통비 · 등기 점수 계산 #}
+<script src="{% static 'js/recommend.js' %}"></script>
+{% endblock %}

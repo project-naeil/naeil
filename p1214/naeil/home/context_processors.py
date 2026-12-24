@@ -4,7 +4,7 @@
 #  settings.py 의 TEMPLATES → context_processors 에 'home.context_processors.site' 로 등록돼 있어서
 #  어떤 페이지를 열든 아래 site() 함수가 먼저 실행되고, return 한 값을 html 에서 바로 쓸 수 있음
 #    {{ MENU }}           전체 메뉴     → base.html 의 오른쪽 햄버거 메뉴
-#    {{ MAIN_MENU }}      메인 메뉴 3개 → base.html 의 헤더 가운데
+#    {{ MAIN_MENU }}      메인 메뉴 4개 → base.html 의 헤더 가운데
 #    {{ CUR_CAT }}        지금 페이지가 속한 카테고리 → sub_base.html 의 위쪽 제목 · 탭
 #    {{ KAKAO_MAP_KEY }}  카카오맵 키 (settings.py → .env)
 #
@@ -16,17 +16,39 @@ from django.conf import settings
 from django.urls import reverse
 
 MENU = [
-    {'key': 'find', 'en': 'FIND', 'name': '동네찾기', 'items': [
+    # [수정 2026-12] 동네비교(비교) 메뉴를 빼고, 헤더 메인을 맞춤매물 · 동네궁합테스트 · 자취 가이드 · 커뮤니티 4개로 바꿈
+    # [수정 2026-12 · 3차] 타깃 = 전국 1인 20·30대 청년 (직장인 · 대학생) → 헤더 5개
+    #   맞춤매물(지역으로 찾기) · 출퇴근 · 통학(회사 · 학교로 찾기) · 동네궁합테스트(성향으로 찾기) · 자취 가이드(계약 · 지원) · 커뮤니티(이웃과 나누기)
+    #   비교는 맞춤매물에서 '담기' → 찜 목록 > 비교함 으로 옮김 (wish 앱)
+    {'key': 'find', 'en': 'FIND', 'name': '맞춤매물', 'items': [
         ('find:listing', '맞춤매물', True),
-        ('find:community', '동네커뮤니티', False),
     ]},
-    {'key': 'compare', 'en': 'COMPARE', 'name': '비교', 'items': [
-        ('compare:listing', '매물비교', False),
-        ('compare:gu', '구별비교', True),
-        ('compare:dong', '동별비교', False),
+    {'key': 'commute', 'en': 'COMMUTE', 'name': '출퇴근 · 통학', 'items': [
+        ('commute:base', '기준점 찾기', True),
+        ('commute:dong', '통근 동네', False),
+        ('commute:value', '가성비 동네', False),
+        ('commute:near', '근처 매물', False),
     ]},
-    {'key': 'recommend', 'en': 'RECOMMEND', 'name': '추천', 'items': [
+    {'key': 'recommend', 'en': 'MATCH', 'name': '동네궁합테스트', 'items': [
         ('recommend:match', '동네궁합테스트', True),
+        ('recommend:result', '결과 · 미리보기', False),
+    ]},
+    {'key': 'guide', 'en': 'GUIDE', 'name': '자취 가이드', 'items': [
+        ('guide:checklist', '계약·입주 체크', True),
+        ('guide:selfcheck', '전세 자가진단', False),
+        ('guide:damage', '피해 대처', False),
+        ('guide:youth', '청년 지원', False),
+    ]},
+    {'key': 'community', 'en': 'COMMUNITY', 'name': '커뮤니티', 'items': [
+        ('community:story', '동네 이야기', True),
+        ('community:board', '학교 · 회사 글', False),
+        ('community:groupbuy', '자취생 공구', False),
+        # 우리동네 소식은 동네 이야기 안으로 합침 · 서울 동네 가이드는 동네 이야기 아래 카드로만 들어감
+    ]},
+    {'key': 'wish', 'en': 'WISH', 'name': '찜 목록', 'items': [
+        ('wish:likes', '찜한 매물', False),
+        ('wish:compare', '비교함', False),
+        ('wish:history', '비교 기록', False),
     ]},
     {'key': 'board', 'en': 'CONTACT', 'name': '소통창구', 'items': [
         ('board:qna', 'Q&A', False),
@@ -47,10 +69,7 @@ TAB_ALIAS = {
     'qview': 'qna',           # Q&A 상세 · 글쓰기 → Q&A 탭
     'qwrite': 'qna',
     'nview': 'notice',        # 공지 상세 → 공지사항 탭
-    'guide': 'community',     # 서울 동네 가이드 → 동네커뮤니티 탭
-    'dong_view': 'dong',      # 동네 성적표 → 동별비교 탭
-    'gu_view': 'gu',          # 구 상세 → 구별비교 탭
-    'theme': 'gu',            # 테마 전체 순위 → 구별비교 탭
+    'detail': 'listing',      # [추가] 매물 상세 → 지도 · 매물 탭
 }
 
 
@@ -75,7 +94,9 @@ def site(request):
             }
             items.append(item)
             if is_main:
-                main_menu.append(item)
+                # [수정] 헤더에는 카테고리 이름(맞춤매물 · 동네궁합테스트 · 자취 가이드 · 커뮤니티)으로 보이고,
+                #        그 카테고리 안 어느 페이지를 보고 있어도 밑줄
+                main_menu.append(dict(item, title=cat['name'], active=(ns == cat['key'])))
         # open : 햄버거 메뉴에서 이 카테고리를 펼쳐 둘지 (지금 페이지의 카테고리면 펼침)
         c = dict(cat, items=items, open=(ns == cat['key']))
         menu.append(c)
@@ -89,5 +110,7 @@ def site(request):
         'MENU': menu,
         'MAIN_MENU': main_menu,
         'CUR_CAT': cur_cat,
+        # [추가] 메뉴에 없는 페이지의 위쪽 작은 글씨 (동네 성적표 · 구 비교 페이지는 메뉴에서 빠졌지만 메인 화면 링크로 들어올 수 있음)
+        'CUR_CRUMB': {'compare': '동네 성적표'}.get(ns, '회원'),
         'KAKAO_MAP_KEY': settings.KAKAO_MAP_KEY,
     }

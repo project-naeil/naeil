@@ -1,0 +1,19 @@
+{% extends 'sub_base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ community/templates/groupbuy.html : 💬 커뮤니티 > 자취생 공구 · 함수 community/views.py 의 groupbuy()  [추가 2026-12]
+=====================================================================
+{% endcomment %}
+{% block tab_title %}자취생 공구{% endblock %}
+{% block page_title %}자취생 공구{% endblock %}
+{% block page_desc %}혼자 사기엔 많은 생필품을 이웃과 나눠 사요.{% endblock %}
+{% block sub_css %}<link rel="stylesheet" href="{% static 'css/naeil.css' %}" />{% endblock %}
+
+{% block sub_content %}
+<div id="gbBox"></div>   <!-- static/js/community.js 가 그림 -->
+{% endblock %}
+
+{% block sub_js %}
+<script src="{% static 'js/community.js' %}"></script>
+{% endblock %}
