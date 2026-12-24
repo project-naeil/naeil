@@ -14,9 +14,11 @@ SIDOS = '서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 �
 
 
 def index(request):
+    cnt = Facility.objects.count()
     context = {
         'sidos': SIDOS,
-        'facility_cnt': Facility.objects.count(),   # 시설 DB 개수 (0 이면 메인 숫자 칸에서 빠짐)
+        'facility_cnt': cnt,             # 시설 DB 개수 (0 이면 메인 숫자 칸에서 빠짐)
+        'facility_man': cnt // 10000,    # 1,044,908 → 104 (만 단위, 아래는 버림). 1만 건보다 적으면 0 → 원래 숫자로 보임
         # [:3] = 앞에서 3개만 (SQL 의 LIMIT 3)
         # 순서는 board/models.py 의 Meta ordering 대로 (공지 : 고정글 → 최신순 / FAQ : order 순)
         'notices': Notice.objects.all()[:3],
