@@ -20,7 +20,7 @@ python -m venv .venv
 | 맞춤매물 | 서울 경계 지도(구 → 동 → 가격 핀), 조건 팝업 4개, 안전점수순 목록, 우편번호 찾기 | `find/templates/listing.html` · `static/js/listing.js` · `static/json/seoul_map.json` |
 | 매물 상세 | 보는 기준 탭, 이동수단 선택, 귀갓길 약도 · 점수 원그래프, 계약 전에 한 번 더 | `static/js/detail.js` · `static/js/partner.js` |
 | 출퇴근 · 통학 → **생활맞춤** | 이름 변경, 4단계 표시, 이동 조건 + 추천 동네 · 비용 비교, 주소로 찾기 | `commute/` · `static/js/commute.js` |
-| 동네궁합테스트 | 생활 취향 3개(사진) + 생활 조건 7개, 조건만 고르기 | `static/js/recommend.js` · `naeil.js` 의 `TASTE` |
+| 동네궁합 | 생활 취향 3개(사진) + 생활 조건 7개, 조건만 고르기 | `static/js/recommend.js` · `naeil.js` 의 `TASTE` |
 | 자취 가이드 | 체크리스트 12개, 내 집 준비 현황, 제휴 · 유료 카드 | `static/js/guide.js` |
 | 실행 | `start.bat` · `.env.example` 추가 | |
 
@@ -44,7 +44,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 | ⚖️ 구별비교 | 구 비교 + 안심순위(테마별 1등) + 부동산 바로가기 | `compare/templates/compare_gu.html` · `static/js/compare.js` |
 | ⚖️ 동별비교 | 동네 비교 | `compare/templates/compare_dong.html` |
 | (링크로 이동) | 동네 성적표 · 구 상세 · 테마 순위 | `compare_dong_view.html` · `compare_gu_view.html` · `compare_theme.html` |
-| 🎯 동네궁합테스트 | 맞춤 동네 찾기 (동네 MBTI + 거르기) | `recommend/templates/match.html` · `static/js/recommend.js` |
+| 🎯 동네궁합 | 맞춤 동네 찾기 (동네 MBTI + 거르기) | `recommend/templates/match.html` · `static/js/recommend.js` |
 | 📄 데이터출처 | ETC 출처 + 등급 체계 | `etc/templates/data_source.html` · `static/js/etc.js` |
 | 👤 회원가입 | 이메일 포함 회원가입 폼 | `member/forms.py` |
 | ⚖️ 매물비교 | (없음) → 준비 중 | `compare/templates/compare_listing.html` |
@@ -91,7 +91,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 |---|---|---|---|
 | 맞춤매물 | 지도 + 왼쪽 패널(목록 · 매물 요약 팝업) | `/find/listing/` (`?q=신림동`) | `find/templates/listing.html` · `static/js/listing.js` |
 | | 매물 상세 | `/find/listing/3/` | `find/templates/detail.html` · `static/js/detail.js` |
-| 동네궁합테스트 | 테스트 (나의 하루 6 + 성향 8 + 이건 싫어요 7) | `/recommend/match/` | `recommend/templates/match.html` · `static/js/recommend.js` |
+| 동네궁합 | 테스트 (나의 하루 6 + 성향 8 + 이건 싫어요 7) | `/recommend/match/` | `recommend/templates/match.html` · `static/js/recommend.js` |
 | | 결과 · 자취생활 미리보기 | `/recommend/result/` | `recommend/templates/result.html` · `static/js/recommend.js` |
 | 자취 가이드 (새 앱 `guide`) | 계약·입주 체크 · 전세 자가진단 · 피해 대처 | `/guide/checklist/` · `/guide/selfcheck/` · `/guide/damage/` | `guide/templates/*.html` · `static/js/guide.js` |
 | 커뮤니티 (새 앱 `community`) | 동네 이야기(예전 동네커뮤니티) · 자취생 공구 · 우리동네 소식 · 서울 동네 가이드 | `/community/story/` 등 | `community/templates/*.html` · `static/js/community.js` |
@@ -108,19 +108,19 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 ## [2026-12] 타깃 변경 : 전국 1인 20·30대 청년 (직장인 · 대학생) (naeil_14)
 
 메인 화면은 디자인 · 순서 그대로 두고 글만 바꿈 (`home/templates/index.html`).
-헤더 메뉴는 5개 : 맞춤매물 · **생활맞춤** · 동네궁합테스트 · 자취 가이드 · 커뮤니티
+헤더 메뉴는 5개 : 맞춤매물 · **생활맞춤** · 동네궁합 · 자취 가이드 · 커뮤니티
 
 | 메뉴 | 하위 페이지 | 주소 | 파일 |
 |---|---|---|---|
 | 맞춤매물 | 전국 지도 · 매물 상세 | /find/listing/ · /find/listing/3/ | find/templates/listing.html · detail.html, static/js/listing.js · detail.js |
 | 생활맞춤 (새 앱 `commute`) | 기준점 찾기 · 통근 동네 · 가성비 동네 · 근처 매물 | /commute/base/ · dong/ · value/ · near/ | commute/templates/commute_○○.html, static/js/commute.js |
-| 동네궁합테스트 | 테스트 · 결과 · 미리보기 | /recommend/match/ · result/ | static/js/recommend.js |
+| 동네궁합 | 테스트 · 결과 · 미리보기 | /recommend/match/ · result/ | static/js/recommend.js |
 | 자취 가이드 | 계약·입주 체크 · 전세 자가진단 · 피해 대처 · **청년 지원** | /guide/… · /guide/youth/ | guide/templates/youth.html |
 | 커뮤니티 | 동네 이야기(+ 우리동네 소식) · **학교 · 회사 글** · 자취생 공구 | /community/story/ · board/ · groupbuy/ | static/js/community.js |
 | 찜 목록 · 마이페이지 | 찜한 매물 · 비교함 · 비교 기록 / 생활 프로필 | /wish/… · /member/mypage/ | static/js/wish.js |
 
-- **생활 프로필** = 동네궁합테스트 답(`Store.ans`) + 기준점 찾기에서 고친 값(`Store.prof`). 모든 페이지가 `NE.profile()` 로 같은 값을 씀
-- **동네궁합테스트 나의 하루 7문항** : 맨 앞 '직장인 / 대학생' 에 따라 회사 ↔ 학교, 야근 ↔ 수업 · 알바 질문으로 바뀜. 고른 회사 · 학교가 있는 지역의 동네만 비교
+- **생활 프로필** = 동네궁합 답(`Store.ans`) + 기준점 찾기에서 고친 값(`Store.prof`). 모든 페이지가 `NE.profile()` 로 같은 값을 씀
+- **동네궁합 나의 하루 7문항** : 맨 앞 '직장인 / 대학생' 에 따라 회사 ↔ 학교, 야근 ↔ 수업 · 알바 질문으로 바뀜. 고른 회사 · 학교가 있는 지역의 동네만 비교
 - **기준점** (업무지구 9 · 대학 8) : `static/js/naeil.js` 의 `PLACES`
 - **서울 밖 동네** : data.js 는 서울만 있어서 `naeil.js` 의 `NATION` 에 부산 · 대구 · 대전 예시 동네 7곳 (비슷한 서울 동네 점수를 본뜸) → 전국 데이터를 넣으면 진짜 점수로 바꾸기
 - **매물 22개** (서울 15 · 부산 3 · 대구 2 · 대전 2) : `naeil.js` 의 `LISTINGS` (`tags` : 단기 · 셰어)

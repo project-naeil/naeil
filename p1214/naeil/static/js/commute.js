@@ -63,7 +63,7 @@ function base() {
       ${life(st ? '온라인 수업' : p.who === 'etc' ? '집에 있는 날' : '재택근무', 'remote', [[0, '없음'], [2, '주 1~2일'], [3, '주 3일 이상']])}
       ${p.who !== 'worker' ? '' : `<label class="cm-search">월 실수령액 (선택, 만원)<input type="number" id="cmInc" min="0" step="10" value="${inc || ''}" placeholder="예 : 260"><small>통근 동네의 주거비 비율 계산에만 쓰고 저장하지 않아요</small></label>`}
     </div>`)}
-  <section class="cm-next"><div><h2>${esc(pl.n)}까지 ${NE.MODE[p.mode]} 기준으로 동네를 찾아요</h2><p>${sample ? '아직 고르지 않아서 예시 조건이 들어 있어요. ' : ''}여기서 정한 내용은 맞춤매물 · 매물 상세 · 동네궁합테스트 결과에도 그대로 쓰여요</p></div>
+  <section class="cm-next"><div><h2>${esc(pl.n)}까지 ${NE.MODE[p.mode]} 기준으로 동네를 찾아요</h2><p>${sample ? '아직 고르지 않아서 예시 조건이 들어 있어요. ' : ''}여기서 정한 내용은 맞춤매물 · 매물 상세 · 동네궁합 결과에도 그대로 쓰여요</p></div>
     <a class="ne-btn main big" id="cmGoDong" href="${URLS.cdong}${inc ? '?inc=' + inc : ''}">다음 : ${NE.goWord(p)} 시간 안 동네 보기</a></section>`;
 }
 // 주소로 찾기 : 카카오 우편번호 서비스 (키 없이 무료) → 동네 중심 좌표로 추정 (지금은 서울만)
@@ -97,7 +97,7 @@ function form(p) {
     <div class="cm-pair"><label>도착 시각<input type="time" name="time" value="${p.time}" step="600" required></label><label>편도 최대${sel('maxT', [[30, '30분'], [45, '45분'], [60, '60분']])}</label></div>
     <label>월 주거 · 교통 예산 (만원)<input type="number" name="budget" min="20" max="300" step="1" value="${p.budget}" required></label>
     <button class="ne-btn main">맞춤 동네 분석하기</button>
-    <p class="ne-note">등록한 이동 조건은 매물 상세와 궁합테스트에도 적용돼요.</p></form>`;
+    <p class="ne-note">등록한 이동 조건은 매물 상세와 동네궁합에도 적용돼요.</p></form>`;
 }
 function dong() {
   const { p, sample } = NE.profile(), st = p.who === 'student', pl = NE.W(p.place), go = NE.goWord(p);

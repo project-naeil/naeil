@@ -123,7 +123,7 @@ if (rpBox) {
     <h3 class="rp-h">💬 자주 묻는 질문</h3>
     ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}
   </section>
-  <p class="rp-mbti">나랑 맞는 동네 유형이 궁금하다면? <a href="${URLS.match}">동네궁합테스트 해 보기 ›</a></p>
+  <p class="rp-mbti">나랑 맞는 동네 유형이 궁금하다면? <a href="${URLS.match}">동네궁합 해 보기 ›</a></p>
   ${notice}`;
 
   byId('rpShare').onclick = () => navigator.clipboard?.writeText(location.href).then(() => alert('주소를 복사했어요.'), () => prompt('주소를 복사하세요', location.href));
