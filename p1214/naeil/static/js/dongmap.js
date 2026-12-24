@@ -65,7 +65,7 @@ function mount(el, { p, rows, all, link, listLink, sel }) {
   }
   function card(id) {
     const x = by.get(id); if (!x) return;
-    box.innerHTML = `<div><b>${x.no}. ${esc(x.d.dong)}</b><small>${NE.sidoOf(x.d) === '서울' ? '' : x.d.sido + ' '}${x.d.gu}</small></div><dl><div><dt>편도 ${go}</dt><dd>${x.t}분</dd></div><div><dt>월 예상비용</dt><dd>${NE.nz(x.cost, '만')}</dd></div><div><dt>생활점수</dt><dd>${NE.nz(x.tot, '점')}</dd></div></dl><p><a href="${listLink(x.d)}">매물 보기</a><a href="${link(x.d)}">자취생활 미리보기</a></p>`;
+    box.innerHTML = `<div><b>${x.no}. ${esc(x.d.dong)}</b><small>${x.d.gk}</small></div><dl><div><dt>편도 ${go}</dt><dd>${x.t}분</dd></div><div><dt>월 예상비용</dt><dd>${NE.nz(x.cost, '만')}</dd></div><div><dt>생활점수</dt><dd>${NE.nz(x.tot, '점')}</dd></div></dl><p><a href="${listLink(x.d)}">매물 보기</a><a href="${link(x.d)}">자취생활 미리보기</a></p>`;
   }
   const table = el.closest('.ne-card');
   const each = (id, fn) => { if (id) table.querySelectorAll('[data-dong]').forEach(e => { if (e.dataset.dong === id) fn(e); }); };

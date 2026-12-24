@@ -5,7 +5,7 @@ from .models import GroupBuy, News, Post
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'gu', 'dong', 'room', 'created_at')
+    list_display = ('title', 'category', 'sido', 'gu', 'dong', 'room', 'created_at')
     list_filter = ('category',)
     search_fields = ('title', 'dong')
 

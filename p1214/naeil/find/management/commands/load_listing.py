@@ -1,12 +1,12 @@
 # =====================================================================
-# load_listing : 전처리한 매물 CSV → DB(Listing)
-#   python manage.py load_listing "data/매물.csv"            (이어서 추가)
+# load_listing : 전처리한 매물 CSV · JSON → DB(Listing)
+#   python manage.py load_listing "data/매물.csv"            (이어서 추가 · .json 도 됨)
 #   python manage.py load_listing "data/매물.csv" --clear    (기존 매물을 지우고 새로)
 #   양식 : data_template/매물_양식.csv
 # =====================================================================
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from find.importers import TEMPLATE, read_csv, to_number
+from find.importers import TEMPLATE, numbered, read_csv, to_number
 from find.models import Listing
 
 TEXT = [('시도', 'sido'), ('시군구', 'gu'), ('행정동', 'dong'), ('거래', 'kind'), ('방종류', 'room_type'), ('가까운역', 'station'), ('방향', 'direction'), ('옵션', 'options'), ('메모', 'note')]
@@ -16,7 +16,7 @@ YN = [('소유자확인', 'owner_ok'), ('압류', 'seized'), ('신탁', 'trust')
 
 
 class Command(BaseCommand):
-    help = '전처리한 매물 CSV 를 매물 표에 넣어요 (양식 : data_template/매물_양식.csv)'
+    help = '전처리한 매물 CSV · JSON 을 매물 표에 넣어요 (양식 : data_template/매물_양식.csv)'
 
     def add_arguments(self, parser):
         parser.add_argument('path')
@@ -30,27 +30,27 @@ class Command(BaseCommand):
             raise CommandError(f'필요한 열이 없어요 : {", ".join(sorted(need - set(rows[0])))}')
         places = {(r['시도'], r['시군구'], r['행정동']) for r in read_csv(TEMPLATE)}
         objs, bad = [], []
-        for i, r in enumerate(rows, 2):
+        for at, r in numbered(opt['path'], rows):
             o = Listing()
             for c, f in TEXT:
                 if (r.get(c) or '').strip():
                     setattr(o, f, r[c].strip())
             for c, f, must in NUM:
-                v = to_number(r.get(c), f'{i}번째 줄 {c}')
+                v = to_number(r.get(c), f'{at} {c}')
                 if v is None and must:
-                    raise CommandError(f'{i}번째 줄 {c} : 꼭 있어야 하는 값이에요')
+                    raise CommandError(f'{at} {c} : 꼭 있어야 하는 값이에요')
                 if v is not None:
                     setattr(o, f, v if f in ('lat', 'lng') else round(v))
             for c, f in YN:
                 v = (r.get(c) or '').strip().upper()
                 if v:
                     if v not in ('Y', 'N'):
-                        raise CommandError(f'{i}번째 줄 {c} : Y 또는 N 이어야 해요 ({v})')
+                        raise CommandError(f'{at} {c} : Y 또는 N 이어야 해요 ({v})')
                     setattr(o, f, v == 'Y')
             if o.kind not in dict(Listing.KIND) or o.room_type not in dict(Listing.TYPE):
-                raise CommandError(f'{i}번째 줄 : 거래는 월세 · 전세, 방종류는 {" · ".join(dict(Listing.TYPE))} 중 하나여야 해요')
+                raise CommandError(f'{at} : 거래는 월세 · 전세, 방종류는 {" · ".join(dict(Listing.TYPE))} 중 하나여야 해요')
             if (o.sido, o.gu, o.dong) not in places:
-                bad.append(f'{i}번째 줄 {o.sido} {o.gu} {o.dong}')
+                bad.append(f'{at} {o.sido} {o.gu} {o.dong}')
             objs.append(o)
         if bad:
             raise CommandError(f'동네 이름이 우리 목록(동네데이터_양식.csv)과 달라요 {len(bad)}건\n  ' + '\n  '.join(bad[:10]))

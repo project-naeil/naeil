@@ -52,6 +52,11 @@ python -m venv .venv
 ```powershell
 .\.venv\Scripts\python.exe manage.py load_dong "data\동네데이터.csv"
 ```
+CSV 대신 **JSON** 도 돼요 (`load_dong` · `load_listing` · `count_dong` · `load_facility` 모두). 열 이름은 CSV 와 똑같이, 한 겹으로 적어요.
+```json
+[ {"행정동코드": "1111051500", "시도": "서울", "시군구": "종로구", "행정동": "청운효자동", "카페": null} ]
+```
+pandas 에서는 `df.to_json("동네데이터.json", orient="records", force_ascii=False)`. 값이 없으면 `null`, 예 · 아니요는 `"Y"`/`"N"` 이나 `true`/`false`.
 빈 칸은 '값 없음' 이고 0 은 '0개' 예요. 열을 나눠서 여러 번 넣어도 되고, 필요한 열만 있어도 돼요.
 
 **3. 매물** : `data_template/매물_양식.csv` 를 채워서 (예 · 아니요 칸은 Y / N)
@@ -68,6 +73,7 @@ python -m venv .venv
 | 가성비 | 월세중간값_만원 · 전세중간값_만원 + 슬세권 · 역세권 점수 |
 | 자기관리 / 숲세권 / 반려동물 | 헬스장 · 병원_의원 · 공원 / 공원 · 녹지비율_퍼센트 / 동물병원 · 펫샵 · 공원 |
 
+점수 · 등급 · 순위는 **전국 행정동**끼리 비교해요 (전국 평균이 50점). 거리와 밀도는 도시와 시골 차이가 너무 커서 로그로 줄인 다음 계산해요.
 직접 계산한 점수가 있으면 `점수_…` 열에 0~100 으로 넣으면 그 값을 그대로 써요. 계산식은 `static/js/data.js` 의 `RECIPE`.
 게시글 · 공구 · 소식은 `/admin/` 에서 넣어요 (`community/models.py`). 지하철 막차는 `naeil.js` 의 `LAST` 에 시간표를 넣으면 나와요.
 
@@ -82,7 +88,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 | 새 메뉴 | 처음 프로젝트 | 파일 |
 |---|---|---|
 | 🏠 맞춤매물 | 안심점수 지도 (score.html) + 주변 시설 API + Facility DB | `find/templates/listing.html` · `static/js/find.js` · `find/views.py` 의 `nearby` |
-| 🏠 동네커뮤니티 | 커뮤니티 + 서울 동네 가이드 | `find/templates/community.html` · `guide.html` |
+| 🏠 동네커뮤니티 | 커뮤니티 + 전국 동네 가이드 | `find/templates/community.html` · `guide.html` |
 | ⚖️ 구별비교 | 구 비교 + 안심순위(테마별 1등) + 부동산 바로가기 | `compare/templates/compare_gu.html` · `static/js/compare.js` |
 | ⚖️ 동별비교 | 동네 비교 | `compare/templates/compare_dong.html` |
 | (링크로 이동) | 동네 성적표 · 구 상세 · 테마 순위 | `compare_dong_view.html` · `compare_gu_view.html` · `compare_theme.html` |
@@ -91,7 +97,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 | 👤 회원가입 | 이메일 포함 회원가입 폼 | `member/forms.py` |
 | ⚖️ 매물비교 | (없음) → 준비 중 | `compare/templates/compare_listing.html` |
 
-- 서울 전체 동 점수 · 등급 · 순위 : `static/js/data.js` (처음 프로젝트 script.js 데이터 부분 + data.js)
+- 전국 동 점수 · 등급 · 순위 : `static/js/data.js` (처음 프로젝트 script.js 데이터 부분 + data.js)
 - 데이터 페이지 공통 스타일 : `static/css/data.css` (처음 프로젝트 common.css + style.css 일부)
 - JS 안 페이지 주소는 직접 쓰지 않고 `templates/base.html` 의 `window.URLS` 에서 꺼내 씀
 - 카카오 지도는 `.env` 의 `KAKAO_MAP_KEY` 가 있어야 보여요 (없으면 지도 자리에 안내, 나머지 기능은 동작)
@@ -136,7 +142,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 | 동네궁합 | 테스트 (나의 하루 6 + 성향 8 + 이건 싫어요 7) | `/recommend/match/` | `recommend/templates/match.html` · `static/js/recommend.js` |
 | | 결과 · 자취생활 미리보기 | `/recommend/result/` | `recommend/templates/result.html` · `static/js/recommend.js` |
 | 자취 가이드 (새 앱 `guide`) | 계약·입주 체크 · 전세 자가진단 · 피해 대처 | `/guide/checklist/` · `/guide/selfcheck/` · `/guide/damage/` | `guide/templates/*.html` · `static/js/guide.js` |
-| 커뮤니티 (새 앱 `community`) | 동네 이야기(예전 동네커뮤니티) · 자취생 공구 · 우리동네 소식 · 서울 동네 가이드 | `/community/story/` 등 | `community/templates/*.html` · `static/js/community.js` |
+| 커뮤니티 (새 앱 `community`) | 동네 이야기(예전 동네커뮤니티) · 자취생 공구 · 우리동네 소식 · 전국 동네 가이드 | `/community/story/` 등 | `community/templates/*.html` · `static/js/community.js` |
 | 찜 목록 (헤더 하트, 새 앱 `wish`) | 찜한 매물 · 비교함 · 비교 기록 | `/wish/likes/` · `/wish/compare/` · `/wish/history/` | `wish/templates/*.html` · `static/js/wish.js` |
 
 - 공통 계산(출근 시간 · 교통비 · 등기 점수 · 테스트 질문) : `static/js/naeil.js`
@@ -164,7 +170,7 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 - **생활 프로필** = 동네궁합 답(`Store.ans`) + 기준점 찾기에서 고친 값(`Store.prof`). 모든 페이지가 `NE.profile()` 로 같은 값을 씀
 - **동네궁합 나의 하루 7문항** : 맨 앞 '직장인 / 대학생' 에 따라 회사 ↔ 학교, 야근 ↔ 수업 · 알바 질문으로 바뀜. 고른 회사 · 학교가 있는 지역의 동네만 비교
 - **기준점** (업무지구 9 · 대학 8) : `static/js/naeil.js` 의 `PLACES`
-- **서울 밖 동네** : data.js 는 서울만 있어서 `nation.js` 의 전국 동 이름 · 위치 (점수 · 시세는 DB) → 전국 데이터를 넣으면 진짜 점수로 바꾸기
+- **전국 동네** : `nation.js` 의 전국 행정동 이름 · 위치로 `data.js` 가 목록을 만들고, 점수 · 시세는 DB 에서 옴 (nation.js 를 data.js 보다 먼저 불러와야 함)
 - **매물** : DB(`find/models.py` 의 `Listing`)에 넣은 것만 보임
 - **가성비 지수** = (생활만족도 ÷ 한 달 비용) ÷ 60분 안 동네 평균 × 100
 - 우리동네 소식 페이지(/community/news/)는 동네 이야기 오른쪽 칸으로 합침 (예전 주소는 그쪽으로 보냄)

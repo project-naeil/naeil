@@ -51,7 +51,7 @@ function drawCompare() {
     h += `<div class="ws-grid">${ds.map(d => `<section class="ne-card"><h3>${NE.sidoOf(d)} ${d.gu} ${esc(d.dong)}</h3>
       <div class="ne-mets two"><div><span>종합 점수</span><b>${NE.nz(d.s.total, '점')}</b></div><div><span>월세 중간값</span><b>${d.m.monthly == null ? '-' : Math.round(d.m.monthly) + '만'}</b></div></div>
       ${KS.map(([k, n]) => `<div class="rs-bar"><span>${n}</span><div><i style="width:${d.s[k] || 0}%"></i></div><b>${NE.nz(d.s[k])}</b></div>`).join('')}
-      <p class="ne-note">${d.pct.total ? `서울 상위 ${d.pct.total}% · 등급 ${d.grade.total}` : d.s.total == null ? '동네 점수를 준비하고 있어요' : ''}</p></section>`).join('')}</div>`;
+      <p class="ne-note">${d.pct.total ? `전국 상위 ${d.pct.total}% · 등급 ${d.grade.total}` : d.s.total == null ? '동네 점수를 준비하고 있어요' : ''}</p></section>`).join('')}</div>`;
   }
   cmpBox.innerHTML = h;
 }

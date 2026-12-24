@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    동네궁합테스트 (recommend/templates/match.html)   : 질문지
    결과 · 미리보기 (recommend/templates/result.html) : 결과 + 자취생활 미리보기
-   ※ data.js → naeil.js 다음에 불러와야 함 (서울 전체 동 점수 + 나의 하루 질문 · 출근 시간 계산)
+   ※ data.js → naeil.js 다음에 불러와야 함 (전국 동 점수 + 나의 하루 질문 · 출근 시간 계산)
    ---------------------------------------------------------------------
    [수정 2026-12] 예전 질문지(성향 8 + 이건 싫어요 7)는 그대로 두고, 맨 앞에 '나의 하루' 6문항을 넣음
      1단계 나의 하루 6개      → 생활 프로필 (출근지 · 도착 시각 · 수단 · 늦은 귀가 · 재택 · 취미)
@@ -30,19 +30,19 @@ const TOP_N = 5;
 
 /* ---------- 3단계 : 안 맞는 동네 거르기 (예전 그대로) ---------- */
 const ALL_FQ = [
-  { id: 'night', on: d => d.pct.safe, icon: '🌙', why: '밤길 불안', q: '밤길이 불안한 동네는 빼 드릴까요?', sub: 'CCTV · 가로등 · 지구대로 본 안심 귀가 점수가 서울 하위 30%인 곳',
+  { id: 'night', on: d => d.pct.safe, icon: '🌙', why: '밤길 불안', q: '밤길이 불안한 동네는 빼 드릴까요?', sub: 'CCTV · 가로등 · 지구대로 본 안심 귀가 점수가 전국 하위 30%인 곳',
     opts: [['네, 빼 주세요', d => d.pct.safe > 70], ['상관없어요', null]] },
   { id: 'subway', on: d => d.m.subway != null, icon: '🚇', why: '역이 멀어요', q: '지하철역까지 몇 분까지 걸을 수 있어요?', sub: '동네 중심에서 가장 가까운 역까지 (걸음 1분 = 80m)',
     opts: [['10분 넘으면 빼기', d => d.m.subway > 800], ['15분 넘으면 빼기', d => d.m.subway > 1200], ['상관없어요', null]] },
   { id: 'rent', on: d => d.m.monthly != null, icon: '💸', why: '예산 초과', q: '월세는 얼마까지 낼 수 있어요?', sub: '동네 월세 중간값이 예산보다 비싸면 빼요',
     opts: [['50만원까지', d => d.m.monthly > 50], ['60만원까지', d => d.m.monthly > 60], ['70만원까지', d => d.m.monthly > 70], ['상관없어요', null]] },
-  { id: 'loud', on: d => d.pct.conv, icon: '🍻', why: '시끄러운 번화가', q: '밤늦게까지 북적이는 번화가는요?', sub: '편의점 · 카페가 가장 몰린 서울 상위 10% 동네',
+  { id: 'loud', on: d => d.pct.conv, icon: '🍻', why: '시끄러운 번화가', q: '밤늦게까지 북적이는 번화가는요?', sub: '편의점 · 카페가 가장 몰린 전국 상위 10% 동네',
     opts: [['싫어요, 빼 주세요', d => d.pct.conv <= 10], ['상관없어요', null]] },
-  { id: 'conv', on: d => d.pct.conv, icon: '🏪', why: '편의시설 부족', q: '편의점 · 세탁소가 멀면 곤란한가요?', sub: '생활 편의 점수가 서울 하위 25%인 곳',
+  { id: 'conv', on: d => d.pct.conv, icon: '🏪', why: '편의시설 부족', q: '편의점 · 세탁소가 멀면 곤란한가요?', sub: '생활 편의 점수가 전국 하위 25%인 곳',
     opts: [['네, 빼 주세요', d => d.pct.conv > 75], ['상관없어요', null]] },
-  { id: 'green', on: d => d.pct.green, icon: '🌳', why: '공원 부족', q: '공원 · 산책길이 가까이 있어야 하나요?', sub: '숲세권 점수가 서울 하위 25%인 곳',
+  { id: 'green', on: d => d.pct.green, icon: '🌳', why: '공원 부족', q: '공원 · 산책길이 가까이 있어야 하나요?', sub: '숲세권 점수가 전국 하위 25%인 곳',
     opts: [['네, 빼 주세요', d => d.pct.green > 75], ['상관없어요', null]] },
-  { id: 'pet', on: d => d.pct.pet, icon: '🐾', why: '반려동물 여건', q: '반려동물과 같이 살 건가요?', sub: '동물병원 · 산책 여건이 서울 하위 25%인 곳을 빼요',
+  { id: 'pet', on: d => d.pct.pet, icon: '🐾', why: '반려동물 여건', q: '반려동물과 같이 살 건가요?', sub: '동물병원 · 산책 여건이 전국 하위 25%인 곳을 빼요',
     opts: [['네, 빼 주세요', d => d.pct.pet > 75], ['아니요', null]] },
 ];
 const FQ = ALL_FQ.filter(q => window.DR.DONGS.some(q.on));   // 데이터가 있는 조건만 물어봄
@@ -143,7 +143,7 @@ if (rsBox) {
       <ul class="mb-axes">${[...p.code].map(c => `<li><b>${c}</b>${NE.DESC[c]}</li>`).join('')}</ul></div>` : ''}
     <div class="fq-sum">${region} 동네 <b>${N}곳</b> 중 안 맞는 <b class="cut">${out.length}곳</b>을 빼고 <b>${pool.length}곳</b>이 남았어요${pool.length ? '' : ` · 조건을 다 맞추는 동네가 없어서 ${region} 전체에서 골랐어요`}</div>
     <h3 class="rp-h">잘 맞는 동네 TOP ${top.length} <small>누르면 아래 미리보기가 바뀌어요</small></h3>
-    <div class="rs-top">${top.map((o, i) => `<button class="${o.d === d ? 'on' : ''}" data-pick="${esc(o.d.id)}"><span class="no">${i + 1}</span><b>${esc(o.d.dong)}</b><small>${o.d.gu}</small><em>${o.tot}점 · ${grade(o.tot)}</em><span class="ne-mute">${o.cost === null ? '' : `한 달 약 ${Math.round(o.cost)}만 · `}${go} ${o.t}분</span></button>`).join('')}</div>
+    <div class="rs-top">${top.map((o, i) => `<button class="${o.d === d ? 'on' : ''}" data-pick="${esc(o.d.id)}"><span class="no">${i + 1}</span><b>${esc(o.d.dong)}</b><small>${o.d.gk}</small><em>${o.tot}점 · ${grade(o.tot)}</em><span class="ne-mute">${o.cost === null ? '' : `한 달 약 ${Math.round(o.cost)}만 · `}${go} ${o.t}분</span></button>`).join('')}</div>
 
     <section class="ne-card rs-main">
       <div class="rs-head"><div class="dt-score ok"><b>${x.tot}</b><span>${grade(x.tot)}</span></div>
@@ -164,7 +164,7 @@ if (rsBox) {
         <ol class="rs-tl">
           <li><b>${hm(p.time, -x.t - 5)}</b><span>집 출발${p.mode === 'pt' && sw !== null ? ` → 가까운 역까지 도보 약 ${sw}분` : ''}</span></li>
           <li><b>${hm(p.time, -5)}</b><span>${NE.W(p.place).n} 도착 · 여유 5분</span></li>
-          <li><b>${p.late === '0' ? (st ? '18:00' : '19:30') : (st ? '23:00' : '22:40')}</b><span>${st ? '수업 · 알바 끝나고' : '퇴근 후'} 귀가${d.s.safe == null ? '' : ` · 안심 귀가 ${d.s.safe}점${d.pct.safe ? ` (서울 상위 ${d.pct.safe}%)` : ''}`}</span></li>
+          <li><b>${p.late === '0' ? (st ? '18:00' : '19:30') : (st ? '23:00' : '22:40')}</b><span>${st ? '수업 · 알바 끝나고' : '퇴근 후'} 귀가${d.s.safe == null ? '' : ` · 안심 귀가 ${d.s.safe}점${d.pct.safe ? ` (전국 상위 ${d.pct.safe}%)` : ''}`}</span></li>
           ${p.hobby.length ? `<li><b>${p.late === '0' ? '20:30' : '주말'}</b><span>${p.hobby.map(k => NE.HOB[k]).join(' · ')}</span></li>` : ''}
         </ol>
       </section>
@@ -173,7 +173,7 @@ if (rsBox) {
     <section class="ne-card"><h2>AI 생활분석</h2><p>${ai(x)}</p><p class="ne-note">위 점수를 바탕으로 쓴 설명이에요 · 지금은 규칙으로 만든 문장이고, 실제 서비스에서는 LLM 이 같은 숫자로 문장만 씁니다</p></section>
 
     ${out.length ? `<details class="fq-out"><summary>🚫 걸러진 동네 ${out.length}곳 보기</summary>
-      <ul>${out.slice(0, 60).map(o => `<li>${esc(o.d.dong)} <small>${o.d.gu}</small> <em>${o.why.join(' · ')}</em></li>`).join('')}</ul>${out.length > 60 ? `<p class="rc-sub">… 외 ${out.length - 60}곳</p>` : ''}</details>` : ''}
+      <ul>${out.slice(0, 60).map(o => `<li>${esc(o.d.dong)} <small>${o.d.gk}</small> <em>${o.why.join(' · ')}</em></li>`).join('')}</ul>${out.length > 60 ? `<p class="rc-sub">… 외 ${out.length - 60}곳</p>` : ''}</details>` : ''}
 
     <div class="rc-end">
       <a class="dr-btn main" href="${URLS.listing}?sido=${encodeURIComponent(NE.sidoOf(d))}&gu=${encodeURIComponent(d.gu)}&dong=${encodeURIComponent(d.dong)}">${esc(d.dong)} 매물 보기${lc ? ` (${lc}개)` : ''}</a>

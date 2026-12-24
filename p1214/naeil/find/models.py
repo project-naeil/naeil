@@ -13,7 +13,7 @@
 #      python manage.py makemigrations find    ← 바뀐 설계도를 migrations 폴더에 기록
 #      python manage.py migrate                ← 실제 DB(db.sqlite3) 에 표 만들기 · 고치기
 from django.db import models
-import csv   # CSV 읽기 (판다스 read_csv 대신 파이썬 기본 도구 사용 → 설치할 것 없음)
+from .importers import read_csv   # CSV · JSON 읽기 (판다스 read_csv 대신 직접 만든 도우미 → 설치할 것 없음)
 
 
 # =====================================================================
@@ -40,8 +40,8 @@ class Facility(models.Model):
     # db_index=True : 이 열로 검색을 빨리 하게 색인(INDEX) 만들기 → 위도·경도 범위 검색이 빨라짐
     kind = models.CharField('종류', max_length=20, choices=KINDS, db_index=True)
     name = models.CharField('이름·주소', max_length=200, blank=True)   # blank=True : 비워 둬도 됨
-    lat = models.FloatField('위도', db_index=True)    # 예: 37.4842 (서울은 37.4 ~ 37.7)
-    lng = models.FloatField('경도', db_index=True)    # 예: 126.9297 (서울은 126.8 ~ 127.2)
+    lat = models.FloatField('위도', db_index=True)    # 예: 37.4842 (전국은 33 ~ 39)
+    lng = models.FloatField('경도', db_index=True)    # 예: 126.9297 (전국은 124 ~ 132)
     qty = models.PositiveIntegerField('개수', default=1)   # CCTV처럼 한 위치에 여러 대가 있을 때 (카메라 대수)
 
     class Meta:
@@ -68,14 +68,7 @@ class Facility(models.Model):
     def load_csv(cls, path, kind, lat='위도', lng='경도', name=None, qty=None, clear=True):
         if kind not in dict(cls.KINDS):
             raise ValueError(f'kind 는 {list(dict(cls.KINDS))} 중 하나여야 해요')
-        # 공공데이터 CSV는 utf-8 또는 cp949(엑셀 저장) 두 가지가 많아서 둘 다 시도
-        for enc in ('utf-8-sig', 'cp949'):
-            try:
-                with open(path, encoding=enc, newline='') as f:
-                    rows = list(csv.DictReader(f))   # 한 줄 = dict {'위도': '37.4', '경도': '126.9', ...}  (판다스 행 하나와 비슷)
-                break
-            except UnicodeDecodeError:
-                continue
+        rows = read_csv(path)   # CSV(utf-8 · cp949) · JSON 둘 다 읽음 (find/importers.py). 한 줄 = dict {'위도': '37.4', '경도': '126.9', ...}
         objs, skip = [], 0
         for row in rows:
             try:

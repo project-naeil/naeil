@@ -22,7 +22,7 @@ const inc = +(new URLSearchParams(location.search).get('inc') || 0);   // 월 �
 const S = { q: '', nmin: 45, type: '전체', short: false, vb: 70, rows: ROWS, cards: CARDS };
 const enc = encodeURIComponent;
 const mapLink = d => `${URLS.listing}?sido=${enc(NE.sidoOf(d))}&gu=${enc(d.gu)}&dong=${enc(d.dong)}`;
-const guOf = d => NE.sidoOf(d) === '서울' ? d.gu : `${d.sido} ${d.gu}`;
+const guOf = d => d.gk;   // '서울 관악구'
 
 /* ---------- 공통 ---------- */
 const whoTabs = p => `<div class="ne-tabs cm-who" role="group" aria-label="생활 유형">${Object.entries(NE.WHO).map(([k, v]) => `<button class="ne-chip" data-who="${k}" aria-pressed="${p.who === k}">${v}</button>`).join('')}</div>`;

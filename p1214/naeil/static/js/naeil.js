@@ -2,7 +2,7 @@
    내일의 집 - [공통 계산] static/js/naeil.js
    ---------------------------------------------------------------------
    맞춤매물 · 매물 상세 · 동네궁합테스트 결과 · 찜 목록이 같이 쓰는 데이터와 계산
-   ※ static/js/data.js 다음에 불러와야 함 (window.DR 의 서울 전체 동 점수 · 시세를 씀)
+   ※ static/js/data.js 다음에 불러와야 함 (window.DR 의 전국 동 점수 · 시세를 씀)
    꺼내 쓰는 법 :  const { LISTINGS, profile, lCost } = window.NE;
    [수정 2026-12 · 3차] 타깃 = 전국 1인 20·30대 청년 (직장인 · 대학생)
      - 출근지 WORK → 기준점 PLACES (직장인 = 업무지구 / 대학생 = 대학교, 시도 포함)
@@ -17,7 +17,7 @@
 ===================================================================== */
 (() => {
 if (!window.DR) return;
-const { DONGS, findDong, lim, esc, ok, scoreAll, metricsOf } = window.DR;
+const { DONGS, findDong, lim, esc, ok } = window.DR;
 
 /* ---------- 기준점 : 회사(업무지구) · 학교 ---------- */
 // type : worker 직장인 / student 대학생   sido : 그 기준점이 있는 지역 → 그 지역 동네만 비교
@@ -136,34 +136,21 @@ const goWord = p => p.who === 'student' ? '통학' : p.who === 'etc' ? '이동' 
 const regionOf = p => W(p.place).sido;
 const profLine = p => `${WHO[p.who]} · ${W(p.place).n} ${p.time} · ${MODE[p.mode]}${p.remote ? ` · ${p.who === 'student' ? '온라인 수업' : '재택'} 주 ${p.remote}일` : ''}`;
 
-/* ---------- 동네 : 서울 = data.js / 그 밖 = nation.js ---------- */
-DONGS.forEach(d => { if (!d.sido) d.sido = '서울'; });
-// 전국 행정동 (nation.js) : 이름 · 좌표는 실제 값, 시설 · 시세 · 점수는 DB 에 있는 것만
+/* ---------- 동네 : 전국 행정동 (data.js 가 nation.js 로 만든 목록) ---------- */
 const NO_MAP = {};      // 행정동이 아닌 이름 → 지도에서 묶을 행정동 (지금은 없음)
-const CENTER = {};   // 실제 행정동 가운데 좌표
-(() => {
-  const seoul = DONGS.filter(d => d.sido === '서울'), rest = [];
-  Object.entries(window.NATION_DONGS || {}).forEach(([sido, gus]) => Object.entries(gus).forEach(([gu, list]) => list.split(';').forEach(t => {
-    const [dong, lat, lng] = t.split(','), at = { lat: +lat, lng: +lng };
-    if (sido === '서울') { CENTER[`${gu} ${dong}`] = at; return; }
-    rest.push({ id: `${sido} ${gu} ${dong}`, sido, gu, dong, ...at, m: metricsOf(sido, gu, dong), s: {}, rank: {}, pct: {}, grade: {} });
-  })));
-  scoreAll(rest, seoul.some(d => ok(d.s.total)) ? seoul : rest);   // 서울 점수가 있으면 같은 기준으로
-  DONGS.push(...rest);
-})();
 const sidoOf = d => (d && d.sido) || '서울';
 const dongsIn = sido => DONGS.filter(d => sidoOf(d) === sido);
 
 /* ---------- 동네 좌표 (출근 시간 계산용) ---------- */
 // 실제 행정동 가운데 좌표 (nation.js)
-const coordOf = d => d.lat ? { lat: d.lat, lng: d.lng } : CENTER[d.id] || { lat: 37.5665, lng: 126.978 };
+const coordOf = d => ({ lat: d.lat, lng: d.lng });
 
 /* ---------- 출근 시간 · 교통비 (직선거리로 추정) ---------- */
 // 대중교통 = 15분(역까지 + 대기 + 역에서 회사) + 거리 × 2.6분 / 자차 = 8분 + 거리 × 4.2분 / 자전거 = 4분 + 거리 × 5.2분
 const km = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lng - b.lng) * 88);
 const days = p => (5 - p.remote) * 4.3;   // 한 달 출근일
 const trip = (pt, p, m = p.mode) => { const k = km(pt, W(p.place)); return m === 'car' ? Math.round(8 + k * 4.2) : m === 'walk' ? Math.round(4 + k * 5.2) : Math.round(15 + k * 2.6); };
-// 교통비 (만원) : 대중교통 = 기본요금 왕복 × 출근일 과 기후동행카드 중 싼 쪽 / 자차 = 유류비 + 주차비 10만 / 자전거 = 0
+// 교통비 (만원) : 대중교통 = 기본요금 왕복 × 출근일 과 기후동행카드 중 싼 쪽 (기후동행카드는 서울로 다닐 때만) / 자차 = 유류비 + 주차비 10만 / 자전거 = 0
 // ★ 요금은 예시 값 → 실제 요금으로 바꾸기 (FARE)
 const FARE = { base: 0.155, pass: 6.2, fuel: 0.17, kmPerL: 12, parking: 10 };
 const r1 = v => Math.round(v * 10) / 10;
@@ -171,7 +158,7 @@ const estFare = (pt, p, m = p.mode) => {   // 거리로 추정한 한 달 교통
   const k = km(pt, W(p.place)), n = days(p);
   if (m === 'walk') return 0;
   if (m === 'car') return r1(k * 2 * n / FARE.kmPerL * FARE.fuel + FARE.parking);
-  return r1(Math.min(FARE.base * 2 * n, FARE.pass));
+  return r1(W(p.place).sido === '서울' ? Math.min(FARE.base * 2 * n, FARE.pass) : FARE.base * 2 * n);
 };
 // 한 달 교통비 : 이동수단별 하루 비용(원)을 입력했으면 그 값 × 한 달 이동일, 비워 뒀으면 거리로 추정
 const fare = (pt, p, m = p.mode) => p.daily && p.daily[m] != null ? r1(p.daily[m] * days(p) / 10000) : estFare(pt, p, m);

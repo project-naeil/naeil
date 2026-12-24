@@ -127,7 +127,7 @@ function drawList() {
   const { ls, p } = cache, where = F.dong || F.gu || F.sido || '전국';
   $('lsCount').innerHTML = `${esc(where)} <b>${ls.length.toLocaleString()}</b>건`;
   listEl.innerHTML = ls.slice(0, shown).map(l => { const s = safeOf(l); return `<li><a class="lp-item${hot === l.id ? ' on' : ''}" href="${NE.detailUrl(l.id)}" data-id="${l.id}">
-      <span class="lp-where">${l.sido === '서울' || F.sido ? '' : l.sido + ' '}${l.gu} ${esc(l.dong)} · ${l.type}</span>${s === null ? '' : `<span class="lp-safe ${sCls(s)}">안전 ${s}</span>`}
+      <span class="lp-where">${F.sido ? '' : l.sido + ' '}${l.gu} ${esc(l.dong)} · ${l.type}</span>${s === null ? '' : `<span class="lp-safe ${sCls(s)}">안전 ${s}</span>`}
       <strong>${price(l)}<small>만원</small></strong>
       <span class="lp-spec">${l.area}m² · ${l.floor < 0 ? '반지하' : l.floor + '층'} · 관리비 ${l.fee}만원${F.sort === 'cost' ? ` · 한 달 약 ${Math.round(NE.lCost(l, p))}만` : F.sort === 'trip' ? ` · ${NE.tripTxt(l, p)}` : F.sort === 'reg' ? ` · 등기 ${NE.reg(l).s}점` : ''}</span><span class="lp-go">상세 보기</span></a></li>`; }).join('')
     || (!pool().length ? '<li class="lp-empty"><b>아직 등록된 매물이 없어요</b><span>매물이 올라오면 여기와 지도에 함께 보여 드려요.</span></li>' : '') || `<li class="lp-empty"><b>조건에 맞는 매물이 없어요</b><span>비용을 올리거나 지역을 넓혀 보세요.</span><button type="button" class="ne-btn" data-reset>조건 초기화</button></li>`;
@@ -317,7 +317,7 @@ const cntOf = x => (CNT[[x.sido, x.gu, x.dong].filter(Boolean).join('|')] || 0).
 const sug = Suggest.attach($('lsQ'), {
   empty: '예상되는 지역이 없어요. 도로명 주소는 검색을 눌러 찾아요.',
   find: q => AREAS.map(x => { const a = Suggest.match(q, x.t), b = x.lv ? Suggest.match(q, `${x.sido} ${x.gu} ${x.dong}`) : Suggest.match(q, x.sido); return { x, m: a >= 0 ? a : b >= 0 ? 50 + b : -1 }; })
-    .filter(o => o.m >= 0).sort((a, b) => a.m - b.m || a.x.lv - b.x.lv || (b.x.sido === '서울') - (a.x.sido === '서울') || a.x.t.localeCompare(b.x.t, 'ko', { numeric: true })).slice(0, 8)
+    .filter(o => o.m >= 0).sort((a, b) => a.m - b.m || a.x.lv - b.x.lv || a.x.t.localeCompare(b.x.t, 'ko', { numeric: true })).slice(0, 8)
     .map(({ x }) => ({ ...x, s: `${x.s}${pool().length ? ` · 매물 ${cntOf(x)}건` : ''}` })),
   pick: x => { Object.assign(F, { sido: x.sido, gu: x.gu, dong: x.dong }); $('lsMsg').textContent = ''; draw(true); },
 });

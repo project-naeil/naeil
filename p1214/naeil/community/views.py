@@ -2,7 +2,7 @@
 # community/views.py : 💬 커뮤니티
 # ---------------------------------------------------------------------
 #  story()      → community/templates/story.html       동네 이야기 (예전 find/templates/community.html 그대로)
-#  seoulguide() → community/templates/seoulguide.html  서울 동네 가이드 (예전 find/templates/guide.html 그대로)
+#  seoulguide() → community/templates/seoulguide.html  전국 동네 가이드 (예전 find/templates/guide.html 그대로)
 #  groupbuy()   → community/templates/groupbuy.html    자취생 공구 (DB · static/js/community.js)
 #  news()       → [수정 2026-12 · 3차] 동네 이야기 안의 '우리동네 소식' 칸으로 합침 → /community/story/#news 로 보냄
 #  board()      → community/templates/board.html       [추가] 학교 · 회사 글 (같은 학교 · 업무지구 사람끼리)
@@ -22,7 +22,7 @@ def story(request):
 
 
 def seoulguide(request):
-    """서울 동네 가이드 : ?t=safe 처럼 테마를 넘기면 그 테마 TOP 10 기사"""
+    """전국 동네 가이드 : ?t=safe 처럼 테마를 넘기면 그 테마 TOP 10 기사"""
     return render(request, 'seoulguide.html')
 
 

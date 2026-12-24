@@ -23,9 +23,9 @@
 {% block sub_content %}
 <!-- 고르는 칸 : 동네 2개(cpDongPick) · 구 2개(cpGuPick) → compare.js 가 data-mode 에 맞는 칸만 보여 줌 -->
 <div class="cp-pick" id="cpDongPick">
-  <input list="cpDongList" id="cpA" aria-label="첫 번째 동네" placeholder="동네 A (예: 관악구 신림동)" />
+  <input list="cpDongList" id="cpA" aria-label="첫 번째 동네" placeholder="동네 A (예: 서울 관악구 신림동)" />
   <button class="dr-btn" id="cpSwap" aria-label="A B 바꾸기">⇄</button>
-  <input list="cpDongList" id="cpB" aria-label="두 번째 동네" placeholder="동네 B (예: 마포구 서교동)" />
+  <input list="cpDongList" id="cpB" aria-label="두 번째 동네" placeholder="동네 B (예: 부산 해운대구 우1동)" />
   <datalist id="cpDongList"></datalist>
 </div>
 <div class="cp-pick" id="cpGuPick" hidden><select id="cpGuA" aria-label="첫 번째 구"></select><span class="cp-vs-s">vs</span><select id="cpGuB" aria-label="두 번째 구"></select></div>
@@ -36,6 +36,7 @@
 
 {% block sub_js %}
 <script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
+<script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 (data.js 보다 먼저) #}
 <script src="{% static 'js/data.js' %}"></script>
 <script src="{% static 'js/compare.js' %}"></script>
 {% endblock %}

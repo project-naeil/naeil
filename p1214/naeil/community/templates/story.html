@@ -5,7 +5,7 @@
  community/templates/story.html (예전 find/templates/community.html) : 🏠 동네찾기 > 동네커뮤니티
 ---------------------------------------------------------------------
   주소 : /find/community/        함수 : find/views.py 의 community()
-  처음 naeil 프로젝트 : home/templates/community.html (커뮤니티) + 서울 동네 가이드 목록
+  처음 naeil 프로젝트 : home/templates/community.html (커뮤니티) + 전국 동네 가이드 목록
   틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
   CSS  : static/css/sub.css(서브 공통) + static/css/data.css(데이터 페이지 공통) + static/css/find.css
   JS   : static/js/data.js → static/js/find.js
@@ -28,7 +28,7 @@
   <!-- ① 동네별 커뮤니티 : 동네 선택 -->
         <div class="dong-bar" id="dongBar">
     <span class="dong-title">📍 동네</span>
-    <select id="guSel" class="dong-sel" aria-label="구 선택"><option value="all">서울 전체</option></select>
+    <select id="guSel" class="dong-sel" aria-label="시·군·구 선택"><option value="all">전국</option></select>
     <select id="dongSel" class="dong-sel" aria-label="동 선택" disabled><option value="all">동 전체</option></select>
   </div>
   <div class="dong-sum" id="dongSum" style="display:none"></div>
@@ -55,7 +55,7 @@
       <div class="card" style="overflow:hidden" id="postList">
         {# 글은 DB(community/models.py 의 Post)에서 꺼냄 · 넣는 곳 : /admin/ → 게시글 #}
         {% for p in posts %}
-        <div class="post" data-cat="{{ p.category }}" data-kw="{{ p.keywords }}"><span class="no">{{ forloop.counter }}</span><div><h3>{{ p.title }}</h3><p class="cat2"><b>{{ p.category }}</b> · {{ p.gu }} {{ p.dong }} · {{ p.created_at|date:'Y.m.d' }}</p>{% if p.content %}<p class="cat2">{{ p.content|truncatechars:90 }}</p>{% endif %}</div></div>
+        <div class="post" data-cat="{{ p.category }}" data-kw="{{ p.keywords }}" data-sido="{{ p.sido }}" data-gu="{{ p.gu }}" data-dong="{{ p.dong }}"><span class="no">{{ forloop.counter }}</span><div><h3>{{ p.title }}</h3><p class="cat2"><b>{{ p.category }}</b> · {{ p.sido }} {{ p.gu }} {{ p.dong }} · {{ p.created_at|date:'Y.m.d' }}</p>{% if p.content %}<p class="cat2">{{ p.content|truncatechars:90 }}</p>{% endif %}</div></div>
         {% endfor %}
         <p class="empty" id="postEmpty"{% if not posts %} style="display:block"{% endif %}>아직 등록된 글이 없어요.</p>
       </div>
@@ -78,16 +78,17 @@
 
 </div>
 
-<!-- ================= 서울 동네 가이드 (처음 프로젝트 /guide/ 목록 → 커뮤니티 아래로) =================
+<!-- ================= 전국 동네 가이드 (처음 프로젝트 /guide/ 목록 → 커뮤니티 아래로) =================
      카드 내용은 static/js/find.js '4' 가 data.js 의 테마별 1등 동네로 자동 작성. 누르면 /find/guide/?t=safe 기사 -->
 <section class="guide-sec">
-  <div class="sec-head"><h2>📘 서울 동네 가이드 <small style="font-size:14px;color:var(--muted);font-weight:600">데이터로 고른 테마별 TOP 10</small></h2></div>
+  <div class="sec-head"><h2>📘 전국 동네 가이드 <small style="font-size:14px;color:var(--muted);font-weight:600">데이터로 고른 테마별 TOP 10</small></h2></div>
   <div class="guide-grid" id="drGuideList"></div>
 </section>
 {% endblock %}
 
 {% block sub_js %}
 <script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
+<script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 (data.js 보다 먼저) #}
 <script src="{% static 'js/data.js' %}"></script>
 <script src="{% static 'js/find.js' %}"></script>
 {{ news|json_script:"nwData" }}

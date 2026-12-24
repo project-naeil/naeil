@@ -82,7 +82,7 @@ function draw() {
 
   <section class="ne-card"><h2>귀갓길 안전 : ${l.st} → 집</h2>
     <div class="dt-way">
-      ${route(k)}${d && d.s.safe != null ? ring(d.s.safe, d.pct.safe ? `서울 상위 ${d.pct.safe}% · ${d.grade.safe}` : '동네 점수') : ''}
+      ${route(k)}${d && d.s.safe != null ? ring(d.s.safe, d.pct.safe ? `전국 상위 ${d.pct.safe}% · ${d.grade.safe}` : '동네 점수') : ''}
       <dl class="ne-rows">
         <div><dt>보안등 · 가로등</dt><dd>${k ? (k.lamp.count ? `반경 500m ${k.lamp.count.toLocaleString()}개` : '<span class="ne-mute">이 구는 아직 데이터 없음</span>') : dm('lamp', '개')}</dd></div>
         <div><dt>CCTV</dt><dd>${k ? `반경 500m ${k.cctv.count.toLocaleString()}대` : dm('cctv', '대')}</dd></div>
@@ -138,5 +138,5 @@ box.addEventListener('change', e => { if (e.target.hasAttribute('data-mode')) { 
 
 draw();
 // DB 시설 데이터로 바꿔 끼우기 (실패하면 그대로)
-if (l.sido === '서울') fetch(`${URLS.nearby}?lat=${l.lat}&lng=${l.lng}&r=500`).then(r => r.ok ? r.json() : null).then(j => { if (j && !j.db_empty) { near = j; draw(); } }).catch(() => {});
+fetch(`${URLS.nearby}?lat=${l.lat}&lng=${l.lng}&r=500`).then(r => r.ok ? r.json() : null).then(j => { if (j && !j.db_empty) { near = j; draw(); } }).catch(() => {});
 })();

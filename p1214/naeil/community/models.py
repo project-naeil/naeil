@@ -13,7 +13,8 @@ class Post(models.Model):
     CATS = [(c, c) for c in ('동네후기', '질문', '자취팁', '긴급')]
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='작성자')
     category = models.CharField('분류', max_length=10, choices=CATS, default='동네후기')
-    gu = models.CharField('구', max_length=20, blank=True)        # 예 : 관악구
+    sido = models.CharField('시도', max_length=10, blank=True, help_text='짧은 이름 (예 : 서울, 부산, 경기)')   # [추가] 전국이라 시도도 받음
+    gu = models.CharField('시군구', max_length=20, blank=True)    # 예 : 관악구
     dong = models.CharField('동', max_length=20, blank=True)      # 예 : 신림동
     room = models.CharField('학교 · 회사 방', max_length=30, blank=True, help_text='학교 · 회사 글이면 naeil.js 의 PLACES 번호 (예 : gangnam, snu). 동네 이야기면 비워 두기')
     title = models.CharField('제목', max_length=200)

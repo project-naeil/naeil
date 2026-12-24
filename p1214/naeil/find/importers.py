@@ -1,5 +1,6 @@
-# find/importers.py : CSV 넣기 명령(load_dong · count_dong · load_listing)이 같이 쓰는 도우미
+# find/importers.py : CSV · JSON 넣기 명령(load_dong · count_dong · load_listing · load_facility)이 같이 쓰는 도우미
 import csv
+import json
 import math
 from pathlib import Path
 from django.conf import settings
@@ -18,13 +19,59 @@ def _encoding(path):
             return enc
         except UnicodeDecodeError:
             continue
-    raise CommandError(f'{path} : 글자 형식을 알 수 없어요. 엑셀에서 "CSV UTF-8" 로 저장해 주세요')
+    raise CommandError(f'{path} : 글자 형식을 알 수 없어요. UTF-8 로 저장해 주세요 (엑셀은 "CSV UTF-8")')
+
+
+def is_json(path):
+    return Path(path).suffix.lower() in ('.json', '.jsonl')
+
+
+def _text(v, where):
+    """JSON 값 → CSV 에서 읽은 것과 같은 글자.  null · NaN → '' / true · false → Y · N / 1111051500.0 → '1111051500'"""
+    if v is None or v != v:                       # v != v 가 참인 값은 NaN 뿐
+        return ''
+    if isinstance(v, bool):
+        return 'Y' if v else 'N'
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    if isinstance(v, (dict, list)):
+        raise CommandError(f'{where} : 값 안에 또 묶음이 들어 있어요 (중첩). 한 칸에 값 하나만 넣어 주세요')
+    return str(v)
+
+
+def read_json(path):
+    """JSON → CSV 와 같은 모양 [{열: 글자}, …].  아래 세 가지 모양을 모두 읽음
+         [ {…}, {…} ]                        pandas : df.to_json(경로, orient='records', force_ascii=False)
+         한 줄에 {…} 하나씩 (.jsonl)          pandas : orient='records', lines=True
+         { "편의점": {"0": 12, "1": 3}, … }   pandas : df.to_json(경로)  (옵션을 안 준 기본 모양)
+    """
+    text = Path(path).read_text(encoding=_encoding(path))
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as e:
+        try:
+            data = [json.loads(line) for line in text.splitlines() if line.strip()]
+        except json.JSONDecodeError:
+            raise CommandError(f'{path} : JSON 모양이 깨졌어요 ({e.lineno}번째 줄 근처)')
+    if isinstance(data, dict):
+        cols = list(data.values())
+        if cols and all(isinstance(c, dict) for c in cols):           # 열 → 줄 번호 → 값  (pandas 기본)
+            data = [{k: c.get(i) for k, c in data.items()} for i in dict.fromkeys(i for c in cols for i in c)]
+        else:
+            data = [data]
+    if not isinstance(data, list) or not all(isinstance(r, dict) for r in data):
+        raise CommandError(f'{path} : [ {{"열이름": 값, …}}, … ] 모양이어야 해요')
+    head = list(dict.fromkeys(k for r in data for k in r))            # 어떤 줄에만 있는 열도 빠짐없이 (없으면 빈 칸)
+    return [{k: _text(r.get(k), f'{i}번째 데이터 {k}') for k in head} for i, r in enumerate(data, 1)]
 
 
 def iter_csv(path):
-    """CSV 를 한 줄(dict)씩 돌려줌 → 큰 파일도 메모리를 적게 씀"""
+    """CSV 를 한 줄(dict)씩 돌려줌 → 큰 파일도 메모리를 적게 씀.  .json 이면 JSON 으로 읽음"""
     if not Path(path).exists():
         raise CommandError(f'{path} 파일이 없어요')
+    if is_json(path):
+        yield from read_json(path)
+        return
     with open(path, encoding=_encoding(path), newline='') as f:
         yield from csv.DictReader(f)
 
@@ -34,6 +81,13 @@ def read_csv(path):
     if not rows:
         raise CommandError(f'{path} 에 데이터가 없어요')
     return rows
+
+
+def numbered(path, rows):
+    """(어디인지 알려 줄 말, 줄) : CSV 는 엑셀 줄 번호(제목이 1번째), JSON 은 몇 번째 데이터인지"""
+    js = is_json(path)
+    for i, r in enumerate(rows, 1 if js else 2):
+        yield (f'{i}번째 데이터' if js else f'{i}번째 줄'), r
 
 
 def to_number(v, where=''):

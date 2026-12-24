@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------
 #    match() → recommend/templates/match.html   주소 /recommend/match/
 #  CSS : static/css/recommend.css   JS : static/js/recommend.js
-#  화면은 JS 가 그림 : static/js/data.js (서울 전체 동 예시 점수) + static/js/recommend.js
+#  화면은 JS 가 그림 : static/js/data.js (전국 동 예시 점수) + static/js/recommend.js
 #    처음 naeil 프로젝트 '맞춤 동네 찾기'(동네 MBTI 8문항 + 안 맞는 동네 거르기 7문항 → TOP 5) 를 옮김
 #  CSS : static/css/data.css + static/css/recommend.css
 # =====================================================================

@@ -6,6 +6,7 @@
 #  처음 프로젝트에서는 data/편의데이터_출처.md 의 shell 명령 4줄을 하나씩 쳤는데, 이 파일로 한 번에 됨
 #  ★ CSV 를 추가하려면 아래 FILES 에 (파일 이름, kind, 이름 열) 한 줄 추가
 #     kind 는 find/models.py 의 Facility.KINDS 에 있는 값이어야 함
+#  ★ [추가] '편의_편의점.json' 처럼 같은 이름의 JSON 도 됨 (열 이름은 CSV 와 같게)
 #  ★ manage.py 옆에 있는 data/ 폴더 기준으로 찾음
 #  Django 'management command' : manage.py 뒤에 붙이는 명령(runserver, migrate ...)을 직접 만드는 방법
 #    폴더 이름(management/commands)과 class 이름(Command)은 Django 규칙이라 바꾸면 안 됨
@@ -32,6 +33,8 @@ class Command(BaseCommand):
         total = 0
         for file, kind, name_col in FILES:
             path = data_dir / file
+            if not path.exists():                       # CSV 가 없으면 같은 이름의 .json 을 찾음
+                path = path.with_suffix('.json')
             if not path.exists():                       # 파일이 없으면 건너뛰고 알려 줌
                 self.stdout.write(self.style.WARNING(f'{file} 파일이 없어서 건너뜀'))
                 continue

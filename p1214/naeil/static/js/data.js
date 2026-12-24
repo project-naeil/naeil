@@ -2,13 +2,13 @@
    내일의 집 - [공통 데이터] static/js/data.js
    ---------------------------------------------------------------------
    처음 naeil 프로젝트의 static/js/script.js + static/js/data.js 를 합친 파일
-   서울 전체 행정동 점수 · 등급 · 순위를 DB 값으로 계산해서 window.DR 로 공개함
+   전국 행정동 점수 · 등급 · 순위를 DB 값으로 계산해서 window.DR 로 공개함
      맞춤매물 지도(find.js) · 동네 성적표 · 비교 · 순위(compare.js) · 궁합테스트(recommend.js) · 데이터출처(etc.js) 가 모두 이 데이터를 씀
-   ★ 불러오는 순서 : base.html 의 window.URLS → data.js → 카테고리 JS (각 html 의 {% block sub_js %} / {% block extra_js %})
+   ★ 불러오는 순서 : base.html 의 window.URLS → listings.js(DB) → nation.js(전국 동 이름) → data.js → 카테고리 JS (각 html 의 {% block sub_js %} / {% block extra_js %})
    ★ [수정 2026-12-24] 예시 숫자를 모두 지움. DB(DongStat)에 넣은 값만 쓰고, 비어 있으면 화면도 비어 있음
    ---------------------------------------------------------------------
-   2. 서울 25개 구 · 전체 행정동 이름 (SEOUL_DONGS)        ← 원래 script.js '메인배너 동네 검색'
-   3. 서울 전체 동 점수 · 등급 · 순위 (window.DR)           ← 원래 data.js
+   ★ [수정 2026-12-24] 서울 기준 → 전국 기준. 동네 이름은 nation.js 의 NATION_DONGS 를 씀 (서울만 적어 둔 SEOUL_DONGS 는 뺌)
+   3. 전국 동 점수 · 등급 · 순위 (window.DR)           ← 원래 data.js
    ---------------------------------------------------------------------
    ★ JS ↔ 파이썬 비교표 (이 프로젝트 JS 파일을 읽을 때 참고)
      JS                                   파이썬
@@ -39,42 +39,11 @@
 const $ = id => document.getElementById(id);   // $('arc') = document.getElementById('arc')
 
 /* =====================================================================
-   2. 서울 25개 구 · 전체 행정동 이름 (구 : '동 동 동 ...' 띄어쓰기로 구분)
-===================================================================== */
-const SEOUL_DONGS = {
-  '종로구': '사직동 삼청동 부암동 평창동 무악동 교남동 가회동 종로1·2·3·4가동 종로5·6가동 이화동 창신1동 창신2동 창신3동 숭인1동 숭인2동 청운효자동 혜화동',
-  '중구': '소공동 회현동 명동 필동 장충동 광희동 을지로동 신당5동 황학동 중림동 신당동 다산동 약수동 청구동 동화동',
-  '용산구': '후암동 용산2가동 남영동 원효로2동 효창동 용문동 이촌1동 이촌2동 이태원1동 이태원2동 서빙고동 보광동 청파동 원효로1동 한강로동 한남동',
-  '성동구': '왕십리2동 마장동 사근동 행당1동 행당2동 응봉동 금호1가동 금호4가동 성수1가1동 성수1가2동 성수2가1동 성수2가3동 송정동 용답동 왕십리도선동 금호2·3가동 옥수동',
-  '광진구': '화양동 군자동 중곡1동 중곡2동 중곡3동 중곡4동 능동 구의1동 구의2동 구의3동 광장동 자양1동 자양2동 자양3동 자양4동',
-  '동대문구': '회기동 휘경1동 휘경2동 청량리동 용신동 제기동 전농1동 전농2동 답십리2동 장안1동 장안2동 이문1동 이문2동 답십리1동',
-  '중랑구': '면목2동 면목4동 면목5동 면목7동 상봉1동 상봉2동 중화1동 중화2동 묵1동 묵2동 망우3동 신내1동 신내2동 면목본동 면목3·8동 망우본동',
-  '성북구': '돈암1동 돈암2동 안암동 보문동 정릉1동 정릉2동 정릉3동 정릉4동 길음1동 길음2동 월곡1동 월곡2동 장위1동 장위2동 장위3동 성북동 삼선동 동선동 종암동 석관동',
-  '강북구': '번1동 번2동 번3동 수유1동 수유2동 수유3동 삼양동 미아동 송중동 송천동 삼각산동 우이동 인수동',
-  '도봉구': '쌍문1동 쌍문2동 쌍문3동 쌍문4동 방학1동 방학2동 방학3동 창1동 창2동 창3동 창4동 창5동 도봉1동 도봉2동',
-  '노원구': '월계1동 월계2동 월계3동 공릉2동 하계1동 하계2동 중계본동 중계1동 중계4동 상계1동 상계2동 상계5동 상계8동 상계9동 상계10동 상계3·4동 상계6·7동 중계2·3동 공릉1동',
-  '은평구': '녹번동 불광1동 갈현1동 갈현2동 구산동 대조동 응암1동 응암2동 신사1동 신사2동 증산동 수색동 진관동 불광2동 응암3동 역촌동',
-  '서대문구': '천연동 홍제1동 홍제3동 홍제2동 홍은1동 홍은2동 남가좌1동 남가좌2동 북가좌1동 북가좌2동 충현동 북아현동 신촌동 연희동',
-  '마포구': '용강동 대흥동 염리동 신수동 서교동 합정동 망원1동 망원2동 연남동 성산1동 성산2동 상암동 도화동 서강동 공덕동 아현동',
-  '양천구': '목1동 목2동 목3동 목4동 신월1동 신월2동 신월3동 신월4동 신월5동 신월6동 신월7동 신정1동 신정2동 신정3동 신정6동 신정7동 목5동 신정4동',
-  '강서구': '염창동 등촌1동 등촌2동 등촌3동 화곡본동 화곡2동 화곡3동 화곡4동 화곡6동 화곡8동 가양1동 가양2동 가양3동 발산1동 공항동 방화1동 방화2동 방화3동 화곡1동 우장산동',
-  '구로구': '신도림동 구로1동 구로3동 구로4동 구로5동 고척1동 고척2동 개봉2동 개봉3동 오류1동 항동 수궁동 가리봉동 구로2동 개봉1동 오류2동',
-  '금천구': '가산동 독산1동 독산2동 독산3동 독산4동 시흥1동 시흥2동 시흥3동 시흥4동 시흥5동',
-  '영등포구': '여의동 당산1동 당산2동 양평1동 양평2동 신길1동 신길3동 신길4동 신길5동 신길6동 신길7동 대림1동 대림2동 대림3동 영등포본동 영등포동 도림동 문래동',
-  '동작구': '노량진2동 상도1동 상도2동 상도3동 상도4동 사당1동 사당3동 사당4동 사당5동 대방동 신대방1동 신대방2동 흑석동 노량진1동 사당2동',
-  '관악구': '보라매동 청림동 행운동 낙성대동 중앙동 인헌동 남현동 서원동 신원동 서림동 신사동 신림동 난향동 조원동 대학동 은천동 성현동 청룡동 난곡동 삼성동 미성동',
-  '서초구': '서초1동 서초2동 서초3동 서초4동 잠원동 반포본동 반포1동 반포2동 반포3동 반포4동 방배본동 방배1동 방배2동 방배3동 방배4동 양재1동 양재2동 내곡동',
-  '강남구': '신사동 논현1동 논현2동 삼성1동 삼성2동 대치1동 대치4동 역삼1동 역삼2동 도곡1동 도곡2동 개포1동 개포4동 일원본동 일원1동 개포3동 수서동 세곡동 압구정동 청담동 대치2동 개포2동',
-  '송파구': '풍납1동 풍납2동 거여1동 거여2동 마천1동 마천2동 방이1동 방이2동 오륜동 오금동 송파1동 송파2동 석촌동 삼전동 가락본동 가락1동 가락2동 문정1동 문정2동 잠실본동 잠실4동 잠실6동 잠실7동 잠실2동 잠실3동 장지동 위례동',
-  '강동구': '상일제2동 상일제1동 명일1동 명일2동 고덕1동 고덕2동 암사2동 암사3동 천호1동 천호3동 성내1동 성내2동 성내3동 둔촌1동 둔촌2동 암사1동 천호2동 길동 강일동',
-};
-
-/* =====================================================================
-   3. 서울 전체 행정동 점수 · 등급 · 순위  →  window.DR
+   3. 전국 행정동 점수 · 등급 · 순위  →  window.DR
    (아래부터는 처음 프로젝트 data.js 그대로 + 주소 도우미만 window.URLS 로 바꿈)
 ===================================================================== */
 (() => {
-if (typeof SEOUL_DONGS === 'undefined') return;
+if (!window.NATION_DONGS) return;   // nation.js 를 먼저 불러와야 함
 
 /* ---------- 작은 도우미 (다른 파일에서도 DR 로 꺼내 씀) ---------- */
 const byId = id => document.getElementById(id);
@@ -163,27 +132,31 @@ const DB = window.DB_DONG || {};
 const metricsOf = (sido, gu, dong) => ({ ...(DB[`${sido}|${gu}|${dong}`] || {}) });
 
 // DONGS : 동네 목록 (판다스 DataFrame 의 행 하나 = 동네 하나라고 생각하면 됨)
-//   { id: '관악구 신림동', gu, dong, m: 시설·시세 수치, s: 테마별 점수, rank: 테마별 서울 순위, pct: 상위 몇 %, grade: 등급 }
+//   { id: '관악구 신림동'(서울) · '부산 해운대구 우1동'(그 밖), sido: '서울', gk: '서울 관악구', lat, lng, gu, dong, m: 시설·시세 수치, s: 테마별 점수, rank: 테마별 전국 순위, pct: 상위 몇 %, grade: 등급 }
 const DONGS = [];
-Object.entries(SEOUL_DONGS).forEach(([gu, list]) => list.split(' ').forEach(dong => {
-  DONGS.push({ id: `${gu} ${dong}`, gu, dong, m: metricsOf('서울', gu, dong), s: {}, rank: {}, pct: {}, grade: {} });
-}));
+Object.entries(window.NATION_DONGS).forEach(([sido, gus]) => Object.entries(gus).forEach(([gu, list]) => list.split(';').forEach(t => {
+  const [dong, lat, lng] = t.split(',');
+  DONGS.push({ id: sido === '서울' ? `${gu} ${dong}` : `${sido} ${gu} ${dong}`, sido, gu, gk: `${sido} ${gu}`, dong, lat: +lat, lng: +lng, m: metricsOf(sido, gu, dong), s: {}, rank: {}, pct: {}, grade: {} });
+})));
 
 // =====================================================================
 // 점수 계산 : 표준화(z-score) → 가중합 → 0~100 점수  (머신러닝 수업의 StandardScaler 와 같은 원리)
 //   z = (값 - 평균) / 표준편차   → 단위가 다른 값(CCTV 대수, 거리 m, 월세 만원)을 같은 기준으로 맞춤
+//   ★ [추가] 전국은 도시와 시골 차이가 아주 커서(역까지 300m ~ 수십 km) 거리 · 밀도는 로그(np.log1p)로 줄인 다음 계산
+//      안 줄이면 먼 지역 몇 곳 때문에 '역까지 200m' 와 '1,500m' 가 거의 같은 점수가 됨
 //   점수 = 50 + 16 × z  → 평균 동네가 50점, 5 ~ 99 사이로 자름 / 거리 · 월세처럼 '작을수록 좋은 값'은 neg
 //   ★ 재료가 하나라도 빈 동네는 그 테마 점수를 만들지 않음 (빈 칸을 0 으로 치지 않음)
 //   ★ DB 에 점수 열(점수_안심귀가 …)을 직접 넣었으면 계산하지 않고 그 값을 씀
 //   ★ 가중치를 바꾸려면 RECIPE 의 숫자 (합이 1 이 되게). THEMES 의 w 는 화면 표시용이라 같이 맞춰 주기
 // =====================================================================
 const val = k => d => d.m[k], neg = k => d => d.m[k] == null ? null : -d.m[k];
-const den = k => d => d.m[k] == null || !d.m.area ? null : d.m[k] / d.m.area;   // 밀도 = 개수 ÷ 면적 (동이 크면 개수가 많은 게 당연해서 면적으로 나눔)
+const far = k => d => d.m[k] == null ? null : -Math.log1p(d.m[k]);                       // 거리(m) : 가까울수록 좋음
+const den = k => d => d.m[k] == null || !d.m.area ? null : Math.log1p(d.m[k] / d.m.area);   // 밀도 = 개수 ÷ 면적 (동이 크면 개수가 많은 게 당연해서 면적으로 나눔)
 const RECIPE = {
-  safe: [[.45, den('cctv')], [.3, den('lamp')], [.25, neg('policeDist')]],
+  safe: [[.45, den('cctv')], [.3, den('lamp')], [.25, far('policeDist')]],
   conv: [[.45, den('conv')], [.3, den('cafe')], [.25, den('laundry')]],
   beauty: [[.35, den('olive')], [.4, den('hair')], [.25, den('nail')]],
-  commute: [[.6, neg('subway')], [.4, val('stations')]],
+  commute: [[.6, far('subway')], [.4, val('stations')]],
   afford: [[.5, neg('monthly')], [.2, neg('jeonse')], [.15, d => d.s.conv], [.15, d => d.s.commute]],   // 편의 · 역세권 점수를 먼저 계산한 다음
   wellness: [[.4, den('gym')], [.35, den('hospital')], [.25, val('park')]],
   green: [[.5, val('park')], [.5, val('green')]],
@@ -192,7 +165,7 @@ const RECIPE = {
 // 종합 점수 가중치 (합 1) ★ 1인 가구 기준으로 안심 귀가를 가장 크게 둠 (점수가 있는 테마끼리 다시 나눔)
 const TW = { safe: .25, conv: .15, commute: .15, afford: .15, beauty: .1, wellness: .1, green: .05, pet: .05 };
 const ok = v => v != null && Number.isFinite(v);
-// rows 에 점수를 매김. base = 평균 · 표준편차를 구할 동네들 (서울 데이터가 있으면 서울이 기준)
+// rows 에 점수를 매김. base = 평균 · 표준편차를 구할 동네들 (전국 모든 동네)
 function scoreAll(rows, base) {
   const fit = f => { const a = base.map(f).filter(ok); if (a.length < 2) return null; const mean = a.reduce((x, y) => x + y, 0) / a.length, sd = Math.sqrt(a.reduce((x, y) => x + (y - mean) ** 2, 0) / a.length) || 1; return v => (v - mean) / sd; };
   const all = [...new Set([...base, ...rows])];
@@ -215,7 +188,7 @@ const N = FULL.length, ready = N > 0;
 const hasM = k => ready && FULL.every(d => ok(d.m[k]));       // 이 수치가 모든 동네에 있는지
 const EMPTY = (title, text, link = '') => `<div class="ne-card ne-empty data-empty"><h2>${title}</h2><p>${text}</p>${link}</div>`;
 
-// 등급 : 서울 전체 동 중 백분위 (상위 3% A+ / 10% A / 25% B+ / 40% B / 60% C+ / 75% C / 90% D / 나머지 F)
+// 등급 : 전국 동 중 백분위 (상위 3% A+ / 10% A / 25% B+ / 40% B / 60% C+ / 75% C / 90% D / 나머지 F)
 //   판다스로 쓰면 : df['pct'] = df['score'].rank(ascending=False, pct=True) * 100
 //   ★ 등급 기준을 바꾸려면 GRADES 의 숫자만 바꾸기 (메인 '등급 체계' 표도 자동으로 바뀜)
 const GRADES = [[3, 'A+'], [10, 'A'], [25, 'B+'], [40, 'B'], [60, 'C+'], [75, 'C'], [90, 'D'], [100, 'F']];
@@ -228,14 +201,14 @@ TK.forEach(k => {
   RANKED[k] = [...FULL].sort((a, b) => b.s[k] - a.s[k] || (a.m.area || 0) - (b.m.area || 0));
   RANKED[k].forEach((d, i) => { d.rank[k] = i + 1; d.pct[k] = Math.max(1, Math.ceil((i + 1) / N * 100)); d.grade[k] = gradeAt(d.pct[k]); });
 });
-// 시설 수 서울 내 백분위 (많을수록 상위)
+// 시설 수 전국 백분위 (많을수록 상위)
 const FAC_PCT = {};
 FAC.forEach(([k]) => {
   const sorted = FULL.map(d => d.m[k]).sort((a, b) => b - a);
   FAC_PCT[k] = v => Math.max(1, Math.ceil((sorted.indexOf(v) + 1) / N * 100));
 });
 const topPct = (k, v, lowGood) => { const arr = FULL.map(d => d.m[k]).filter(ok); const better = arr.filter(x => lowGood ? x < v : x > v).length; return Math.max(1, Math.ceil((better + 1) / (arr.length || 1) * 100)); };
-const priceWord = (k, v) => { const p = topPct(k, v, true); return p <= 30 ? '서울에서 저렴한 편' : p >= 70 ? '서울에서 비싼 편' : '서울 평균쯤'; };
+const priceWord = (k, v) => { const p = topPct(k, v, true); return p <= 30 ? '전국에서 저렴한 편' : p >= 70 ? '전국에서 비싼 편' : '전국 평균쯤'; };
 
 // 태그 · 별명 · 선생님 한마디
 const TAG = { safe: '안심귀가', conv: '슬세권', beauty: '뷰티거리', commute: '역세권', afford: '가성비', wellness: '갓생', green: '숲세권', pet: '펫프렌들리' };
@@ -261,35 +234,40 @@ FULL.forEach(d => {
   d.nick = d.pct.total <= 5 ? '빠지는 게 하나도 없는 동네' : NICK[best];
 });
 
-// 구 통계 (테마별 동 평균 점수 · 25개 구 중 순위)
-//   판다스로 쓰면 : df.groupby('gu')[['safe', 'conv', ...]].mean()
-const GUS = Object.keys(SEOUL_DONGS).filter(g => FULL.some(d => d.gu === g));
+// 구 통계 (테마별 동 평균 점수 · 전국 시·군·구 중 순위)  이름이 같은 구(부산 중구 · 대구 중구)가 있어서 '서울 중구' 처럼 시도를 붙여 구분
+//   판다스로 쓰면 : df.groupby(['sido', 'gu'])[['safe', 'conv', ...]].mean()
+const BY_GU = {}; FULL.forEach(d => (BY_GU[d.gk] = BY_GU[d.gk] || []).push(d));
+const GUS = Object.keys(BY_GU);
 const GU_STAT = Object.fromEntries(GUS.map(g => {
-  const ds = FULL.filter(d => d.gu === g), mean = k => ds.reduce((a, d) => a + d.m[k], 0) / ds.length;
+  const ds = BY_GU[g], mean = k => ds.reduce((a, d) => a + d.m[k], 0) / ds.length;
   const s = Object.fromEntries(TK.map(k => [k, +(ds.reduce((a, d) => a + d.s[k], 0) / ds.length).toFixed(1)]));
   const m = { monthly: hasM('monthly') ? Math.round(mean('monthly')) : null, jeonse: hasM('jeonse') ? Math.round(mean('jeonse') / 100) * 100 : null };
-  return [g, { gu: g, ds, s, m, rank: {} }];
+  return [g, { gu: g, sido: ds[0].sido, ds, s, m, rank: {} }];
 }));
 TK.forEach(k => [...GUS].sort((a, b) => GU_STAT[b].s[k] - GU_STAT[a].s[k]).forEach((g, i) => GU_STAT[g].rank[k] = i + 1));
 
 // 주소 : 직접 적지 않고 base.html 의 window.URLS (Django {% url %} 로 만든 주소)를 씀
 //   → naeil/urls.py · 각 앱 urls.py 에서 주소를 바꿔도 JS 를 안 고쳐도 됨
 const U = window.URLS || {};
-const dongUrl = d => `${U.dongView}?gu=${enc(d.gu)}&dong=${enc(d.dong)}`;        // 동네 성적표   (compare 앱)
+const dongUrl = d => `${U.dongView}?sido=${enc(d.sido)}&gu=${enc(d.gu)}&dong=${enc(d.dong)}`;        // 동네 성적표   (compare 앱)
 const guUrl = g => `${U.guView}?name=${enc(g)}`;                                   // 구 상세       (compare 앱)
 const themeUrl = k => `${U.theme}?t=${k}`;                                          // 테마 전체 순위 (compare 앱)
 const cmpUrl = (a, b) => `${U.dong}?a=${enc(a.id)}${b ? '&b=' + enc(b.id) : ''}`; // 동별비교       (compare 앱)
 const guCmpUrl = (a, b) => `${U.gu}?a=${enc(a)}${b ? '&b=' + enc(b) : ''}`;       // 구별비교       (compare 앱)
-const mapUrl = d => `${U.listing}?gu=${enc(d.gu)}&dong=${enc(d.dong)}`;           // 맞춤매물 지도  (find 앱)
-const findDong = (gu, dong) => DONGS.find(d => d.gu === gu && d.dong === dong);
-const findId = id => DONGS.find(d => d.id === id);
+const mapUrl = d => `${U.listing}?sido=${enc(d.sido)}&gu=${enc(d.gu)}&dong=${enc(d.dong)}`;           // 맞춤매물 지도  (find 앱)
+const findDong = (gu, dong, sido) => DONGS.find(d => d.gu === gu && d.dong === dong && (!sido || d.sido === sido));
+const findId = id => { const k = String(id).trim().replace(/^서울 /, ''); return DONGS.find(d => d.id === k); };   // '관악구 신림동' · '서울 관악구 신림동' 둘 다 됨
+// 구 이름 → 'GU_STAT 열쇠' : '관악구' 처럼 시도가 없으면 처음 나오는 곳 (예전 주소 ?name=마포구 도 그대로 열림)
+const guKey = g => !g ? '' : GU_STAT[g] ? g : GUS.find(k => k.endsWith(' ' + g)) || '';
+// 구 고르기 <option> 들 (시도별로 묶음)
+const guOptions = keys => [...new Set(keys.map(k => k.split(' ')[0]))].map(s => `<optgroup label="${s}">${keys.filter(k => k.startsWith(s + ' ')).map(k => `<option value="${k}">${k}</option>`).join('')}</optgroup>`).join('');
 const dongLink = d => `<a href="${dongUrl(d)}" class="dl">${esc(d.dong)}</a>`;
 const oursTag = () => '';   // 데이터가 있는 테마만 보여 주므로 '새 데이터 필요' 표시는 이제 안 씀
-const notice = `<p class="dr-note">* 서울 ${N}개 행정동 기준이에요. 점수는 평균 동네가 50점이 되도록 맞췄어요.</p>`;
+const notice = `<p class="dr-note">* 전국 ${fmt(N)}개 행정동 기준이에요. 점수는 평균 동네가 50점이 되도록 맞췄어요.</p>`;
 // 점수 → 지도 색 (연한 색 → 테마 색)
 const shade = (hex, t) => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return `rgb(${c.map(v => Math.round(245 + (v - 245) * t)).join(',')})`; };
 
 // 카테고리별 JS 에서 꺼내 쓸 수 있게 공개 (파이썬의 'from data import byId, DONGS ...' 같은 역할)
 //   다른 파일에서는 const { byId, DONGS } = window.DR; 로 필요한 것만 꺼냄
-window.DR = { byId, PARAM, esc, fmt, lim, enc, won, walk, josa, ok, EMPTY, ready, hasM, scoreAll, metricsOf, FULL, SOURCES, THEMES: THEMES.filter(t => TK.includes(t.k)), TH, TK, SUBK: SUBK_ON, FAC, DONGS, N, RANKED, GRADES, GCLS, badge, FAC_PCT, topPct, priceWord, ADVICE, GUS, GU_STAT, dongUrl, guUrl, themeUrl, cmpUrl, guCmpUrl, mapUrl, findDong, findId, oursTag, notice, shade };
+window.DR = { byId, PARAM, esc, fmt, lim, enc, won, walk, josa, ok, EMPTY, ready, hasM, scoreAll, metricsOf, FULL, SOURCES, THEMES: THEMES.filter(t => TK.includes(t.k)), TH, TK, SUBK: SUBK_ON, FAC, DONGS, N, RANKED, GRADES, GCLS, badge, FAC_PCT, topPct, priceWord, ADVICE, GUS, GU_STAT, dongUrl, guUrl, themeUrl, cmpUrl, guCmpUrl, mapUrl, findDong, findId, guKey, guOptions, oursTag, notice, shade };
 })();

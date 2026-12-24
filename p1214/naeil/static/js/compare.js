@@ -30,9 +30,9 @@ if (!window.DR) return;
 const URLS = window.URLS || {};
 // data.js 에서 필요한 것만 꺼내기 (파이썬 from data import ... 와 같은 역할)
 const { byId, PARAM, esc, fmt, lim, enc, won, walk, josa, ready, EMPTY, hasM, SOURCES, THEMES, TH, SUBK, FAC, FULL: DONGS, N, RANKED, GCLS, badge, FAC_PCT, priceWord, ADVICE, GUS, GU_STAT,
-        dongUrl, guUrl, themeUrl, cmpUrl, guCmpUrl, mapUrl, oursTag, notice, shade } = window.DR;
+        dongUrl, guUrl, themeUrl, cmpUrl, guCmpUrl, mapUrl, guKey, guOptions, oursTag, notice, shade } = window.DR;
 
-const findDong = (gu, dong) => DONGS.find(d => d.gu === gu && d.dong === dong), findId = id => DONGS.find(d => d.id === id);   // 점수가 있는 동네에서만 찾음
+const full = d => d && DONGS.includes(d) ? d : null, findDong = (gu, dong, sido) => DONGS.find(d => d.gu === gu && d.dong === dong && (!sido || d.sido === sido)), findId = id => full(window.DR.findId(id)), nameOf = d => `${d.gk} ${d.dong}`;   // 점수가 있는 동네에서만 찾음
 // 동네 데이터가 아직 없으면 안내만 보여 줌 (DB 에 넣으면 저절로 나옴)
 const wait = (el, text) => { if (el) el.innerHTML = EMPTY('동네 데이터를 준비하고 있어요', text, `<a class="dr-btn main" href="${URLS.cbase}">이동 시간으로 동네 찾기</a>`); };
 if (!ready) {
@@ -46,10 +46,10 @@ if (!ready) {
 const rpBox = byId('rpBox');
 if (rpBox) {
   // 주소 ?gu=관악구&dong=신림동 에서 동네 찾기 (없으면 신림동)   ≈ request.GET.get('gu')
-  const d = findDong(PARAM.get('gu'), PARAM.get('dong')) || (PARAM.get('dong') ? null : DONGS[0]);
+  const d = findDong(PARAM.get('gu'), PARAM.get('dong'), PARAM.get('sido')) || (PARAM.get('dong') ? null : DONGS[0]);
   if (!d) return wait(rpBox, '이 동네는 아직 데이터가 없어요.');
   document.title = `${d.dong} 동네 성적표 | 내일의 집`;
-  const st = GU_STAT[d.gu];
+  const st = GU_STAT[d.gk];
   const guRank = st.ds.slice().sort((a, b) => b.s.total - a.s.total);
   const near = guRank.filter(x => x !== d).sort((a, b) => Math.abs(a.rank.total - d.rank.total) - Math.abs(b.rank.total - d.rank.total)).slice(0, 3);
   const pctTxt = p => p <= 50 ? `상위 ${p}%` : `하위 ${100 - p + 1}%`;
@@ -66,7 +66,7 @@ if (rpBox) {
   ].filter((_, i) => hasM(['jeonse', 'monthly', 'deposit', 'perM2'][i]));
   // FAQ : [질문, 답] 한 쌍씩. 답 안의 ${ } 는 그 동네 숫자가 들어가는 자리
   const faq = [
-    [`${d.dong}${josa(d.dong, '은', '는')} 살기 좋은 동네인가요?`, `종합 ${d.grade.total}등급으로 서울 ${N}개 동 중 ${d.rank.total}위(${pctTxt(d.pct.total)})예요. 가장 강한 건 ${b.short}(${d.grade[b.k]}), 가장 약한 건 ${w.short}(${d.grade[w.k]})예요.`],
+    [`${d.dong}${josa(d.dong, '은', '는')} 살기 좋은 동네인가요?`, `종합 ${d.grade.total}등급으로 전국 ${fmt(N)}개 동 중 ${d.rank.total}위(${pctTxt(d.pct.total)})예요. 가장 강한 건 ${b.short}(${d.grade[b.k]}), 가장 약한 건 ${w.short}(${d.grade[w.k]})예요.`],
     ['밤길은 안전한가요?', `안심 귀가 ${d.rank.safe}위(${pctTxt(d.pct.safe)})예요. 동 안에 CCTV 약 ${fmt(d.m.cctv)}대, 가로등 · 보안등 약 ${fmt(d.m.lamp)}개가 있고, 지구대까지 약 ${fmt(d.m.policeDist)}m예요.`],
     ['출퇴근은 편한가요?', d.m.stations ? `동 안에 지하철역이 ${d.m.stations}개 있고, 출퇴근 ${d.rank.commute}위예요.` : `동 안에 지하철역이 없어요. 가장 가까운 역까지 약 ${fmt(d.m.subway)}m(걸어서 ${walk(d.m.subway)})예요.`],
     ['집값은 어느 정도인가요?', `전세 중간값 ${won(d.m.jeonse)}, 월세 중간값 ${d.m.monthly}만원으로 ${priceWord('monthly', d.m.monthly)}이에요.`],
@@ -75,7 +75,7 @@ if (rpBox) {
   rpBox.innerHTML = `
   <div class="rp-head">
     <div>
-      <p class="rp-loc"><a href="${guUrl(d.gu)}">서울 › ${d.gu}</a></p>
+      <p class="rp-loc"><a href="${guUrl(d.gk)}">${d.sido} › ${d.gu}</a></p>
       <h1>${esc(d.dong)} <small>동네 성적표</small></h1>
       <p class="rp-meta">${[hasM('area') && `면적 ${d.m.area}km²`, hasM('pop') && `인구 ${fmt(d.m.pop)}명`].filter(Boolean).join(' · ')}</p>
     </div>
@@ -92,7 +92,7 @@ if (rpBox) {
       <div>
         <p class="rp-nick">"${esc(d.nick)}"</p>
         <div class="rp-tags">${d.tags.map(x => `<span>#${x}</span>`).join('') || '<span>#평범하지만_무난한</span>'}</div>
-        <p class="rp-rank">서울 ${N}개 동 중 종합 <b>${d.rank.total}위</b> · ${d.gu} ${st.ds.length}개 동 중 <b>${guRank.indexOf(d) + 1}위</b></p>
+        <p class="rp-rank">전국 ${fmt(N)}개 동 중 종합 <b>${d.rank.total}위</b> · ${d.gu} ${st.ds.length}개 동 중 <b>${guRank.indexOf(d) + 1}위</b></p>
       </div>
     </div>
     <h3 class="rp-h">📒 생활기록부</h3>
@@ -100,18 +100,18 @@ if (rpBox) {
     ${SUBK.map(k => { const t = TH[k]; return `<tr><td><a href="${themeUrl(k)}" class="dl">${t.icon} ${t.short}</a>${oursTag(t)}</td><td>${badge(d.grade[k])}</td><td>${d.rank[k]}위</td><td>${pctTxt(d.pct[k])}</td>
       <td class="bar-col"><span class="sbar"><i style="width:${d.s[k]}%;background:${t.c}"></i></span><b>${d.s[k]}</b></td></tr>`; }).join('')}
     </tbody></table>
-    <div class="rp-teacher"><b>👩‍🏫 선생님 한마디</b><p>${b.short} 성적이 서울 ${pctTxt(d.pct[b.k])}로 아주 뛰어나요. ${d.pct[w.k] > 50 ? `다만 ${w.short}${josa(w.short, '은', '는')} ${pctTxt(d.pct[w.k])}라서 아쉬워요. ${ADVICE[w.k]}` : '전체적으로 고르게 좋은 편이에요.'}</p></div>
+    <div class="rp-teacher"><b>👩‍🏫 선생님 한마디</b><p>${b.short} 성적이 전국 ${pctTxt(d.pct[b.k])}로 아주 뛰어나요. ${d.pct[w.k] > 50 ? `다만 ${w.short}${josa(w.short, '은', '는')} ${pctTxt(d.pct[w.k])}라서 아쉬워요. ${ADVICE[w.k]}` : '전체적으로 고르게 좋은 편이에요.'}</p></div>
   </div>
   <div class="rp-card-btns"><button class="dr-btn" id="rpCopy">📋 성적표 내용 복사</button><button class="dr-btn" id="rpImg">🖼️ 이미지로 저장</button></div>
 
   <div class="rp-grid">
     <section class="rp-sec">
-      <h3 class="rp-h">🚶 걸어서 닿는 것들 <small>동 안 개수 · 서울 내 순위</small></h3>
+      <h3 class="rp-h">🚶 걸어서 닿는 것들 <small>동 안 개수 · 전국 순위</small></h3>
       <ul class="fac-bars">${facBars.map(f => `<li><span class="fi">${f.icon}</span><span class="fl">${f.label}</span>
         <span class="fb"><i style="width:${Math.max(4, 101 - f.p)}%"></i></span>
         <b>${fmt(f.v)}${f.unit}</b><em class="${f.p <= 10 ? 'hot' : ''}">상위 ${f.p}%</em>
         <small class="fg">${f.v ? `${f.gap}m마다 하나 · 걸어서 ${walk(f.gap)}` : '없음'}</small></li>`).join('')}</ul>
-      <p class="dr-note">막대가 길수록 서울에서 많은 편이에요. 간격은 √(면적 ÷ 개수)로 어림한 값이에요.</p>
+      <p class="dr-note">막대가 길수록 전국에서 많은 편이에요. 간격은 √(면적 ÷ 개수)로 어림한 값이에요.</p>
     </section>
     <section class="rp-sec">
       <h3 class="rp-h">🏠 집값 <small>전월세 실거래 기준</small></h3>
@@ -137,7 +137,7 @@ if (rpBox) {
 
   byId('rpShare').onclick = () => navigator.clipboard?.writeText(location.href).then(() => alert('주소를 복사했어요.'), () => prompt('주소를 복사하세요', location.href));
   byId('rpCopy').onclick = () => {
-    const text = `[${d.gu} ${d.dong} 동네 성적표]\n종합 ${d.grade.total} (${pctTxt(d.pct.total)}) · "${d.nick}"\n` + SUBK.map(k => `${TH[k].short} ${d.grade[k]} (${d.rank[k]}위)`).join('\n') + `\n${location.href}`;
+    const text = `[${nameOf(d)} 동네 성적표]\n종합 ${d.grade.total} (${pctTxt(d.pct.total)}) · "${d.nick}"\n` + SUBK.map(k => `${TH[k].short} ${d.grade[k]} (${d.rank[k]}위)`).join('\n') + `\n${location.href}`;
     navigator.clipboard?.writeText(text).then(() => alert('성적표 내용을 복사했어요.'));
   };
   // 이미지 저장 : html2canvas 를 그때 불러옴 (인터넷 필요)
@@ -163,28 +163,30 @@ if (cpBox) {
   let mode = cpBox.dataset.mode === 'gu' ? 'gu' : 'dong';   // html 의 <div id="cpResult" data-mode="gu"> 값
   // 인기 비교 버튼 : ['구 동', '구 동'] 한 쌍씩 (없는 동 이름은 자동으로 빠짐)
   const POP = [['관악구 신림동', '마포구 서교동'], ['송파구 잠실동', '성동구 성수동'], ['관악구 대학동', '동대문구 회기동'], ['강남구 역삼1동', '마포구 서교동'],
-    ['영등포구 여의동', '용산구 한강로동'], ['마포구 연남동', '성동구 성수1가1동'], ['강서구 화곡동', '양천구 목1동'], ['노원구 상계1동', '도봉구 창1동']].filter(([a, b]) => findId(a) && findId(b));
-  const POP_GU = [['관악구', '동작구'], ['마포구', '성동구'], ['강남구', '서초구'], ['노원구', '도봉구']].filter(p => p.every(g => GUS.includes(g)));
+    ['영등포구 여의동', '용산구 한강로동'], ['마포구 연남동', '성동구 성수1가1동'], ['노원구 상계1동', '도봉구 창1동'],
+    ['부산 해운대구 우1동', '부산 부산진구 부전1동'], ['대구 수성구 범어1동', '대구 달서구 상인1동'], ['대전 유성구 온천2동', '대전 서구 둔산1동'], ['광주 북구 용봉동', '광주 서구 치평동']].filter(([a, b]) => findId(a) && findId(b));
+  const POP_GU = [['서울 관악구', '서울 동작구'], ['서울 마포구', '서울 성동구'], ['부산 해운대구', '부산 수영구'], ['대구 수성구', '대구 달서구'], ['대전 유성구', '대전 서구'], ['경기 성남시 분당구', '경기 수원시 영통구']].filter(p => p.every(g => GUS.includes(g)));
   const dl = byId('cpDongList');
-  dl.innerHTML = DONGS.map(d => `<option value="${d.id}">`).join('');
-  const guOpts = GUS.map(g => `<option>${g}</option>`).join('');
+  dl.innerHTML = DONGS.map(d => `<option value="${nameOf(d)}">`).join('');
+  const guOpts = guOptions(GUS);
   byId('cpGuA').innerHTML = byId('cpGuB').innerHTML = guOpts;
-  byId('cpA').value = PARAM.get('a') || DONGS[0].id;
-  byId('cpB').value = PARAM.get('b') || '';
-  if (mode === 'gu') { byId('cpGuA').value = PARAM.get('a') || GUS[0]; byId('cpGuB').value = PARAM.get('b') || GUS[1] || GUS[0]; }
+  const inName = v => { const d = v && findId(v); return d ? nameOf(d) : v || ''; };   // 주소의 id → '시도 구 동'
+  byId('cpA').value = inName(PARAM.get('a')) || nameOf(DONGS[0]);
+  byId('cpB').value = inName(PARAM.get('b'));
+  if (mode === 'gu') { byId('cpGuA').value = guKey(PARAM.get('a')) || GUS[0]; byId('cpGuB').value = guKey(PARAM.get('b')) || GUS[1] || GUS[0]; }
 
   function setMode(m) {
     mode = m;
     if (byId('cpMode')) byId('cpMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m));   // 모드 버튼은 이제 없음 (있으면 동작)
     byId('cpDongPick').hidden = m !== 'dong'; byId('cpGuPick').hidden = m !== 'gu';
-    byId('cpPopular').innerHTML = '<small>인기 비교</small>' + (m === 'dong' ? POP.map(([a, b]) => `<button data-a="${a}" data-b="${b}">${a.split(' ')[1]} vs ${b.split(' ')[1]}</button>`)
+    byId('cpPopular').innerHTML = '<small>인기 비교</small>' + (m === 'dong' ? POP.map(([a, b]) => `<button data-a="${a}" data-b="${b}">${a.split(' ').pop()} vs ${b.split(' ').pop()}</button>`)
       : POP_GU.map(([a, b]) => `<button data-a="${a}" data-b="${b}">${a} vs ${b}</button>`)).join('');
     run();
   }
   if (byId('cpMode')) byId('cpMode').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
   byId('cpPopular').onclick = e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
-    if (mode === 'dong') { byId('cpA').value = b.dataset.a; byId('cpB').value = b.dataset.b; } else { byId('cpGuA').value = b.dataset.a; byId('cpGuB').value = b.dataset.b; }
+    if (mode === 'dong') { byId('cpA').value = inName(b.dataset.a); byId('cpB').value = inName(b.dataset.b); } else { byId('cpGuA').value = b.dataset.a; byId('cpGuB').value = b.dataset.b; }
     run();
   };
   ['cpA', 'cpB', 'cpGuA', 'cpGuB'].forEach(id => byId(id).addEventListener('change', run));
@@ -198,7 +200,7 @@ if (cpBox) {
     let A, B;
     if (mode === 'dong') {
       A = findId(byId('cpA').value.trim()); B = findId(byId('cpB').value.trim());
-      if (!A || !B) { cpBox.innerHTML = '<p class="cp-empty">두 동네를 고르면 바로 비교해요. (예: 관악구 신림동)</p>'; return; }
+      if (!A || !B) { cpBox.innerHTML = '<p class="cp-empty">두 동네를 고르면 바로 비교해요. (예: 서울 관악구 신림동)</p>'; return; }
     } else {
       A = GU_STAT[byId('cpGuA').value]; B = GU_STAT[byId('cpGuB').value];
       if (!A || !B) { cpBox.innerHTML = '<p class="cp-empty">두 구를 고르면 바로 비교해요.</p>'; return; }
@@ -226,10 +228,10 @@ if (cpBox) {
       .map(([n, f, v]) => `<tr><td class="${v(A) < v(B) ? 'win' : ''}">${f(A)}</td><th>${n}</th><td class="${v(B) < v(A) ? 'win' : ''}">${f(B)}</td></tr>`).join('');
     cpBox.innerHTML = `
       <div class="cp-top">
-        <a class="cp-card ${winA > winB ? 'win' : ''}" href="${mode === 'dong' ? dongUrl(A) : guUrl(A.gu)}"><small>${mode === 'dong' ? A.gu : `${A.ds.length}개 동`}</small><b>${esc(nameA)}</b>
+        <a class="cp-card ${winA > winB ? 'win' : ''}" href="${mode === 'dong' ? dongUrl(A) : guUrl(A.gu)}"><small>${mode === 'dong' ? A.gk : `${A.ds.length}개 동`}</small><b>${esc(nameA)}</b>
           ${mode === 'dong' ? `<span class="big-grade sm gr-${GCLS[A.grade.total]}">${A.grade.total}</span>` : ''}<em>종합 ${A.s.total}점</em></a>
         <div class="cp-vs"><b>${winA} : ${winB}</b><small>앞선 테마 수</small><button class="dr-btn" id="cpSwap2">⇄ 바꾸기</button></div>
-        <a class="cp-card ${winB > winA ? 'win' : ''}" href="${mode === 'dong' ? dongUrl(B) : guUrl(B.gu)}"><small>${mode === 'dong' ? B.gu : `${B.ds.length}개 동`}</small><b>${esc(nameB)}</b>
+        <a class="cp-card ${winB > winA ? 'win' : ''}" href="${mode === 'dong' ? dongUrl(B) : guUrl(B.gu)}"><small>${mode === 'dong' ? B.gk : `${B.ds.length}개 동`}</small><b>${esc(nameB)}</b>
           ${mode === 'dong' ? `<span class="big-grade sm gr-${GCLS[B.grade.total]}">${B.grade.total}</span>` : ''}<em>종합 ${B.s.total}점</em></a>
       </div>
       <p class="cp-sum">💡 ${summary}</p>
@@ -249,14 +251,14 @@ if (cpBox) {
 ===================================================================== */
 const gpBox = byId('gpBox');
 if (gpBox) {
-  const g = GU_STAT[PARAM.get('name')] ? PARAM.get('name') : GUS[0], st = GU_STAT[g];
+  const g = guKey(PARAM.get('name')) || GUS[0], st = GU_STAT[g], same = GUS.filter(x => x !== g && GU_STAT[x].sido === st.sido);   // same = 같은 시도의 다른 구
   document.title = `${g} 동네 순위 | 내일의 집`;
   let k = 'total';
   gpBox.innerHTML = `
-    <div class="rp-head"><div><p class="rp-loc"><a href="${URLS.gu}">서울</a></p><h1>${g} <small>${st.ds.length}개 동</small></h1>
-      <p class="rp-meta">종합 평균 ${st.s.total}점 · ${GUS.length}개 구 중 ${st.rank.total}위${st.m.monthly ? ` · 월세 중간값 평균 ${st.m.monthly}만원` : ''}</p></div>
-      <div class="rp-btns"><a class="dr-btn" href="${guCmpUrl(g)}">⚖️ 다른 구와 비교</a></div></div>
-    <section class="rp-sec"><h3 class="rp-h">📊 테마별 구 점수 <small>동 평균 · 구 순위</small></h3>
+    <div class="rp-head"><div><p class="rp-loc"><a href="${URLS.gu}">전국</a></p><h1>${g} <small>${st.ds.length}개 동</small></h1>
+      <p class="rp-meta">종합 평균 ${st.s.total}점 · 전국 ${GUS.length}개 시·군·구 중 ${st.rank.total}위${st.m.monthly ? ` · 월세 중간값 평균 ${st.m.monthly}만원` : ''}</p></div>
+      <div class="rp-btns"><a class="dr-btn" href="${guCmpUrl(g)}">⚖️ 다른 지역과 비교</a></div></div>
+    <section class="rp-sec"><h3 class="rp-h">📊 테마별 점수 <small>동 평균 · 전국 시·군·구 순위</small></h3>
       <div class="gp-themes">${THEMES.map(t => `<a href="${themeUrl(t.k)}" style="--tc:${t.c};--tb:${t.bg}"><span>${t.icon} ${t.short}</span><b>${st.s[t.k]}</b><small>${st.rank[t.k]}위 / ${GUS.length}</small></a>`).join('')}</div></section>
     <section class="rp-sec"><h3 class="rp-h">🗺️ 동네 히트맵 <small>색이 진할수록 점수가 높아요</small></h3>
       <div class="chip-tabs" id="gpTabs">${THEMES.map(t => `<button data-k="${t.k}">${t.icon} ${t.short}</button>`).join('')}</div>
@@ -268,14 +270,14 @@ if (gpBox) {
         return `<li><span>${TH[x].icon} ${TH[x].short}</span><a href="${dongUrl(d)}" class="dl">${esc(d.dong)}</a>${badge(d.grade[x])}<em>${TH[x].key(d)}</em></li>`;
       }).join('')}</ul></section>
     </div>
-    <section class="rp-sec"><h3 class="rp-h">다른 구 둘러보기</h3><div class="gp-others">${GUS.filter(x => x !== g).map(x => `<a href="${guUrl(x)}">${x}</a>`).join('')}</div></section>
+    ${same.length ? `<section class="rp-sec"><h3 class="rp-h">${st.sido} 다른 지역 둘러보기</h3><div class="gp-others">${same.map(x => `<a href="${guUrl(x)}">${x.slice(st.sido.length + 1)}</a>`).join('')}</div></section>` : ''}
     ${notice}`;
   function draw() {
     const t = TH[k], list = st.ds.slice().sort((a, b) => b.s[k] - a.s[k]);
     byId('gpTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
     byId('gpHeat').innerHTML = st.ds.map(d => `<a href="${dongUrl(d)}" style="background:${shade(t.c, lim((d.s[k] - 20) / 70, .08, 1))};color:${d.s[k] > 58 ? '#fff' : 'var(--text)'}"><b>${esc(d.dong)}</b><small>${d.s[k]} · ${d.grade[k]}</small></a>`).join('');
     byId('gpRankT').textContent = t.short + ' 기준';
-    byId('gpTbl').innerHTML = `<thead><tr><th>순위</th><th>동네</th><th>등급</th><th>점수</th><th>서울</th></tr></thead><tbody>${list.map((d, i) =>
+    byId('gpTbl').innerHTML = `<thead><tr><th>순위</th><th>동네</th><th>등급</th><th>점수</th><th>전국</th></tr></thead><tbody>${list.map((d, i) =>
       `<tr><td class="no">${i + 1}</td><td><a href="${dongUrl(d)}" class="dl">${esc(d.dong)}</a></td><td>${badge(d.grade[k])}</td><td><b>${d.s[k]}</b></td><td>${d.rank[k]}위</td></tr>`).join('')}</tbody>`;
   }
   byId('gpTabs').onclick = e => { const b = e.target.closest('button'); if (b) { k = b.dataset.k; draw(); } };
@@ -297,10 +299,10 @@ if (rkGrid) {
       <h3>${t.name}</h3>
       <a class="tc-first" href="${dongUrl(a)}">
         <small>1등</small>
-        <div class="nm"><b>${esc(a.dong)}</b><span>${a.gu}</span><em>${t.key(a)}</em></div>
+        <div class="nm"><b>${esc(a.dong)}</b><span>${a.gk}</span><em>${t.key(a)}</em></div>
         <p>"${esc(a.nick)}"</p>
       </a>
-      <ul class="tc-rest">${rest.slice(0, 2).map((d, i) => `<li><a href="${dongUrl(d)}"><span class="no">${i + 2}</span><b>${esc(d.dong)}</b><small>${d.gu}</small><span>${t.key(d)}</span></a></li>`).join('')}</ul>
+      <ul class="tc-rest">${rest.slice(0, 2).map((d, i) => `<li><a href="${dongUrl(d)}"><span class="no">${i + 2}</span><b>${esc(d.dong)}</b><small>${d.gk}</small><span>${t.key(d)}</span></a></li>`).join('')}</ul>
       <a class="tc-all" href="${themeUrl(t.k)}">순위 전체 보기 ›</a>
     </div>`;
   }).join('');
@@ -313,19 +315,19 @@ if (rkGrid) {
 const trBox = byId('trList');
 if (trBox) {
   const t = THEMES.find(x => x.k === PARAM.get('t')) || TH.total;
-  // mode : 'dong'(동 순위) / 'gu'(구 순위),  guF : 고른 구 (빈 글자 = 서울 전체),  shown : 표에 보일 마지막 순위
+  // mode : 'dong'(동 순위) / 'gu'(구 순위),  guF : 고른 구 (빈 글자 = 전국, '부산' = 시도 전체, '부산 해운대구' = 그 구),  shown : 표에 보일 마지막 순위
   let mode = 'dong', guF = '', shown = 50;
   document.title = `${t.name} 순위 | 내일의 집`;
   byId('trTabs').innerHTML = THEMES.map(x => `<a href="${themeUrl(x.k)}" class="${x.k === t.k ? 'on' : ''}">${x.icon} ${x.short}</a>`).join('');
   byId('trHead').innerHTML = `<span class="eyebrow">${t.icon} ${t.short} 순위</span>
     <h1 class="dr-title">${t.name} ${oursTag(t)}</h1><p class="dr-desc">${t.desc}</p>
-    <p class="dr-meta">서울 ${N}개 행정동</p>`;
-  byId('trGu').innerHTML = '<option value="">서울 전체</option>' + GUS.map(g => `<option>${g}</option>`).join('');
+    <p class="dr-meta">전국 ${fmt(N)}개 행정동</p>`;
+  byId('trGu').innerHTML = '<option value="">전국</option>' + [...new Set(GUS.map(g => GU_STAT[g].sido))].map(s => `<option value="${s}">${s} 전체</option>`).join('') + guOptions(GUS);
   byId('trGu').onchange = e => { guF = e.target.value; shown = 50; draw(); };
   byId('trMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; shown = 50; draw(); };
   byId('trMore').onclick = () => { shown += 50; draw(); };
   byId('trCrit').innerHTML = `<h3>📐 채점 기준</h3><ul class="w-list">${t.w.map(([n, w]) => `<li><span>${n}</span><i style="--w:${w * 2}%;--tc:${t.c}"></i><em>${w}%</em></li>`).join('')}</ul>
-    <p>점수는 시설의 <b>수와 밀도</b>로 매겨요. 시설의 품질 · 소득 · 집값 상승률은 넣지 않았어요. 점수는 서울 평균이 50점이 되도록 맞췄어요.</p>
+    <p>점수는 시설의 <b>수와 밀도</b>로 매겨요. 시설의 품질 · 소득 · 집값 상승률은 넣지 않았어요. 점수는 전국 평균이 50점이 되도록 맞췄어요.</p>
     <h3 style="margin-top:18px">📚 데이터 출처</h3><ul class="src-list">${SOURCES.map(s => `<li>${s}</li>`).join('')}</ul>`;
   // 지금 상태(mode · guF · shown)대로 표를 다시 그리기 → 버튼을 누를 때마다 값만 바꾸고 draw() 를 부름
   function draw() {
@@ -334,19 +336,19 @@ if (trBox) {
     if (mode === 'gu') {
       const list = [...GUS].sort((a, b) => GU_STAT[b].s[t.k] - GU_STAT[a].s[t.k]);
       byId('trTop').innerHTML = '';
-      trBox.innerHTML = `<table class="dr-tbl"><thead><tr><th>순위</th><th>구</th><th>동 수</th><th>${t.short} A 이상</th><th>평균 점수</th></tr></thead><tbody>${list.map((g, i) => {
+      trBox.innerHTML = `<table class="dr-tbl"><thead><tr><th>순위</th><th>시·군·구</th><th>동 수</th><th>${t.short} A 이상</th><th>평균 점수</th></tr></thead><tbody>${list.map((g, i) => {
         const st = GU_STAT[g];
         return `<tr><td class="no">${i + 1}</td><td><a href="${guUrl(g)}" class="dl">${g}</a></td><td>${st.ds.length}</td><td>${st.ds.filter(d => d.pct[t.k] <= 10).length}곳</td><td><b>${st.s[t.k]}</b></td></tr>`;
       }).join('')}</tbody></table>`;
       byId('trMore').hidden = true;
       return;
     }
-    const list = RANKED[t.k].filter(d => !guF || d.gu === guF);
+    const list = RANKED[t.k].filter(d => !guF || d.sido === guF || d.gk === guF);
     byId('trTop').innerHTML = list.slice(0, 3).map((d, i) => `<a class="podium p${i + 1}" href="${dongUrl(d)}" style="--tc:${t.c};--tb:${t.bg}">
-      <span class="medal">${['🥇', '🥈', '🥉'][i]}</span><small>${guF ? `${guF} ${i + 1}위 · 서울 ` : ''}${d.rank[t.k]}위</small>
-      <b>${esc(d.dong)}</b><span>${d.gu}</span><em>${d.s[t.k]}점</em><p>${t.key(d)} · ${esc(d.nick)}</p></a>`).join('');
+      <span class="medal">${['🥇', '🥈', '🥉'][i]}</span><small>${guF ? `${guF} ${i + 1}위 · 전국 ` : ''}${d.rank[t.k]}위</small>
+      <b>${esc(d.dong)}</b><span>${d.gk}</span><em>${d.s[t.k]}점</em><p>${t.key(d)} · ${esc(d.nick)}</p></a>`).join('');
     trBox.innerHTML = `<table class="dr-tbl"><thead><tr><th>순위</th><th>동네</th><th>등급</th><th>대표 수치</th><th>점수</th><th></th></tr></thead><tbody>${list.slice(3, shown).map((d, i) => `<tr>
-      <td class="no">${guF ? i + 4 : d.rank[t.k]}</td><td><a href="${dongUrl(d)}" class="dl">${esc(d.dong)}</a> <small>${d.gu}</small><p class="one">${esc(d.nick)}</p></td>
+      <td class="no">${guF ? i + 4 : d.rank[t.k]}</td><td><a href="${dongUrl(d)}" class="dl">${esc(d.dong)}</a> <small>${d.gk}</small><p class="one">${esc(d.nick)}</p></td>
       <td>${badge(d.grade[t.k])}</td><td>${t.key(d)}</td><td><b>${d.s[t.k]}</b></td><td><a class="cmp-mini" href="${cmpUrl(d)}">비교</a></td></tr>`).join('')}</tbody></table>`;
     byId('trMore').hidden = shown >= list.length;
     byId('trMore').textContent = `${Math.min(shown + 50, list.length)}위까지 보기`;

@@ -50,7 +50,7 @@ MENU = [
         ('community:story', '동네 이야기', True),
         ('community:board', '학교 · 회사 글', False),
         ('community:groupbuy', '자취생 공구', False),
-        # 우리동네 소식은 동네 이야기 안으로 합침 · 서울 동네 가이드는 동네 이야기 아래 카드로만 들어감
+        # 우리동네 소식은 동네 이야기 안으로 합침 · 전국 동네 가이드는 동네 이야기 아래 카드로만 들어감
     ]},
     {'key': 'wish', 'en': 'WISH', 'name': '찜 목록', 'items': [
         ('wish:likes', '찜한 매물', False),

@@ -9,7 +9,7 @@
 #  gu_view()         compare_gu_view.html          /compare/gu/view/           구 상세 (메뉴 X, 구 이름을 누르면 옴)
 #  theme()           compare_theme.html            /compare/theme/             테마 전체 순위 (메뉴 X)
 #  ★ html 이름 앞에 compare_ 를 붙인 이유 : find 앱에도 listing.html 이 있어서 이름이 겹치지 않게
-#  화면 내용은 JS 가 그림 : static/js/data.js (서울 전체 동 예시 점수) + static/js/compare.js
+#  화면 내용은 JS 가 그림 : static/js/data.js (전국 동 예시 점수) + static/js/compare.js
 #    처음 naeil 프로젝트 dong.html · compare.html · gu.html · ranking.html · theme_rank.html 을 옮김
 #    어느 동네 · 구를 보여 줄지는 주소 ? 뒤 값(?gu=관악구&dong=신림동)을 JS 가 직접 읽음
 #  CSS : static/css/data.css + static/css/compare.css
@@ -43,5 +43,5 @@ def gu_view(request):
 
 
 def theme(request):
-    """테마 전체 순위 : ?t=safe → 서울 전체 동 순위표 (처음 프로젝트 /ranking/theme/)"""
+    """테마 전체 순위 : ?t=safe → 전국 동 순위표 (처음 프로젝트 /ranking/theme/)"""
     return render(request, 'compare_theme.html')

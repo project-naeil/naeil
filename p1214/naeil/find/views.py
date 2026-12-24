@@ -1,12 +1,12 @@
 # =====================================================================
-# find/views.py : 🏠 동네찾기 (맞춤매물 · 동네커뮤니티 · 서울 동네 가이드 · 주변 시설 API)
+# find/views.py : 🏠 동네찾기 (맞춤매물 · 동네커뮤니티 · 전국 동네 가이드 · 주변 시설 API)
 # ---------------------------------------------------------------------
 #  함수 하나 = 페이지 하나
 #    listing()   → find/templates/listing.html     주소 /find/listing/      맞춤매물 (지도 + 옆 패널)
 #    detail()    → find/templates/detail.html      주소 /find/listing/3/    [추가] 매물 상세
 #    community() · guide() → 커뮤니티 앱으로 옮김 (예전 주소는 이동만)
 #    nearby()    → 화면이 아니라 JSON              주소 /find/api/nearby/   지도에서 누른 곳 주변 시설 개수
-#  화면 내용은 JS 가 그림 : static/js/data.js (서울 동 예시 점수) + static/js/naeil.js (매물 예시 · 계산) + listing.js / detail.js
+#  화면 내용은 JS 가 그림 : static/js/data.js (전국 동 점수) + static/js/naeil.js (매물 예시 · 계산) + listing.js / detail.js
 #  CSS : static/css/naeil.css
 # =====================================================================
 import json
@@ -52,7 +52,7 @@ def community(request):
 
 
 def guide(request):
-    """(옮김) 서울 동네 가이드 → 커뮤니티 > 서울 동네 가이드 (?t=safe 그대로 넘김)"""
+    """(옮김) 전국 동네 가이드 → 커뮤니티 > 전국 동네 가이드 (?t=safe 그대로 넘김)"""
     url = reverse('community:seoulguide')
     return redirect(f"{url}?{request.GET.urlencode()}" if request.GET else url)
 

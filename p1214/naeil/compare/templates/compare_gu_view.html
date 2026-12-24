@@ -27,6 +27,7 @@
 
 {% block sub_js %}
 <script src="{% url 'find:listings_js' %}"></script>  {# DB 의 매물 · 동네 데이터 (data.js 보다 먼저) #}
+<script src="{% static 'js/nation.js' %}"></script>  {# 전국 행정동 이름 · 좌표 (data.js 보다 먼저) #}
 <script src="{% static 'js/data.js' %}"></script>
 <script src="{% static 'js/compare.js' %}"></script>
 {% endblock %}
