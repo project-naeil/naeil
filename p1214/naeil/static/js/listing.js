@@ -24,7 +24,7 @@ const PAGE_N = 30, PIN_N = 24, GEO = window.NATION_DONGS;   // { 시도: { 시�
 const SIDO = { 서울: '서울특별시', 부산: '부산광역시', 대구: '대구광역시', 인천: '인천광역시', 광주: '광주광역시', 대전: '대전광역시', 울산: '울산광역시', 세종: '세종특별자치시', 경기: '경기도', 강원: '강원특별자치도', 충북: '충청북도', 충남: '충청남도', 전북: '전북특별자치도', 전남: '전라남도', 경북: '경상북도', 경남: '경상남도', 제주: '제주특별자치도' };
 const SIDO_NO = window.NATION_DONGS;   // 시도 순서 = dong/01.json ~ 17.json 순서
 const gusOf = s => Object.keys(GEO[s] || {}), dongNames = (s, g) => ((GEO[s] || {})[g] || '').split(';').filter(Boolean).map(t => t.split(',')[0]);
-const TYPES = ['원룸', '투룸', '오피스텔', '빌라', '단독·다가구', '아파트', '셰어하우스'];   // 실거래의 원룸 = 40㎡ 이하, 투룸 = 40㎡ 초과 60㎡ 이하
+const TYPES = ['원룸', '투룸', '오피스텔', '빌라', '단독·다가구', '아파트', '셰어하우스'];   // 실거래의 원룸 = 40㎡ 이하, 투룸 = 40㎡ 초과
 const COST_MAX = 200;   // 비용 슬라이더 오른쪽 끝 = 제한 없음
 
 /* ---------- 조건 상태 ---------- */
@@ -63,7 +63,7 @@ if (PARAM.get('gu') || SIDO[PARAM.get('sido')]) goto((PARAM.get('sido') || '') +
 else if (window.LS_Q && !goto(window.LS_Q)) $('lsMsg').textContent = `'${window.LS_Q}' 동네를 찾지 못해서 전국을 보여 드려요`;
 
 // 메인 배너에서 넘어온 조건 (?kind=월세&type=원룸&max=70)
-if (['월세', '전세', '매매'].includes(PARAM.get('kind'))) F.kind = PARAM.get('kind');
+if (['월세', '전세'].includes(PARAM.get('kind'))) F.kind = PARAM.get('kind');
 if (TYPES.includes(PARAM.get('type'))) F.type = PARAM.get('type');
 if (+PARAM.get('max') >= 40) F.max = Math.min(+PARAM.get('max'), COST_MAX);
 
@@ -100,22 +100,14 @@ async function loadDeals(more) {
   drawList(); drawLabels();
 }
 const wPrice = x => `월세 ${x.w_dep.toLocaleString()} / ${x.w_rent}`, jPrice = x => `전세 ${x.j_dep.toLocaleString()}`;
-// 건물에 월세 · 전세 · 매매가 같이 있으면 고른 조건에 맞는 것 하나를 보여 줌 : [가격 글, 핀 글, 면적, 건수, 꼬리표]
-function pick(x) {
-  const free = F.max >= COST_MAX, top = F.max * 12 / .045;     // 전세 · 매매는 연 4.5% 이자로 바꿔 비교 (find/views.py 의 deals 와 같음)
-  const w = () => [wPrice(x), `${x.w_dep.toLocaleString()}/${x.w_rent}`, x.w_area, x.w_n, '실거래'], j = () => [jPrice(x), `전 ${NE.man(x.j_dep)}`, x.j_area, x.j_n, '실거래'];
-  const s = () => x.s_n ? [`매매 ${x.s_price.toLocaleString()}`, `매 ${NE.man(x.s_price)}`, x.s_area, x.s_n, '실거래'] : [`매매 ${x.s_xprice.toLocaleString()}`, `취소 ${NE.man(x.s_xprice)}`, null, x.s_x, '취소된 매매'];
-  if (F.kind) return { 월세: w, 전세: j, 매매: s }[F.kind]();
-  return x.w_n && (free || x.w_rent <= F.max) ? w() : x.j_n && (free || x.j_dep <= top) ? j() : s();
-}
-const isAp = x => x.apply && !pick(x)[0].startsWith('매매');      // 청약 배지는 월세 · 전세로 보일 때만 (매매는 청약과 관계없음)
+const byW = x => x.w_n && (F.kind === '월세' || (F.kind !== '전세' && (F.max >= COST_MAX || x.w_rent <= F.max)));   // 월세를 앞에 보여 줄지
 const dealUrl = id => URLS.deal.replace('/0/', `/${id}/`);
 function dealItem(x) {
-  const [cost, , size, n, tag] = pick(x);
+  const w = byW(x);
   return `<li><a class="lp-item lp-deal${hot === `d${x.id}` ? ' on' : ''}" href="${dealUrl(x.id)}" data-id="d${x.id}">
-      <span class="lp-where">${F.sido ? '' : x.sido + ' '}${x.gu} ${esc(x.dong)} · ${x.type}</span><span class="bt">${isAp(x) ? '<span class="lp-bd ap">청약</span>' : ''}<span class="lp-bd">${tag}</span></span>
-      <strong>${cost}<small>만원</small></strong>
-      <span class="lp-spec">${esc(x.name)}${size == null ? '' : ` · ${size}m²`} · 최근 1년 ${n}건</span><span class="lp-go">상세 보기</span></a></li>`;
+      <span class="lp-where">${F.sido ? '' : x.sido + ' '}${x.gu} ${esc(x.dong)} · ${x.type}</span><span class="bt">${x.apply ? '<span class="lp-bd ap">청약</span>' : ''}<span class="lp-bd">실거래</span></span>
+      <strong>${w ? wPrice(x) : jPrice(x)}<small>만원</small></strong>
+      <span class="lp-spec">${esc(x.name)} · ${w ? x.w_area : x.j_area}m² · 최근 1년 ${w ? x.w_n : x.j_n}건</span><span class="lp-go">상세 보기</span></a></li>`;
 }
 const cntAt = (own, k) => (own[k] || 0) + (deal.counts[k] || 0), anyHome = () => pool().length || deal.total || deal.wait;
 function compute() {
@@ -137,16 +129,16 @@ const POPS = {
       <label>시·군·구<select data-d="gu"${draft.sido ? '' : ' disabled'}>${opt('', draft.sido ? '전체' : '시·도를 먼저 고르세요', draft.gu)}${gusOf(draft.sido).map(g => opt(g, g, draft.gu)).join('')}</select></label>
       <label>행정동<select data-d="dong"${draft.gu ? '' : ' disabled'}>${opt('', draft.gu ? '전체' : '시·군·구를 먼저 고르세요', draft.dong)}${dongNames(draft.sido, draft.gu).map(d => opt(d, d, draft.dong)).join('')}</select></label>`;
   }],
-  kind: ['거래 방식', () => `<label>거래 방식<select data-d="kind">${opt('', '전체', draft.kind)}${['월세', '전세', '매매'].map(t => opt(t, t, draft.kind)).join('')}</select></label>`],
+  kind: ['전월세', () => `<label>거래 방식<select data-d="kind">${opt('', '전체', draft.kind)}${['월세', '전세'].map(t => opt(t, t, draft.kind)).join('')}</select></label>`],
   type: ['매물 형식', () => `<label>매물 형식<select data-d="type">${opt('', '전체', draft.type)}${TYPES.map(t => opt(t, t, draft.type)).join('')}</select></label>
       <label class="lp-check"><input type="checkbox" data-d="ap"${draft.ap ? ' checked' : ''}> 청약으로 들어갈 수 있는 곳만</label>`],
   cost: ['비용', () => `<label>한 달 총비용 <b id="lsMaxOut">${costTxt(draft.max)}</b><input type="range" data-d="max" min="40" max="${COST_MAX}" step="5" value="${draft.max}"></label>
-      <p class="lp-note">월세(전세 · 매매는 이자 환산) + 관리비 + 교통비예요</p>
+      <p class="lp-note">월세(전세는 이자 환산) + 관리비 + 교통비예요</p>
       <label class="lp-check"><input type="checkbox" data-d="near"${draft.near ? ' checked' : ''}> ${esc(NE.W(cache.p.place).n)}까지 40분 이내만</label>`],
 };
 const costTxt = v => v >= COST_MAX ? '제한 없음' : `${v}만원 이하`;
 const label = {
-  region: () => F.dong || F.gu.replace(/^.+시 /, '') || F.sido || '지역', kind: () => F.kind || '거래', type: () => F.type || (F.ap ? '청약만' : '매물 형식'),
+  region: () => F.dong || F.gu.replace(/^.+시 /, '') || F.sido || '지역', kind: () => F.kind || '전월세', type: () => F.type || (F.ap ? '청약만' : '매물 형식'),
   cost: () => F.max < COST_MAX ? `${F.max}만 이하` : F.near ? '40분 이내' : '비용',
 };
 const isOn = { region: () => F.sido, kind: () => F.kind, type: () => F.type || F.ap, cost: () => F.max < COST_MAX || F.near };
@@ -215,7 +207,7 @@ function drawLabels() {
   else if (!F.gu) h = guGeo().map(([n, o]) => lb('mlb', 'mgu', n, o, cntAt(cache.gu, n))).join('');
   else {
     h = dongGeo().filter(([n]) => n !== F.dong).map(([n, o]) => lb('mlb sm', 'mdong', n, o, cntAt(cache.dong, n))).join('');
-    if (F.dong) h += cache.ls.slice(0, PIN_N).map((l, i) => { const [a, b] = pinPos(l); return tag(a, b, 'mpin' + (hot === String(l.id) ? ' on' : ''), `data-pin="${l.id}"`, pinTxt(l), `${l.type} ${price(l)}만원`); }).join('') + deal.items.filter(x => x.spot !== '동').slice(0, Math.max(0, PIN_N - cache.ls.length)).map(x => tag(x.lng, x.lat, `mpin${isAp(x) ? ' ap' : ''}${hot === `d${x.id}` ? ' on' : ''}`, `data-pin="d${x.id}"`, pick(x)[1], `${pick(x)[4]} ${esc(x.name)} ${pick(x)[0]}만원`)).join('');
+    if (F.dong) h += cache.ls.slice(0, PIN_N).map((l, i) => { const [a, b] = pinPos(l); return tag(a, b, 'mpin' + (hot === String(l.id) ? ' on' : ''), `data-pin="${l.id}"`, pinTxt(l), `${l.type} ${price(l)}만원`); }).join('') + deal.items.filter(x => x.spot !== '동').slice(0, Math.max(0, PIN_N - cache.ls.length)).map(x => tag(x.lng, x.lat, `mpin${x.apply ? ' ap' : ''}${hot === `d${x.id}` ? ' on' : ''}`, `data-pin="d${x.id}"`, byW(x) ? `${x.w_dep.toLocaleString()}/${x.w_rent}` : `전 ${NE.man(x.j_dep)}`, `실거래 ${esc(x.name)} ${byW(x) ? wPrice(x) : jPrice(x)}만원`)).join('');
   }
   labels.innerHTML = h; hotArea = ''; place();
 }

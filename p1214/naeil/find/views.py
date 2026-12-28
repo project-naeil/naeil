@@ -38,9 +38,7 @@ def deal(request, pk):
     x = get_object_or_404(Deal, pk=pk)
     units = [{'kind': '월세', 'dep': x.w_dep, 'rent': x.w_rent, 'area': x.w_area, 'n': x.w_n}] if x.w_n else []
     units += [{'kind': '전세', 'dep': x.j_dep, 'rent': 0, 'area': x.j_area, 'n': x.j_n}] if x.j_n else []
-    units += [{'kind': '매매', 'dep': x.s_price, 'rent': 0, 'area': x.s_area, 'n': x.s_n}] if x.s_n else []
-    units = units or [{'kind': '취소된 매매', 'dep': x.s_xprice, 'rent': 0, 'area': None, 'n': x.s_x}]     # 취소된 기록만 있는 건물
-    item = {'id': f'deal-{x.pk}', 'src': 'deal', 'url': request.path, 'title': x.name, 'type': x.type, 'built': x.built, 'cancel': {'n': x.s_x, 'price': x.s_xprice} if x.s_x and units[0]['kind'] != '취소된 매매' else None, 'last': x.last,
+    item = {'id': f'deal-{x.pk}', 'src': 'deal', 'url': request.path, 'title': x.name, 'type': x.type, 'built': x.built, 'sale': {'n': x.s_n, 'price': x.s_price} if x.s_n else None, 'last': x.last,
             'apply': x.apply, 'applyUrl': reverse('find:apply_place', args=[x.place]) if x.place else '',
             'places': [{'name': '', 'address': x.address, 'lat': x.lat, 'lng': x.lng, 'spot': x.spot, 'near': x.spot != '동', 'sido': x.sido, 'gu': x.gu, 'dong': x.dong, 'units': units}]}
     return render(request, 'detail.html', {'pk': 0, 'item': item, 'title': x.name})
@@ -73,7 +71,7 @@ def guide(request):
 
 # =====================================================================
 # [추가 2026-12-24] API : 맞춤매물의 실거래 건물 (국토교통부 실거래가를 건물별로 묶은 것, find/models.py 의 Deal)
-#   ?sido=서울&gu=관악구&dong=신림동 &kind=월세|전세|매매 &type=오피스텔 &max=70(월세 상한, 만원) &apply=1(청약만) &sort=many|cost|new &page=1
+#   ?sido=서울&gu=관악구&dong=신림동 &kind=월세|전세 &type=오피스텔 &max=70(월세 상한, 만원) &apply=1(청약만) &sort=many|cost|new &page=1
 #   돌려주는 값 : total 건물 수 / counts 한 단계 아래 지역별 건물 수 (전국이면 시도별 …) / items 30곳
 # =====================================================================
 DEAL_PAGE = 30
@@ -81,22 +79,22 @@ DEAL_PAGE = 30
 
 def deals(request):
     q, ls = request.GET, Deal.objects.all()
-    kind = q.get('kind') if q.get('kind') in ('월세', '전세', '매매') else ''
+    kind = q.get('kind') if q.get('kind') in ('월세', '전세') else ''
     if kind:
-        ls = ls.filter({'월세': Q(w_n__gt=0), '전세': Q(j_n__gt=0), '매매': Q(s_n__gt=0) | Q(s_x__gt=0)}[kind])
+        ls = ls.filter(w_n__gt=0) if kind == '월세' else ls.filter(j_n__gt=0)
     if q.get('type') in ('원룸', '투룸'):          # 실거래에는 방 개수가 없어서 면적으로 나눔 (40㎡)
-        size = {'lte': 40} if q['type'] == '원룸' else {'gt': 40, 'lte': 60}      # 60㎡ 보다 넓은 집은 투룸으로 보지 않음
-        w, j, s = (Q(**{f'{c}_area__{op}': v for op, v in size.items()}) for c in 'wjs')
-        ls = ls.filter({'월세': w, '전세': j, '매매': s}.get(kind, w | j if q.get('apply') else w | j | s))
+        op = 'lte' if q['type'] == '원룸' else 'gt'
+        w, j = Q(**{f'w_area__{op}': 40}), Q(**{f'j_area__{op}': 40})
+        ls = ls.filter(w if kind == '월세' else j if kind == '전세' else w | j)
     elif q.get('type'):
         ls = ls.filter(type=q['type'])
-    if q.get('apply'):                             # 청약은 빌려 사는 집만 → 매매는 뺌
-        ls = ls.none() if kind == '매매' else ls.exclude(apply='').filter(Q(w_n__gt=0) | Q(j_n__gt=0))
-    # 전세 · 매매는 금액을 연 4.5% 이자로 바꿔 월세처럼 비교 (static/js/naeil.js 의 eqRent 와 같은 값)
+    if q.get('apply'):
+        ls = ls.exclude(apply='')
+    # 전세는 보증금을 연 4.5% 이자로 바꿔 월세처럼 비교 (static/js/naeil.js 의 eqRent 와 같은 값)
     if q.get('max', '').isdigit():
         top = int(q['max'])
-        rent, dep, buy = Q(w_rent__lte=top), Q(j_dep__lte=top * 12 / 0.045), Q(s_price__lte=top * 12 / 0.045)
-        ls = ls.filter({'월세': rent, '전세': dep, '매매': buy}.get(kind, rent | dep if q.get('apply') else rent | dep | buy))
+        rent, dep = Q(w_rent__lte=top), Q(j_dep__lte=top * 12 / 0.045)
+        ls = ls.filter(rent if kind == '월세' else dep if kind == '전세' else rent | dep)
     counts, child = [], 'sido'
     for f, nxt in (('sido', 'gu'), ('gu', 'dong'), ('dong', '')):
         if not q.get(f):
@@ -104,8 +102,8 @@ def deals(request):
         ls, child = ls.filter(**{f: q[f]}), nxt
     if child:
         counts = {r[child]: r['n'] for r in ls.values(child).annotate(n=Count('id')).order_by()}
-    n = {'전세': F('j_n'), '월세': F('w_n'), '매매': F('s_n')}.get(kind, F('w_n') + F('j_n') + F('s_n'))
-    order = {'cost': [F({'전세': 'j_dep', '매매': 's_price'}.get(kind, 'w_rent')).asc(nulls_last=True)], 'new': ['-last', '-m']}.get(q.get('sort'), ['-m'])
+    n = F('j_n') if kind == '전세' else F('w_n') if kind == '월세' else F('w_n') + F('j_n')
+    order = {'cost': [F('j_dep').asc(nulls_last=True)] if kind == '전세' else [F('w_rent').asc(nulls_last=True)], 'new': ['-last', '-m']}.get(q.get('sort'), ['-m'])
     page = max(int(q['page']), 1) if q.get('page', '').isdigit() else 1
     items = ls.annotate(m=n).order_by(*order, 'id')[(page - 1) * DEAL_PAGE:page * DEAL_PAGE]
     return JsonResponse({'total': sum(counts.values()) if child else ls.count(), 'counts': counts or {}, 'items': list(items.values('id', *Deal.COLS))})

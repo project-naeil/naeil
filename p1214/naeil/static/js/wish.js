@@ -38,7 +38,7 @@ function drawCompare() {
   }
   let h = `<div class="ne-tabs" role="group" aria-label="비교 기준">${[['item', '매물 비교'], ['dong', '동별 비교']].map(([k, v]) => `<button class="ne-chip" data-tab="${k}" aria-pressed="${tab === k}">${v}</button>`).join('')}</div>`;
   if (tab === 'item') {
-    const rows = [['한 달 총비용', l => NE.lCost(l, p), 'min', v => Math.round(v) + '만'], ['보증금 (분양 · 매매는 집값)', l => l.dep, 'min', NE.man], [`편도 ${NE.goWord(p)}`, l => NE.sameRegion(l, p) ? NE.trip(l, p) : 999, 'min', v => v === 999 ? '다른 지역' : v + '분'],
+    const rows = [['한 달 총비용', l => NE.lCost(l, p), 'min', v => Math.round(v) + '만'], ['보증금 (분양은 분양가)', l => l.dep, 'min', NE.man], [`편도 ${NE.goWord(p)}`, l => NE.sameRegion(l, p) ? NE.trip(l, p) : 999, 'min', v => v === 999 ? '다른 지역' : v + '분'],
       ['역까지 도보', l => l.walk, 'min', v => v + '분'], ['면적', l => l.area, 'max', v => v + '㎡'], ['등기 점수', l => NE.reg(l).s, 'max', v => v + '점']];
     const cs = ls.map(l => NE.lCost(l, p)), all = cs.every(v => v != null), mi = Math.min(...cs), mx = Math.max(...cs), best = ls[cs.indexOf(mi)];
     h += `<div class="ne-card"><div class="ne-scroll"><table class="ws-table"><thead><tr><th>항목</th>${ls.map(l => `<th><a href="${NE.detailUrl(l.id)}">${l.src ? esc(l.title) : `${l.dong} ${l.type}`}</a></th>`).join('')}</tr></thead><tbody>
