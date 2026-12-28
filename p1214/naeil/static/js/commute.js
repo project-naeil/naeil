@@ -22,7 +22,7 @@ const inc = +(new URLSearchParams(location.search).get('inc') || 0);   // 월 �
 const S = { q: '', nmin: 45, type: '전체', short: false, vb: 70, rows: ROWS, cards: CARDS };
 const enc = encodeURIComponent;
 const mapLink = d => `${URLS.listing}?sido=${enc(NE.sidoOf(d))}&gu=${enc(d.gu)}&dong=${enc(d.dong)}`;
-const guOf = d => d.gk;   // '서울 관악구'
+const guOf = d => NE.sidoOf(d) === '서울' ? d.gu : `${d.sido} ${d.gu}`;
 
 /* ---------- 공통 ---------- */
 const whoTabs = p => `<div class="ne-tabs cm-who" role="group" aria-label="생활 유형">${Object.entries(NE.WHO).map(([k, v]) => `<button class="ne-chip" data-who="${k}" aria-pressed="${p.who === k}">${v}</button>`).join('')}</div>`;
@@ -183,9 +183,21 @@ function value() {
   <div id="cmV">${vbox()}</div>
   <div id="cmN">${near()}</div>`;
 }
+// [추가 2026-12-28] 생활점수(시설 · 역 데이터)가 아직 없을 때 : 월세 시세로 예산 안 동네를 저렴한 순으로. 점수가 생기면 vbox 의 그래프가 대신 나옴
+function costBox(rows, p) {
+  const go = NE.goWord(p), b = S.vb, inb = rows.filter(x => x.cost <= b).sort((a, c) => a.cost - c.cost || a.t - c.t);
+  return `<section class="ne-card"><div class="dt-h"><h2>예산 ${b}만 안에서 저렴한 동네</h2><span class="ne-mute">${go} ${MAX_MIN}분 안 <b class="c-ok">${inb.length.toLocaleString()}</b>곳</span></div>
+    ${inb.length ? `<div class="ne-scroll"><table class="ws-table cm-table cm-rank"><thead><tr><th></th><th>동네</th><th>${go}</th><th>월세 중간값</th><th>보증금 평균</th><th>한 달</th></tr></thead><tbody>
+      ${inb.slice(0, 10).map((x, i) => `<tr><td>${i + 1}</td><td>${dongLink(x.d)} <small class="ne-mute">${esc(x.d.gu)} · ${Math.round(b - x.cost)}만 남음</small></td><td>${x.t}분</td><td>${x.rent}만</td><td>${x.d.m.deposit == null ? '-' : Math.round(x.d.m.deposit).toLocaleString() + '만'}</td><td><b class="c-ok">${Math.round(x.cost)}만</b></td></tr>`).join('')}</tbody></table></div>
+      <div class="cm-btns"><a class="ne-btn main" href="${URLS.cdong}">지도에서 동네 보기</a></div>`
+      : '<p class="ne-mute">예산 안에 들어오는 동네가 없어요. 예산을 올려 보세요.</p>'}
+    <p class="ne-note">국토교통부 실거래가(아파트 제외 · 60㎡ 이하)의 동네별 값이에요. 지금 나온 매물의 가격이 아니에요. 한 달 = 월세 중간값 + 교통비${rows.some(x => x.fee) ? ' + 관리비' : ' (관리비는 데이터가 없어서 뺐어요)'} · 생활점수가 모이면 가성비 비교도 보여 드려요.</p>
+  </section>`;
+}
 function vbox() {
   const { p } = NE.profile(), go = NE.goWord(p), b = S.vb;
   const near60 = rowsOf(p), rows = near60.filter(x => x.cost !== null && x.tot !== null).map(x => ({ ...x, c: x.cost }));
+  if (!rows.length && near60.some(x => x.cost !== null)) return costBox(near60.filter(x => x.cost !== null), p);   // 생활점수가 아직 없으면 월세 시세로만
   if (near60.length && !rows.length) return `<div class="ne-card ne-empty"><h2>가성비 비교를 준비하고 있어요</h2><p>동네별 월세와 생활 점수가 모이면, 같은 돈으로 더 만족스러운 동네를 보여 드려요.</p><a class="ne-btn main" href="${URLS.cdong}">이동 시간으로 동네 보기</a></div>`;
   if (!rows.length) return `<div class="ne-card ne-empty"><p>${go} ${MAX_MIN}분 안에 동네가 없어요. 다른 기준점을 골라 보세요.</p></div>`;
   rows.forEach(x => x.k = x.tot / x.c);
