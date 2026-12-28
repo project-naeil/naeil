@@ -6,11 +6,11 @@
 #     → 뒤의 통합데이터 2개는 실거래가 주소를 좌표로 바꾸는 데만 씀 (실거래가를 넣을 때는 꼭 필요)
 #     → 교통이나 청약만 바뀌었으면 그 zip 만 적어도 됨
 #  실거래가 (국토교통부, 최근 1년) → 맞춤매물의 '실거래' + 동네별 시세
-#     - 전용 60㎡ 이하(단독 · 다가구는 계약면적), 갱신 계약 제외 = 새로 집을 구하는 1인 가구가 실제로 낸 금액
-#     - 월세 = 보증금이 월세의 240배 이하인 계약만 (그보다 크면 전세에 가까워 월세가 아주 작게 나옴)
+#     - [수정 2026-12-28] 실거래 건물에는 모든 계약을 넣음 (60㎡ 초과 · 갱신 계약 · 보증금이 큰 월세 · 매매만 있는 건물까지)
+#     - 동네 시세 · 절약 계산은 예전 기준 그대로 : 60㎡ 이하, 갱신 제외, 월세는 보증금이 월세의 240배 이하 (1인 가구가 새로 구할 때 내는 금액)
 #     - 건물 하나 = 한 줄로 묶어 중간값. 단독 · 다가구는 지번이 가려져 있어 같은 길끼리 묶음
 #     - 동네 시세는 계약이 MIN_DEAL 건 이상인 행정동만 (적으면 비움)
-#     - 해제된 매매 제외
+#     - 해제(취소)된 매매는 정상 매매와 섞지 않고 따로 셈 (s_x · s_xprice)
 #  교통 → 지하철역수 · 역까지거리_m · 버스정류장 + 매물 상세의 주변 시설
 #  청약 → 청약주택 페이지. 실거래 건물과 주소가 같으면 청약 배지
 # =====================================================================
@@ -195,8 +195,9 @@ class Command(BaseCommand):
             kind, sale = TYPE[name.split('(')[0]], '매매' in name
             for r in csv_rows(z, i):
                 area = num(r.get('전용면적(㎡)') or r.get('계약면적(㎡)') or r.get('연면적(㎡)'))
-                if not area or area > MAX_AREA or r.get('계약구분') == '갱신' or (sale and (r.get('해제사유발생일') or '-') != '-'):
+                if not area:
                     continue
+                usual = area <= MAX_AREA and r.get('계약구분') != '갱신'        # 동네 시세에 쓰는 계약
                 at = (clean(r['시군구']), '' if kind == '단독·다가구' else clean(r['번지']), clean(r['도로명']))
                 if at not in where:
                     pt, spot = book.find(*at)
@@ -205,19 +206,22 @@ class Command(BaseCommand):
                 if not dong:
                     continue
                 label = f'{at[2]} 단독·다가구' if kind == '단독·다가구' else clean(r.get('단지명') or r.get('건물명')) or at[2] or at[1]
-                g = group.setdefault((kind, *at, '' if kind == '단독·다가구' else label), {'name': label, 'pt': pt, 'spot': spot, 'dong': dong, 'w': [], 'j': [], 's': [], 'built': [], 'last': ''})
+                g = group.setdefault((kind, *at, '' if kind == '단독·다가구' else label), {'name': label, 'pt': pt, 'spot': spot, 'dong': dong, 'w': [], 'j': [], 's': [], 'x': [], 'built': [], 'last': ''})
                 g['last'] = max(g['last'], r['계약년월'])
                 if r['건축년도'].isdigit():
                     g['built'].append(int(r['건축년도']))
                 if sale:
-                    g['s'].append(num(r['거래금액(만원)']))
+                    g['x' if (r.get('해제사유발생일') or '-') != '-' else 's'].append((num(r['거래금액(만원)']) or 0, area))
                     continue
                 dep, rent = num(r['보증금(만원)']) or 0, num(r['월세금(만원)']) or 0
                 if rent == 0 and dep:
                     g['j'].append((dep, area))
-                    dong_j[dong].append(dep)
-                elif rent and dep <= rent * 240:
+                    if usual:
+                        dong_j[dong].append(dep)
+                elif rent:
                     g['w'].append((dep, rent, area))
+                    if not usual or dep > rent * 240:
+                        continue
                     dong_w[dong].append((dep, rent, area))
                     if area <= ONE_ROOM:
                         market['전국'].append((rent, dep))
@@ -228,8 +232,6 @@ class Command(BaseCommand):
         mid = lambda ls, i: median(x[i] for x in ls) if ls else ''
         whole = lambda v: '' if v == '' else round(v)
         for (kind, area, lot, road, _), g in group.items():
-            if not g['w'] and not g['j']:
-                continue                      # 매매만 있는 건물은 뺌 (전월세를 찾는 화면)
             p = None
             if lot or re.search(r'\d$', road):
                 gu, emd = book.split(area)
@@ -237,7 +239,7 @@ class Command(BaseCommand):
             hits += bool(p)
             rows.append([kind, g['name'][:80], *g['dong'], f'{area} {lot}'.strip() if lot else f'{area} {road}'.strip(), *g['pt'], g['spot'], round(median(g['built'])) if g['built'] else '',
                          len(g['w']), whole(mid(g['w'], 0)), whole(mid(g['w'], 1)), mid(g['w'], 2) and round(mid(g['w'], 2), 1), len(g['j']), whole(mid(g['j'], 0)), mid(g['j'], 1) and round(mid(g['j'], 1), 1),
-                         len(g['s']), whole(median(g['s'])) if g['s'] else '', g['last'], p['type'] if p else '', p['id'] if p else ''])
+                         len(g['s']), whole(mid(g['s'], 0)), mid(g['s'], 1) and round(mid(g['s'], 1), 1), len(g['x']), whole(mid(g['x'], 0)), g['last'], p['type'] if p else '', p['id'] if p else ''])
         write_csv(new_path('실거래', 'csv.gz'), Deal.COLS, sorted(rows, key=lambda r: (r[2], r[3], r[4], r[1])))
         for r in self.base:
             k = (r['시도'], r['시군구'], r['행정동'])

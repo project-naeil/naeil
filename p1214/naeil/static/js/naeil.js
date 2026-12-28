@@ -230,9 +230,9 @@ const L = id => HOMES.find(l => l.id === +id) || saved(id);
 
 /* ---------- 매물 계산 ---------- */
 const man = v => v >= 10000 ? (v % 10000 ? r1(v / 10000) + '억' : v / 10000 + '억') : v.toLocaleString() + '만';
-const price = l => l.dep == null ? '금액은 공고문 확인' : `${l.kind === '분양' ? '분양 ' : ''}${man(r1(l.dep))}${l.rent ? ' / ' + l.rent : ''}`;
+const price = l => l.dep == null ? '금액은 공고문 확인' : `${/분양|매매/.test(l.kind) ? l.kind + ' ' : ''}${man(r1(l.dep))}${l.rent ? ' / ' + l.rent : ''}`;
 // 전세는 보증금을 연 4.5%(예시) 이자로 바꿔서 월 비용처럼 비교
-const eqRent = l => l.kind === '전세' ? r1(l.dep * 0.045 / 12) : l.kind === '월세' ? l.rent : null;      // 분양 · 금액 모름은 null
+const eqRent = l => l.kind === '전세' ? r1(l.dep * 0.045 / 12) : l.kind === '월세' ? l.rent : null;      // 분양 · 매매 · 금액 모름은 null
 const lCost = (l, p, m) => eqRent(l) == null ? null : r1(eqRent(l) + (l.fee || 0) + (l.src && !sameRegion(l, p) ? 0 : fare(l, p, m)));
 // 같은 동 월세 중간값(data.js 의 m.monthly)과 차이 (전세는 null)
 const gapOf = l => l.kind === '월세' && l.d && ok(l.d.m.monthly) ? Math.round(l.rent - l.d.m.monthly) : null;

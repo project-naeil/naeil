@@ -217,14 +217,14 @@ class DongStat(models.Model):
 
 
 # =====================================================================
-# [추가 2026-12-24] 실거래 건물 표 : 건물 하나 = 한 줄 (국토교통부 실거래가, 최근 1년 · 전용 60㎡ 이하 · 갱신 계약 제외)
+# [추가 2026-12-24] 실거래 건물 표 : 건물 하나 = 한 줄 (국토교통부 실거래가, 최근 1년 · 모든 면적 · 갱신 계약 포함)
 #  - 맞춤매물 목록에 '실거래' 로 보임. 지금 나와 있는 매물이 아니라 실제로 계약된 금액의 중간값
 #  - apply : 청약(공공임대 등) 자료에 같은 주소가 있으면 주택유형이 들어감 → 화면에 청약 배지
 #  - 넣는 법 : python manage.py load_home  → load_data
 # =====================================================================
 class Deal(models.Model):
     COLS = ['type', 'name', 'sido', 'gu', 'dong', 'address', 'lat', 'lng', 'spot', 'built', 'w_n', 'w_dep', 'w_rent', 'w_area',
-            'j_n', 'j_dep', 'j_area', 's_n', 's_price', 'last', 'apply', 'place']
+            'j_n', 'j_dep', 'j_area', 's_n', 's_price', 's_area', 's_x', 's_xprice', 'last', 'apply', 'place']
     type = models.CharField('종류', max_length=10)
     name = models.CharField('건물 이름', max_length=80)
     sido = models.CharField('시도', max_length=10)
@@ -244,6 +244,9 @@ class Deal(models.Model):
     j_area = models.FloatField('전세 면적 중간값 (㎡)', null=True)
     s_n = models.PositiveIntegerField('매매 계약 수', default=0)
     s_price = models.PositiveIntegerField('매매 중간값 (만원)', null=True)
+    s_area = models.FloatField('매매 면적 중간값 (㎡)', null=True)
+    s_x = models.PositiveIntegerField('취소된 매매 수', default=0)
+    s_xprice = models.PositiveIntegerField('취소된 매매 중간값 (만원)', null=True)
     last = models.CharField('마지막 계약', max_length=6)
     apply = models.CharField('청약 주택유형', max_length=30, blank=True)
     place = models.CharField('청약 위치ID', max_length=12, blank=True)

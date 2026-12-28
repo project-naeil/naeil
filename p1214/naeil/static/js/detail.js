@@ -52,24 +52,24 @@ const m2 = m => m == null ? '-' : `도보 ${NE.walkMin(m)}분 (${m}m)`;
 /* ---------- 실거래 · 청약에만 있는 칸 ---------- */
 function xBadges() {
   return X.src === 'apply' ? `<span class="ap-st open">청약</span><span class="ap-st ${X.st}">${esc(X.stText)}</span><span class="ne-bd soft">${esc(X.type)}</span>`
-    : `${X.apply ? '<span class="ap-st open">청약</span>' : ''}<span class="ne-bd soft">실거래</span><span class="ne-bd soft">${esc(X.type)}</span>`;
+    : `${X.apply && !/매매/.test(l.kind) ? '<span class="ap-st open">청약</span>' : ''}<span class="ne-bd soft">실거래</span><span class="ne-bd soft">${esc(X.type)}</span>`;
 }
 function xGo() {
-  const go = X.src === 'apply' ? X.link && `<a class="ne-btn main" href="${esc(X.link)}" target="_blank" rel="noopener">${esc(X.linkText)}</a>` : X.applyUrl && `<a class="ne-btn main" href="${X.applyUrl}">청약 정보 보기</a>`;
+  const go = X.src === 'apply' ? X.link && `<a class="ne-btn main" href="${esc(X.link)}" target="_blank" rel="noopener">${esc(X.linkText)}</a>` : X.applyUrl && !/매매/.test(l.kind) && `<a class="ne-btn main" href="${X.applyUrl}">청약 정보 보기</a>`;
   return go ? `<div class="ap-go dt-go">${go}</div>` : '';
 }
 // 단지 · 주택형(실거래는 월세 / 전세) 고르기 → 아래 비용 · 점수 · 시설이 같이 바뀜
 function xPick() {
-  const us = l.pl.units, name = u => X.src === 'deal' ? `${u.kind} · ${u.area}㎡` : [u.name, u.area && `${u.area}㎡`, u.kind && (u.kind === '분양' ? NE.man(Math.round(u.dep)) : `${NE.man(NE.r1(u.dep || 0))}${u.rent ? ` / ${u.rent}만` : ''}`)].filter(Boolean).join(' · ');
+  const us = l.pl.units, name = u => X.src === 'deal' ? `${u.kind}${u.area ? ` · ${u.area}㎡` : ''}` : [u.name, u.area && `${u.area}㎡`, u.kind && (u.kind === '분양' ? NE.man(Math.round(u.dep)) : `${NE.man(NE.r1(u.dep || 0))}${u.rent ? ` / ${u.rent}만` : ''}`)].filter(Boolean).join(' · ');
   const a = X.places.length > 1 ? `<label>단지<select data-place>${X.places.map((q, i) => `<option value="${i}"${i === pi ? ' selected' : ''}>${esc(q.address || q.name)}</option>`).join('')}</select></label>` : '';
   const b = us.length > 1 ? `<label>${X.src === 'deal' ? '거래' : '주택형 (보증금 / 월임대료)'}<select data-unit>${us.map((u, i) => `<option value="${i}"${i === ui ? ' selected' : ''}>${esc(name(u))}</option>`).join('')}</select></label>` : '';
   return a || b ? `<section class="ne-card dt-pick">${a}${b}</section>` : '';
 }
 function xInfo() {
   if (X.src === 'deal') {
-    const w = l.pl.units.map(u => [`${u.kind} (${u.n.toLocaleString()}건)`, `${NE.man(u.dep)}${u.rent ? ` / ${u.rent}만` : ''} · ${u.area}㎡`]);
-    return `<section class="ne-card"><h2>실거래 기록</h2>${two([...w, X.sale && [`매매 (${X.sale.n.toLocaleString()}건)`, NE.man(X.sale.price)], ['마지막 계약', `${X.last.slice(0, 4)}년 ${+X.last.slice(4)}월`]].filter(Boolean))}
-      <p class="ne-note">지금 나온 매물이 아니라 최근 1년 동안 실제로 계약된 금액의 중간값이에요 (전용 60㎡ 이하 · 갱신 계약 제외, 국토교통부)${{ 근처: ' · 위치는 같은 길의 가까운 건물 기준', 길: ' · 위치는 같은 길의 가운데 기준', 동: ' · 정확한 위치를 몰라 동네 기준으로 보여 드려요' }[l.pl.spot] || ''}</p></section>`;
+    const w = l.pl.units.map(u => [`${u.kind} (${u.n.toLocaleString()}건)`, `${NE.man(u.dep)}${u.rent ? ` / ${u.rent}만` : ''}${u.area ? ` · ${u.area}㎡` : ''}`]);
+    return `<section class="ne-card"><h2>실거래 기록</h2>${two([...w, X.cancel && [`취소된 매매 (${X.cancel.n.toLocaleString()}건)`, NE.man(X.cancel.price)], ['마지막 계약', `${X.last.slice(0, 4)}년 ${+X.last.slice(4)}월`]].filter(Boolean))}
+      <p class="ne-note">지금 나온 매물이 아니라 최근 1년 동안 실제로 계약된 금액의 중간값이에요 (모든 면적 · 갱신 계약 포함, 국토교통부). 취소된 매매는 계약했다가 해제된 기록이라 실제 거래가가 아니에요${{ 근처: ' · 위치는 같은 길의 가까운 건물 기준', 길: ' · 위치는 같은 길의 가운데 기준', 동: ' · 정확한 위치를 몰라 동네 기준으로 보여 드려요' }[l.pl.spot] || ''}</p></section>`;
   }
   const c = X.chance;
   return `<section class="ne-card"><h2>청약 확률</h2>${c ? `<div class="dt-reg"><div class="dt-score ok"><b>${c.pct}</b><span>${c.ratio}대 1</span></div><p>${c.years}년 ${esc(c.at)} ${esc(c.kind)} 모집 ${c.n.toLocaleString()}건의 신청자 수를 모집 수로 나눈 값이에요. 이번 공고의 확률이 아니라 지난 기록으로 어림한 값이고, 순위 · 가점에 따라 크게 달라져요.</p></div>`
@@ -80,6 +80,7 @@ function draw() {
   const { p } = NE.profile(), st = Store.get(), m = p.mode, g = NE.reg(l), gap = NE.gapOf(l), same = NE.sameRegion(l, p), go = NE.goWord(p);
   const fr = same ? NE.fare(l, p, m) : 0, eq = NE.eqRent(l), total = eq == null ? null : NE.r1(eq + (l.fee || 0) + fr), mg = NE.margin(l, p);
   const on = st.cmp.includes(l.id), lk = X && X.notice ? st.applies.includes(X.notice) : st.likes.includes(l.id), age = l.built ? new Date().getFullYear() - l.built : 0;
+  const buy = l.kind === '분양' ? '분양가' : l.kind === '매매' ? '매매가' : l.kind === '취소된 매매' ? '취소된 매매가' : '';     // 사는 집은 한 달 비용 대신 집값
   const k = near && !near.db_empty ? near.kinds : null;   // DB 결과 (반경 500m)
   const dm = (key, unit) => d && d.m[key] != null ? `${d.avg ? '동 평균' : '동 안'} ${Math.round(d.m[key]).toLocaleString()}${unit}` : '-';   // 동네 데이터가 없으면 '-'
 
@@ -98,7 +99,7 @@ function draw() {
   </section>
 
   <div class="ne-mets">
-    ${l.kind === '분양' ? `<div><span>분양가</span><b>${NE.man(Math.round(l.dep))}</b></div>` : `<div><span>한 달 총비용</span><b>${total === null ? '-' : `약 ${Math.round(total)}만`}</b></div>`}
+    ${buy ? `<div><span>${buy}</span><b>${NE.man(Math.round(l.dep))}</b></div>` : `<div><span>한 달 총비용</span><b>${total === null ? '-' : `약 ${Math.round(total)}만`}</b></div>`}
     ${X && X.src === 'apply' ? `<div><span>청약 확률</span><b>${X.chance ? X.chance.pct : '자료 없음'}</b></div>` : X ? `<div><span>최근 1년 ${l.kind} 계약</span><b>${l.u.n.toLocaleString()}건</b></div>` : `<div><span>등기 안심 점수</span><b>${g.s}점</b></div>`}
     <div><span>주변 시세 대비</span><b>${gap === null ? '-' : gap > 0 ? '+' + gap + '만' : gap + '만'}</b></div>
     <div><span>${l.st}까지</span><b>${far()}</b></div>
@@ -106,8 +107,8 @@ function draw() {
 
   ${X ? xPick() : ''}<section class="ne-card"><h2>비용</h2>
     <dl class="ne-rows">
-      ${X ? `<div><dt>${l.kind === '분양' ? '분양가' : '보증금'}</dt><dd>${l.dep == null ? nil : NE.man(NE.r1(l.dep))}</dd></div>` : ''}
-      ${l.kind === '분양' ? '' : `<div><dt>${l.kind === '전세' ? '보증금 이자 환산 (연 4.5% 가정)' : '월세'}</dt><dd>${eq === null ? nil : eq + '만'}</dd></div>`}
+      ${X ? `<div><dt>${buy || '보증금'}</dt><dd>${l.dep == null ? nil : NE.man(NE.r1(l.dep))}</dd></div>` : ''}
+      ${buy ? '' : `<div><dt>${l.kind === '전세' ? '보증금 이자 환산 (연 4.5% 가정)' : '월세'}</dt><dd>${eq === null ? nil : eq + '만'}</dd></div>`}
       <div><dt>관리비</dt><dd>${l.fee === null ? nil : l.fee + '만'}</dd></div>
       ${same ? `<div><dt class="dt-mode">이동수단 <select data-mode aria-label="이동수단">${Object.entries(NE.MODE).map(([key, v]) => `<option value="${key}"${m === key ? ' selected' : ''}>${v}</option>`).join('')}</select></dt><dd>${fr ? fr + '만' : '0원'}</dd></div>`
         : `<div><dt>교통비</dt><dd class="ne-mute">내 회사 · 학교(${NE.W(p.place).n})에서 40km보다 멀어서 빼고 계산했어요</dd></div>`}

@@ -29,7 +29,7 @@ class DongStatAdmin(admin.ModelAdmin):
 
 @admin.register(Deal)
 class DealAdmin(admin.ModelAdmin):
-    list_display = ('type', 'name', 'sido', 'gu', 'dong', 'w_dep', 'w_rent', 'j_dep', 'apply')
+    list_display = ('type', 'name', 'sido', 'gu', 'dong', 'w_dep', 'w_rent', 'j_dep', 's_price', 'apply')
     list_filter = ('type', 'sido')
     search_fields = ('name', 'address')
 
