@@ -106,6 +106,13 @@ body.lp-body footer, body.lp-body .top-btn { display: none; }
 .lp-safe { grid-column: 2; justify-self: end; padding: 4px 9px; border-radius: 7px; font-size: 13px; font-weight: 800; }
 .lp-safe.ok { background: var(--ok-bg); color: var(--ok); } .lp-safe.warn { background: var(--warn-bg); color: var(--warn); } .lp-safe.bad { background: var(--bad-bg); color: var(--bad); }
 .lp-go { grid-column: 2; justify-self: end; font-size: 13px; font-weight: 700; color: var(--main-dark); }
+/* 맞춤매물의 시세 보기 (등록된 매물이 없을 때) */
+button.lp-item { width: 100%; border-width: 0 0 1px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.lp-price { padding: 20px; }
+.lp-price dl { margin: 12px 0 0; }
+.lp-price dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.lp-price dt { color: var(--sub); font-size: 14px; }
+.lp-price dd { margin: 0; font-size: 18px; font-weight: 800; }
 .lp-empty { display: grid; justify-items: center; gap: 10px; padding: 56px 20px; color: var(--sub); font-size: 14px; }
 .lp-empty b { font-size: 17px; color: var(--text); }
 .lp-more { width: calc(100% - 40px); margin: 16px 20px 0; }

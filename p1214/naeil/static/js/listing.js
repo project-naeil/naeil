@@ -70,7 +70,21 @@ if (+PARAM.get('max') >= 40) F.max = Math.min(+PARAM.get('max'), COST_MAX);
 const pool = NE.allHomes;
 const safeOf = l => l.d ? l.d.s.safe ?? null : null;   // 안전 점수가 없으면 null
 const mapDong = l => NE.NO_MAP[l.dong] || l.dong;          // 지도에서 묶을 행정동 이름
-const SORTS = {
+// [추가 2026-12-28] 시세 보기 : 등록된 매물이 하나도 없으면 매물 대신 동네 시세(DongStat 의 월세 · 전세 중간값)를 목록과 지도에 보여 줌. 매물을 넣으면 원래 화면으로 돌아감
+const PRICED = window.DR.DONGS.filter(d => d.m.monthly != null || d.m.jeonse != null), PM = !pool().length && PRICED.length > 0;
+const mid = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+const stat = {};   // '서울' · '서울|관악구' = 그 안 동네 값들의 가운데 값, '서울|관악구|신림동' = 그 동네 값
+if (PM) {
+  const box = {};
+  PRICED.forEach(d => { const s = NE.sidoOf(d); stat[`${s}|${d.gu}|${d.dong}`] = { monthly: d.m.monthly ?? null, jeonse: d.m.jeonse ?? null, deposit: d.m.deposit ?? null, perM2: d.m.perM2 ?? null };
+    [s, `${s}|${d.gu}`].forEach(k => { const o = box[k] = box[k] || { monthly: [], jeonse: [] }; ['monthly', 'jeonse'].forEach(f => { if (d.m[f] != null) o[f].push(d.m[f]); }); }); });
+  Object.entries(box).forEach(([k, o]) => { stat[k] = { monthly: mid(o.monthly), jeonse: mid(o.jeonse) }; });
+  F0.sort = F.sort = 'low';
+}
+const pKey = () => F.kind === '전세' ? 'jeonse' : 'monthly';
+const eok = v => v >= 10000 ? `${+(v / 10000).toFixed(1)}억` : `${Math.round(v).toLocaleString()}만`;
+const pTxt = (k, v) => v == null ? '-' : k === 'jeonse' ? eok(v) : `${Math.round(v)}만`;
+const SORTS = PM ? { low: ['시세 낮은순', () => 0], high: ['시세 높은순', () => 0] } : {
   safe: ['안전점수순', (l) => -(safeOf(l) ?? -1)], cost: ['비용 낮은순', (l, p) => NE.lCost(l, p)],
   trip: ['이동 짧은순', (l, p) => NE.sameRegion(l, p) ? NE.trip(l, p) : 999], reg: ['등기점수순', l => -NE.reg(l).s],
 };
@@ -112,7 +126,7 @@ const label = {
 };
 const isOn = { region: () => F.sido, kind: () => F.kind, type: () => F.type, cost: () => F.max < COST_MAX || F.near };
 function drawConds() {
-  $('lsConds').innerHTML = Object.keys(POPS).map(k => `<button type="button" class="lp-cond${isOn[k]() ? ' has' : ''}" data-pop="${k}" aria-expanded="${open === k}" aria-controls="lsPop">${esc(label[k]())}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.2 5 6.8l3.5-3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`).join('');
+  $('lsConds').innerHTML = Object.keys(POPS).filter(k => !PM || k === 'region' || k === 'kind').map(k => `<button type="button" class="lp-cond${isOn[k]() ? ' has' : ''}" data-pop="${k}" aria-expanded="${open === k}" aria-controls="lsPop">${esc(label[k]())}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.2 5 6.8l3.5-3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`).join('');
 }
 function drawPop() {
   const el = $('lsPop'); el.hidden = !open;
@@ -123,7 +137,26 @@ function setPop(k) { open = open === k ? '' : k; draft = { ...F }; drawConds(); 
 /* ---------- 왼쪽 : 목록 ---------- */
 const price = l => l.kind === '전세' ? `전세 ${l.dep.toLocaleString()}` : `월세 ${l.dep.toLocaleString()} / ${l.rent}`;
 const sCls = s => s >= 70 ? 'ok' : s >= 50 ? 'warn' : 'bad';
+// 시세 보기 목록 : 전국 → 시·도 → 시·군·구 → 동 (누르면 지도도 같이 이동)
+function drawPrices() {
+  const k = pKey(), lv = !F.sido ? 'sido' : !F.gu ? 'gu' : 'dong', head = [F.sido, F.gu].filter(Boolean).join('|');
+  const names = lv === 'sido' ? Object.keys(SIDO) : lv === 'gu' ? gusOf(F.sido) : dongNames(F.sido, F.gu), at = n => stat[head ? `${head}|${n}` : n] || {};
+  const sum = (m, j) => `월세 ${pTxt('monthly', m)} · 전세 ${pTxt('jeonse', j)}`;
+  $('lsMore').hidden = true;
+  if (F.dong) {
+    const s = at(F.dong), row = (t, v) => `<div><dt>${t}</dt><dd>${v}</dd></div>`;
+    $('lsCount').innerHTML = `${esc(F.dong)} <b>시세</b>`;
+    listEl.innerHTML = s.monthly == null && s.jeonse == null ? '<li class="lp-empty"><b>시세를 낼 만큼 거래가 없어요</b><span>거래가 5건보다 적은 동네예요. 옆 동네를 골라 보세요.</span></li>'
+      : `<li class="lp-price"><span class="lp-where">${esc(F.sido)} ${esc(F.gu)} ${esc(F.dong)}</span><dl>${row('월세 중간값', pTxt('monthly', s.monthly))}${row('월세 보증금 평균', s.deposit == null ? '-' : eok(s.deposit))}${row('㎡당 월세', s.perM2 == null ? '-' : `${s.perM2}만`)}${row('전세 중간값', pTxt('jeonse', s.jeonse))}</dl></li>`;
+    return;
+  }
+  const dir = F.sort === 'high' ? -1 : 1, rows = names.map(n => ({ n, s: at(n) })).sort((a, b) => (a.s[k] == null) - (b.s[k] == null) || dir * (a.s[k] - b.s[k]));
+  $('lsCount').innerHTML = `${esc(F.gu || F.sido || '전국')} 시세 <b>${rows.filter(x => x.s[k] != null).length}</b>곳`;
+  listEl.innerHTML = rows.map(({ n, s }) => `<li><button type="button" class="lp-item" data-go="${lv}" data-name="${esc(n)}"><span class="lp-where">${esc(n)}</span>
+      <strong>${s[k] == null ? '거래 적음' : `${k === 'jeonse' ? '전세' : '월세'} ${pTxt(k, s[k])}`}</strong><span class="lp-spec">${sum(s.monthly, s.jeonse)}</span><span class="lp-go">${lv === 'dong' ? '시세 보기' : '동네 보기'}</span></button></li>`).join('');
+}
 function drawList() {
+  if (PM) return drawPrices();
   const { ls, p } = cache, where = F.dong || F.gu || F.sido || '전국';
   $('lsCount').innerHTML = `${esc(where)} <b>${ls.length.toLocaleString()}</b>건`;
   listEl.innerHTML = ls.slice(0, shown).map(l => { const s = safeOf(l); return `<li><a class="lp-item${hot === l.id ? ' on' : ''}" href="${NE.detailUrl(l.id)}" data-id="${l.id}">
@@ -169,11 +202,13 @@ const AT = { 경기: [127.33, 37.2], 인천: [126.5, 37.5], 충남: [126.75, 36.
 function drawLabels() {
   let h = '';
   const tag = (lng, lat, cls, attr, html, aria) => `<button type="button" class="${cls}" ${attr} data-x="${X(lng)}" data-y="${Y(lat)}" aria-label="${aria}">${html}</button>`;
-  const lb = (cls, attr, n, o, c) => tag(...(AT[n] && attr === 'msido' ? AT[n] : o.c), cls, `data-${attr}="${n}"`, `${n.replace(/^.+시 /, '')}${pool().length ? `<b>${(c || 0).toLocaleString()}</b>` : ''}`, pool().length ? `${n} 매물 ${c || 0}건` : n);
+  const lbP = (cls, attr, n, o) => { const v = (stat[[F.sido, attr === 'msido' ? '' : F.gu, n].filter(Boolean).join('|')] || {})[pKey()], t = pTxt(pKey(), v);
+    return tag(...(AT[n] && attr === 'msido' ? AT[n] : o.c), cls, `data-${attr}="${n}"`, `${n.replace(/^.+시 /, '')}${v == null ? '' : `<b>${t}</b>`}`, v == null ? n : `${n} ${pKey() === 'jeonse' ? '전세' : '월세'} ${t}원`); };
+  const lb = PM ? lbP : (cls, attr, n, o, c) => tag(...(AT[n] && attr === 'msido' ? AT[n] : o.c), cls, `data-${attr}="${n}"`, `${n.replace(/^.+시 /, '')}${pool().length ? `<b>${(c || 0).toLocaleString()}</b>` : ''}`, pool().length ? `${n} 매물 ${c || 0}건` : n);
   if (!F.sido) h = Object.entries(G.sido || {}).map(([n, o]) => lb('mlb', 'msido', n, o, cache.sido[n])).join('');
   else if (!F.gu) h = guGeo().map(([n, o]) => lb('mlb', 'mgu', n, o, cache.gu[n])).join('');
   else {
-    h = dongGeo().filter(([n]) => n !== F.dong).map(([n, o]) => lb('mlb sm', 'mdong', n, o, cache.dong[n])).join('');
+    h = dongGeo().filter(([n]) => PM || n !== F.dong).map(([n, o]) => lb('mlb sm', 'mdong', n, o, cache.dong[n])).join('');
     if (F.dong) h += cache.ls.slice(0, PIN_N).map((l, i) => { const [a, b] = pinPos(l); return tag(a, b, 'mpin' + (hot === l.id ? ' on' : ''), `data-pin="${l.id}"`, pinTxt(l), `${l.type} ${price(l)}만원`); }).join('');
   }
   labels.innerHTML = h; hotArea = ''; place();
@@ -229,11 +264,14 @@ if (window.kakao && kakao.maps) {
 /* ---------- 다시 그리기 ---------- */
 function draw(refit) {
   shown = refit === 'more' ? shown : PAGE_N;
+  $('lsSort').value = F.sort;   // 조건 초기화 뒤에도 정렬 칸이 맞게
   compute(); drawConds(); drawList(); drawShapes(); drawLabels(); drawStreet();
   const crumb = [['', '전국'], ['sido', F.sido], ['gu', F.gu], ['dong', F.dong]].filter(([, t]) => t);
   $('lsCrumb').innerHTML = crumb.map(([k, t], i) => `<button type="button" data-up="${k}"${i === crumb.length - 1 ? ' aria-current="true"' : ''}>${esc(t)}</button>`).join('<i>›</i>');
-  $('lsHint').textContent = !F.sido ? '시·도를 선택해 매물을 확인하세요' : !F.gu ? '시·군·구를 선택해 동별 매물을 확인하세요' : !F.dong ? '동을 선택하면 매물 가격이 보여요' : `${SORTS[F.sort][0]} 매물 ${Math.min(PIN_N, cache.ls.length)}개`;
-  $('lsProf').innerHTML = `비용은 ${cache.sample ? '예시' : '내'} 이동 조건(${esc(NE.W(cache.p.place).n)} · ${NE.MODE[cache.p.mode]}) 기준 · <a href="${URLS.cbase}">바꾸기</a>`;
+  if (PM) $('lsHint').textContent = !F.sido ? '시·도를 선택해 동네 시세를 확인하세요' : !F.gu ? '시·군·구를 선택해 동별 시세를 확인하세요' : !F.dong ? '동을 선택하면 보증금까지 보여요' : `${F.dong} 시세`;
+  else $('lsHint').textContent = !F.sido ? '시·도를 선택해 매물을 확인하세요' : !F.gu ? '시·군·구를 선택해 동별 매물을 확인하세요' : !F.dong ? '동을 선택하면 매물 가격이 보여요' : `${SORTS[F.sort][0]} 매물 ${Math.min(PIN_N, cache.ls.length)}개`;
+  if (PM) $('lsProf').textContent = `실제로 계약된 거래(국토교통부 실거래가 · 아파트 제외 · 60㎡ 이하)로 낸 시세예요. 지금 나온 매물의 가격이 아니에요.${F.dong ? '' : F.gu ? ' 거래가 5건보다 적은 동네는 뺐어요.' : ' 시·도와 시·군·구는 안에 있는 동네 값의 가운데 값이에요.'}`;
+  else $('lsProf').innerHTML = `비용은 ${cache.sample ? '예시' : '내'} 이동 조건(${esc(NE.W(cache.p.place).n)} · ${NE.MODE[cache.p.mode]}) 기준 · <a href="${URLS.cbase}">바꾸기</a>`;
   if (refit === true) { listEl.parentElement.scrollTop = 0; fit(); }
   need();
 }
@@ -279,6 +317,7 @@ $('lsSort').addEventListener('change', e => { F.sort = e.target.value; draw(); }
 $('lsMore').addEventListener('click', () => { shown += PAGE_N; draw('more'); });
 // 목록 ↔ 지도 핀 같이 강조
 const heat = id => { if (hot === id) return; hot = id; document.querySelectorAll('[data-pin]').forEach(b => b.classList.toggle('on', +b.dataset.pin === id)); listEl.querySelectorAll('[data-id]').forEach(a => a.classList.toggle('on', +a.dataset.id === id)); };
+listEl.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (!t) return; F[t.dataset.go] = t.dataset.name; $('lsMsg').textContent = ''; draw(true); });   // 시세 목록에서 지역 고르기
 listEl.addEventListener('pointerover', e => { const a = e.target.closest('[data-id]'); heat(a ? +a.dataset.id : null); });
 labels.addEventListener('pointerover', e => { const a = e.target.closest('[data-pin]'); heat(a ? +a.dataset.pin : null); });
 
