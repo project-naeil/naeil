@@ -4,7 +4,7 @@
 =====================================================================
  find/templates/listing.html : 🏠 맞춤매물 (지도가 메인 + 왼쪽 패널)
 ---------------------------------------------------------------------
-  주소 : /find/listing/  (?q=신림동 처럼 동네 이름을 넘기면 그 동네 매물만)       함수 : find/views.py 의 listing()
+  주소 : /find/listing/?view=nation  (?q=신림동 처럼 동네 이름을 넘기면 그 동네 매물만)       함수 : find/views.py 의 listing()
   [수정 2026-12-24] PDF '지도와 매물 목록' 화면으로 바꿈
     · 왼쪽 : 검색 · 조건 4개(지역 / 전월세 / 매물 형식 / 비용) · 안전점수순 목록 → 누르면 상세(/find/listing/3/)
     · 오른쪽 : 전국 시·도별 매물 수 → 시·군·구 → 동 → 가격 핀 (경계 : static/json/korea_*.json · dong/)
@@ -22,7 +22,7 @@
   <!-- ① 왼쪽 : 검색 · 조건 · 매물 목록 -->
   <aside class="lp-side" aria-label="매물 찾기">
     <h1 class="blind">맞춤매물</h1>
-    <nav class="lp-tabs" aria-label="매물 종류"><a class="on" href="{% url 'find:listing' %}" aria-current="page">일반매물</a><a href="{% url 'find:apply' %}">청약주택</a></nav>
+    <nav class="lp-tabs" aria-label="매물 종류"><a href="{% url 'find:listing' %}">맞춤매물</a><a href="{% url 'find:apply' %}">청약주택</a></nav>
     <div class="lp-top">
       <form class="lp-search" id="lsForm" role="search">
         <input type="search" id="lsQ" value="{{ q }}" placeholder="구·동 또는 도로명 주소" aria-label="구·동 또는 도로명 주소"><button class="ne-btn deep">검색</button>

@@ -4,7 +4,7 @@ function setLab(k,v){lab()[k]=v;refresh()}
 function repeat(n,f){return Array.from({length:n},(_,i)=>f(i)).join('')}
 const page=(heading,description,html)=>`<div class="pageTitle"><h1>${heading}</h1><p>${description}</p></div>${html}`
 const stepper=(k,label,lo,hi,step,format,fn)=>`<label class="slider"><span>${label}<output id="o-${k}">${format(lab()[k])}</output></span><input type="range" aria-label="${label}" min="${lo}" max="${hi}" step="${step}" value="${lab()[k]}" oninput="slide('${k}',+this.value,${format.name},${fn.name})"></label>`
-function slide(k,v,fmt,update){lab()[k]=v;$('o-'+k).textContent=fmt(v);save();update()}
+function slide(k,v,fmt,update){lab()[k]=v;v4El('o-'+k).textContent=fmt(v);save();update()}
 function cash(v){return (Math.round(v*10)/10).toLocaleString('ko-KR')+'만 원'}
 const billQs=['지난겨울 난방비가 가장 많이 나온 달에는 얼마였나요?','관리비에 포함된 수도와 인터넷 비용이 고정인가요?','냉난방비를 여름과 겨울로 나눠 볼 수 있을까요?','전기와 가스 계량기는 각각 따로 있나요?','인터넷 외에 별도로 내는 공용 비용이 있나요?','난방 방식과 한겨울 평균 가스비를 알 수 있을까요?','관리비 외에 따로 내는 주차비가 있나요?','수도 요금은 어떻게 나눠 내나요?','인터넷 설치비와 매달 내는 요금은 얼마인가요?']
 function calcBill(h){
@@ -29,13 +29,13 @@ function tally(){
  <div class="legend3"><span>월세</span><span>관리비</span><span>공과금 등</span></div>
  ${a.map(b=>{const h=homes[b.id];return act(`<span>${h.name}<small>${h.type} · ${h.size}㎡</small></span><span class="stack">${[b.rent,b.fee,b.extra].map(x=>`<i style="width:${x/max*100}%"></i>`).join('')}</span><span>${cash(b.cost)}<small class="${b.cost<=b.cap?'blue':'red'}">${b.cost<=b.cap?'예산 안':cash(b.cost-b.cap)+' 초과'}</small></span>`,`chooseBill(${b.id})`,'billitem '+(b.id===lab().selected?'chosen':''))}).join('')}`}
 function chosenReceipt(){return breakdown(calcBill(homes[lab().selected]))+act('보관한 영수증 '+lab().history.length+'개 보기',"shelf=3;go('saved')",'text full')}
-function paintBills(){$('tally').innerHTML=tally();$('ticket').innerHTML=chosenReceipt()}
-function chooseBill(i){lab().selected=i;save();paintBills();if(innerWidth<871)$('ticket').scrollIntoView({block:'start'})}
+function paintBills(){v4El('tally').innerHTML=tally();v4El('ticket').innerHTML=chosenReceipt()}
+function chooseBill(i){lab().selected=i;save();paintBills();if(innerWidth<871)v4El('ticket').scrollIntoView({block:'start'})}
 function bill(){return page('한 달에 얼마나 들까요?', '보증금과 예산을 움직여 보고, 집을 선택해 영수증을 확인하세요. 일반매물의 보증금 차액은 연 5%로 가정해 월세로 환산해요.',`<div class="billgrid"><section><div class="rangers">${stepper('budget','한 달 예산',1,Math.max(120,lab().budget),1,cash,paintBills)}${stepper('deposit','보증금',0,Math.max(3000,lab().deposit),lab().deposit%50?1:50,cash,paintBills)}</div>
  <div id="tally">${tally()}</div></section><aside><div id="ticket">${chosenReceipt()}</div><p class="small">기준 보증금과의 차액을 연 5%로 가정해 월세를 조정한 예시예요. 보증금 자체는 월 합계에 더하지 않아요. 실제 전환 가능 여부와 금액은 확인이 필요해요.</p>
  <p class="small">공과금은 전기·가스·인터넷 등 관리비 외 지출의 추정치예요. 면적에 따라 5~8만 원으로 가정했어요. 검색 조건은 바뀌지 않아요.</p></aside></div>`)}
 function newCup(mode=0,shuffle=false){
- const list=homes.filter(h=>h.sido===city()&&(!mode||eligible(h))).sort((a,b)=>rankHome(b)-rankHome(a))
+ const list=homes.filter(h=>h.sido===availableArea()&&(!mode||eligible(h))).sort((a,b)=>rankHome(b)-rankHome(a))
  if(shuffle)for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
  lab().game={mode,ids:list.slice(0,8).map(h=>h.id),picks:[]};save()}
 function brackets(g){
@@ -55,7 +55,7 @@ function cup(){
  if(!lab().game)newCup()
  const g=lab().game,{title,pair,record,winner}=brackets(g),h=homes[winner]
  const cards=g.ids.length<2?empty('비교할 집이 부족해요.','맞춤 조건을 조정하거나 전체 후보로 시작해 보세요.','전체 후보로 시작','restartCup(0)'):pair?`<div class="arena">${pair.map(id=>{const h=homes[id];return `<div class="contender">${img(h)}<div><div class="flex between"><h2>${h.name}</h2><strong>${price(h)}</strong></div><p>${h.type} · ${h.size}㎡ · ${floorOf(h)} · ${h.gu}</p>
- <p>보증금 ${money(h.dep)} · 관리비 ${h.fee}만 원</p><span class="flag">${eligible(h,st)?'내 조건 충족':'내 조건 밖의 예시 매물'}</span>
+ <p>보증금 ${money(h.dep)} · 관리비 ${h.fee}만 원</p><span class="flag">${eligible(h,st)?'내 조건 충족':'내 조건 밖의 매물'}</span>
  <div class="pro"><b>좋은 점</b>${tradeoffs[id][0]}</div><div class="pro con"><b>아쉬움</b>${tradeoffs[id][1]}</div>${act('이 집 남기기','fight('+id+')','btn full',h.name+' 남기기')}</div></div>`}).join('')}</div>`:h?`<div class="split finalHouse"><div class="shot">${img(h)}${fav(h)}</div><div><div class="eyebrow">${my()}님의 최종 선택</div><h1>${h.name}</h1><h3>${price(h)} · ${h.gu}</h3><p>${tradeoffs[h.id][0]} ${tradeoffs[h.id][1]}</p><p>${eligible(h,st)?'지금 설정한 조건에도 맞아요.':'현재 검색 조건과 다른 집이에요. 상세 정보를 확인하세요.'}</p><div class="actions">${act('상세 보기',`go('detail/${winner}')`)}${act(st.likes.includes(winner)?'관심 해제':'관심 저장',`toggle('likes',${winner})`,'btn ghost')}</div></div></div>`:empty('비교할 집이 부족해요.','프로필에서 지역이나 예산을 바꿔 보세요.','전체 후보로 시작','restartCup(0)')
  return page('두 집 중 어디에서 살고 싶나요?',g.mode?'시작할 때 내 조건에 맞았던 최대 8곳으로 진행합니다. 홀수일 때 마지막 집은 다음 라운드로 올라가요.':'현재 지역의 일반매물 중 최대 8곳을 비교해요. 조건 밖 매물도 포함돼요.',`<div class="cupbar flex between">${pill(['전체 후보','내 조건으로'],g.mode,i=>'restartCup('+i+')')}<b>${title||'결과'}　${g.picks.length} / ${Math.max(0,g.ids.length-1)}</b><div class="flex">${g.picks.length?act('한 번 되돌리기','lab().game.picks.pop();refresh()','text'):''}${act(ic('reset',16)+'다시 시작','restartCup('+g.mode+')','text')}</div></div><div class="progress"><i style="width:${100*g.picks.length/Math.max(1,g.ids.length-1)}%"></i></div>${cards}
  ${record.length?`<details class="record" ${!pair?'open':''}><summary>지금까지의 선택 ${record.length}개</summary>${record.map(x=>`<div class="row">${x.title}<b>${homes[x.winner].name}</b><small>탈락 · ${homes[x.pair.find(i=>i!==x.winner)].name}</small></div>`).join('')}</details>`:''}`)}
@@ -63,9 +63,9 @@ function cup(){
 function timeLabel(t){return t===0?'자정':t===12?'정오':(t<12?'오전 ':'오후 ')+(t%12)+'시'}
 function conditions(h,t){
  const night=t<6||t>=19,even=t>=17&&t<20,morn=t>=6&&t<10,peak=morn||even,road=h.road<=90
- const light=night?0:Math.max(1,Math.round((100-Math.abs(t-({남:13,동:9,서:16,북:12,남동:11,남서:15}[h.sun]))*13)*(h.sun==='북'?.26:h.floor<1?.45:1)*(t===6||t===18?.45:1)))
+ const light=night?0:Math.max(1,Math.round((100-Math.abs(t-({남:13,동:9,서:16,북:12,남동:11,남서:15}[h.sun]??12))*13)*(h.sun==='북'?.26:h.floor<1?.45:1)*(t===6||t===18?.45:1)))
  const sound=Math.min(95,(road?58:24)+(peak?26:0)-(t<6||t>=23?15:0)+(h.floor<3?8:0))
- const street=night?(Math.min(95,30+(road?20:0)+Math.min(h.fs?.[300][1]||0,45))):even?75:99
+ const street=night?(Math.min(95,30+(road?20:0)+Math.min(h.fs?.[300]?.[1]||0,45))):even?75:99
  const vals=[light,sound,street],labels=[light===0?'없음':light>68?'풍부함':light>33?'보통':'적음',sound<35?'조용함':sound<65?'생활 소음':'차량 소리 큼',street>=70?'밝음':street>=36?'보통':'어두운 편']
  const comment=night?(road?'가로등과 간판 불빛이 창 쪽으로 들어와요. 커튼을 닫았을 때 밝기를 확인해 보세요.':'해가 진 뒤예요. 현관에서 큰길로 이어지는 길에 어두운 구간이 있는지 살펴보세요.'):light>=68?'창 쪽으로 빛이 깊게 들어와요. 책상에 앉았을 때 화면에 햇빛이 반사되는지 살펴보세요.':peak&&road?'이동이 많은 시간이에요. 창을 열고 닫았을 때 차 소리가 얼마나 다른지 들어보세요.':'방 안에 간접광이 들어오는 시간이에요. 조명을 끄고 방 안쪽까지 밝은지 확인해 보세요.'
  return {vals,labels,comment,night,even}}
@@ -106,10 +106,10 @@ function studio(h,t){
  <rect width="960" height="415" fill="#142957" opacity="${night?.22:0}"/></svg>`}
 function sceneHtml(){
  const h=homes[lab().room],t=lab().hour,s=conditions(h,t)
- return `<div class="sceneclip">${studio(h,t)}<b>${timeLabel(t)} · ${h.sun}향 ${floorOf(h)}</b></div>
+ return `<div class="sceneclip">${studio(h,t)}<b>${timeLabel(t)} · ${h.sun?h.sun+"향":"방향 미등록"} ${floorOf(h)}</b></div>
  <div class="roomread"><div><h2>${h.name}</h2><p>${price(h)} · 관리비 ${money(h.fee)}</p><p class="textstory">${s.comment}</p></div>
  <div>${s.vals.map((v,i)=>`<div class="meter"><b>${['햇빛','바깥 소리','집 앞 밝기'][i]}</b><span><i style="width:${v}%"></i></span><small>${s.labels[i]}</small></div>`).join('')}</div></div>`}
-function drawRoom(){$('scene').innerHTML=sceneHtml()}
+function drawRoom(){v4El('scene').innerHTML=sceneHtml()}
 function keepMoment(){
  const i=lab().room,t=lab().hour,s=conditions(homes[i],t),n=st.notes[i]??={date:'',status:'방문 예정',text:'',c:[0,0,0]}
  const line=`${timeLabel(t)} · 햇빛 ${s.labels[0]}, 바깥 소리 ${s.labels[1]}, 집 앞 ${s.labels[2]} (방문 시 확인)`
@@ -126,7 +126,7 @@ function dayResult(){
  return `<div class="statsday"><div><p>${free<0?'24시간에서 초과한 시간':'하루 중 나에게 남는 시간'}</p><h2 class="${free<0?'red':''}">${duration(Math.abs(free))}</h2></div><div><p>한 달 동안 길에서 보내는 시간</p><h2>${+total.toFixed(1)}시간 <small>약 ${+(total/24).toFixed(1)}일</small></h2></div></div>
  <div class="daybar">${slices.map(([n,k,c])=>`<span style="flex:${k};background:${c}">${k>=140?n:''}</span>`).join('')}</div>
  <div class="daykey">${slices.map(([n,k,c])=>`<div><b style="background:${c}"></b>${n} <strong>${duration(k)}</strong></div>`).join('')}</div>${free<0?'<p class="red">수면·활동·이동 시간의 합이 하루를 넘어요. 일정을 조정해 주세요.</p>':''}`}
-function paintDay(){$('dayResult').innerHTML=dayResult()}
+function paintDay(){v4El('dayResult').innerHTML=dayResult()}
 const activities=[['운동',60,'걸어갈 수 있는 헬스장'],['장보기',30,'늦게까지 여는 마트'],['저녁 해 먹기',50,'화구 두 개가 있는 부엌'],['산책',40,'저녁에도 걷기 좋은 산책로'],['코인 빨래방',60,'근처 셀프 빨래방'],['영상 보기',60,'소음이 적은 방'],['공부·자격증',60,'책상을 놓을 자리'],['친구 만나기',90,'집 근처 식당가'],['게임',60,'안정적인 인터넷'],['고양이 돌봄',30,'화장실과 놀이 공간'],['그림 그리기',45,'조명과 작업 공간'],['요가',25,'매트를 펼칠 바닥']]
 function swapTask(i){let arr=lab().tasks;if(arr.includes(i))arr.splice(arr.indexOf(i),1);else if(arr.reduce((v,x)=>v+activities[x][1],activities[i][1])<=240)arr.push(i);else return notify('4시간을 넘어요. 다른 활동을 먼저 빼주세요.');refresh()}
 function moveTask(j){const a=lab().tasks;[a[j],a[j-1]]=[a[j-1],a[j]];refresh()}

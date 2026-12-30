@@ -1,5 +1,37 @@
 # 내일의 집 (naeil) — 안심 자취 웹서비스
 
+## 페이지별 메뉴 구조
+
+**개발 서버를 실행하면 [첫 화면](http://127.0.0.1:8000/)에 맞춤매물이 바로 열립니다.** [맞춤매물 주소](http://127.0.0.1:8000/find/listing/)도 같은 화면을 사용합니다. `#`이 붙은 주소는 현재 화면에서 내용을 바꾸므로 서버를 다시 호출하지 않습니다.
+
+| 상위 메뉴 | 페이지 | 주소 | 사용자가 할 수 있는 일 |
+|---|---|---|---|
+| 맞춤매물 | 일반매물 | `/` · `/find/listing/` | 지역·역·매물번호 검색, 전월세·면적·층수 필터, 목록과 위치 비교 |
+| 맞춤매물 | 상세 패널 | 목록 또는 지도에서 매물 선택 | 300m·500m·1km 안전 및 생활 편의 그래프, 가격과 옵션, 방문 메모, 비교함 |
+| 맞춤매물 | 청약주택 | `/find/apply/` | 기존 청약 공고·공공임대 목록과 상세 조회 |
+| 맞춤매물 | 전국 실거래 | `/find/listing/?view=nation` | 전국 경계 지도에서 시도, 시군구, 동 순으로 이동해 거래 이력과 건물 상세 조회 |
+| 한 달 영수증 | 주거비 비교 | `/#bill` | 월 예산과 보증금을 바꾸며 환산 월세·관리비·예상 공과금 비교, 영수증 저장 |
+| 집 월드컵 | 매물 선택 | `/#cup` | 최대 8개 매물을 두 집씩 비교해 최종 후보를 고르고 이전 선택 확인 |
+| 생활맞춤 | 이동 분석 | `/#life` | 출발 매물·목적지·도착 시각·주간 외출 일수로 편도와 월 이동 시간 추정 |
+| 생활맞춤 | 미리 살아보기 | `/#room` | 수면·일과·귀가 시각까지 입력한 뒤 시간대별 방의 모습과 체류 시간 확인 |
+| 생활맞춤 | 하루 시간표 | `/#day` | 이동·수면·일과를 뺀 여유 시간 계산 |
+| 생활맞춤 | 저녁 루틴 | `/#evening` | 네 시간 안에 운동·장보기 등 배치 |
+| 생활맞춤 | 집에 있는 시간 | `/#week` | 요일별 출근·야간 근무·재택·휴일을 바꿔 주간 체류 시간 확인 |
+| 동네궁합 | 나의 동네궁합 | `/#town` | 프로필로 동네를 자동 추천하고 관심 기준을 0~3개까지 추가해 순위 비교 |
+| 동네궁합 | 둘 중 하나 | `/#pairs` | 동네끼리 비교한 뒤 최종 동네와 주요 지표가 비슷한 지역 확인 |
+| 동네궁합 | 예산별 생활지도 | `/#value` | 대중교통 60분 이내 동네의 비용·만족도 분포와 예산 안의 상위 후보 확인 |
+| 하트 | 관심매물 | `/#saved` | 찜, 방문 기록, 최근 본 집, 영수증, 비교함 |
+| 전체 메뉴 | 계정·기존 서비스 | 오른쪽 상단 목록 아이콘 | 회원 이동 기준, 동네 비교, 가이드, 커뮤니티, 기존 찜 목록, 고객센터, 로그인 및 마이페이지 |
+
+**동작과 데이터 범위**
+
+- 첫 화면과 맞춤매물은 `home/templates/index.html`을 공유합니다. 기존 전국 지도는 `find/templates/listing.html`을 사용합니다. 새 앱, 폴더, 테이블은 필요하지 않습니다.
+- 일반매물은 활성 `Listing`을 사용합니다. 등록된 집이 없으면 시연용 22건을 지역별로 표시하고 목록에 ‘예시 매물’이라고 씁니다. 전국 실거래는 과거 계약 자료이며 등록 매물과 구분합니다.
+- 등록 매물의 주변 시설은 `/find/api/nearby/`에서 조회합니다. 동네궁합은 권역에 월세 자료가 있으면 해당 행정동 자료를 우선하고, 권역 내 자료가 없는 경우 제공 가능한 예시 동네를 표시합니다. 시설 등록 수량은 범죄 발생률이나 안전 보장 수치가 아닙니다.
+- 로그인하면 기존 `LifeProfile`의 목적지·예산·재택 일수·도착 시각 등을 초기값으로 반영합니다. 계정의 기준은 `/commute/base/`에서 수정합니다. v4에서 바꾼 필터·관심 조건·찜·방문 메모·영수증은 브라우저별로 저장하고 회원과 비회원을 구분합니다. 기존 찜 목록과 v4 관심매물은 별도입니다.
+- 첫 화면은 좌표 기반 개략도이며 매물 이미지는 예시입니다. 이동 시간은 15분에 직선거리 1km당 2.6분을 더한 추정값입니다. 실제 배차는 길찾기 링크에서 별도로 확인합니다.
+
+
 ## 실행 방법
 **`start.bat` 을 더블클릭**하면 가상환경(.venv) · 패키지 설치 · DB 준비 · 브라우저 열기까지 한 번에 돼요. (멈추기 : 검은 창에서 Ctrl + C)
 
@@ -133,8 +165,8 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 ## 폴더 구조 (앱 하나 = 카테고리 하나, html 은 각 앱 templates/ 안에)
 | 앱 | 카테고리 | html (앱/templates/) | 주소 |
 |---|---|---|---|
-| `home` | 메인 | index.html | `/` |
-| `find` | 🏠 동네찾기 | listing.html · community.html | `/find/listing/` · `/find/community/` |
+| `home` | 맞춤매물 홈 | index.html | `/` · `/find/listing/` |
+| `find` | 전국 실거래 · 청약 | listing.html · apply.html | `/find/listing/?view=nation` · `/find/apply/` |
 | `compare` | ⚖️ 비교 | compare_listing.html · compare_gu.html · compare_dong.html | `/compare/listing/` · `/compare/gu/` · `/compare/dong/` |
 | `recommend` | 🎯 추천 | match.html | `/recommend/match/` |
 | `board` | 💬 소통창구 | qna · qview · qwrite · notice · nview · faq · support | `/board/qna/` · `/board/notice/` · `/board/faq/` · `/board/support/` |
@@ -142,13 +174,13 @@ python manage.py createsuperuser  # 관리자 계정 → /admin/
 | `member` | 👤 회원 | login · join · mypage · likes | `/member/login/` · `/member/join/` · `/member/mypage/` · `/member/likes/` |
 
 - `templates/` (프로젝트 바로 아래) : `base.html`(공통 틀) · `sub_base.html`(서브페이지 틀) · `todo.html`(준비 중 박스)
-- `static/` : `css/` · `js/` · `images/` · `json/`
+- `static/` : `css/` · `js/` · `images/` · `json/` · `naeil-v4/`
 - `data/` : 편의시설 CSV 4개 · 출처 (`python manage.py load_facility` 로 DB 에 넣음)
 
 ## 자주 고치는 곳
 - **메뉴 추가 · 이름 변경** : `home/context_processors.py` 의 `MENU` → 헤더 · 햄버거 메뉴 · 서브탭에 한 번에 반영
 - **사이트 색** : `static/css/common.css` 맨 위 `:root` 의 `--main`
-- **메인 동네 슬라이드** : 사진 `static/images/dong/` · 동네 문구 `home/templates/index.html` 의 `<article class="ds">` · 넘기기 `static/js/main.js` '1'
+- **맞춤매물 홈**은 `home/templates/index.html`, 화면 구성과 동작은 `static/naeil-v4/v4.js`, 지도는 `map.js`, 스타일은 `v4.css`에서 수정합니다.
 - **새 페이지 만들기** : 앱 `views.py` 에 함수 → 같은 앱 `urls.py` 에 path → 앱 `templates/` 에 html (`{% extends 'sub_base.html' %}`)
 - **html 파일 이름은 앱끼리 겹치면 안 됨** (예: find 와 compare 둘 다 listing.html 이면 하나만 보임)
 

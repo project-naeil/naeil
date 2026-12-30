@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id)
+const v4El=id=>document.getElementById(id)
 const paths={
  heart:'M20.8 4.9a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z',
  down:'m6 9 6 6 6-6',pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
@@ -23,17 +23,73 @@ const act=(text,fn,cls='btn',label='')=>`<button type="button" class="${cls}" on
 const opts=(arr,n)=>arr.map((x,i)=>`<option value="${i}" ${n===i?'selected':''}>${x}</option>`).join('')
 const select=(arr,n,fn,label)=>`<label class="select"><select aria-label="${label}" onchange="${fn}">${opts(arr,n)}</select>${ic('down',16)}</label>`
 const pill=(arr,n,fn)=>`<div class="pill">${arr.map((x,i)=>act(x,fn(i),i===n?'on':'')).join('')}</div>`
-const get=k=>{try{return JSON.parse(localStorage.getItem('naeil-v4-'+k))}catch{return null}}
-const put=(k,v)=>{try{localStorage.setItem('naeil-v4-'+k,JSON.stringify(v))}catch{notify('이 브라우저에서는 새로고침 후 기록이 남지 않을 수 있어요.')}}
+// Django에서는 기존 회원·매물·행정동을 우선한다. 단독 HTML에는 이 노드가 없다.
+const site = document.getElementById('django-home')?.dataset
+const accountLife = site && JSON.parse(document.getElementById('member-life').textContent)
+const liveListings = Boolean(site && window.DB_LISTINGS?.length)
+const storageKey = site ? 'naeil-ui5-'+(site.account || 'guest')+'-' : 'naeil-v4-'
+const regionText = x => String(x || '').replace(/[^0-9A-Za-z가-힣 .·()_-]/g, '')
+function bindProject(){
+  if (!site || !window.NE) return
+  const byName = new Map(window.DR.DONGS.map(d => [d.id, d]))
+  const key = h => [h.sido==='서울'?'':h.sido,h.gu,h.dong].filter(Boolean).join(' ')
+  const records = window.DR.DONGS.filter(d=>Number.isFinite(d.m.monthly) && d.m.monthly>0)
+  const covered = new Set(records.map(d=>d.sido))
+  const town = d=>({
+    id:d.id,sido:d.sido,dong:d.dong,gu:d.gu,lat:d.lat,lng:d.lng,
+    monthly:d.m.monthly,fee:d.m.fee??7,s:d.s,metrics:d.m
+  })
+  project.dongs = project.dongs.filter(d=>!covered.has(d.sido)).concat(records.map(town))
+  const known = new Set(project.dongs.map(d=>d.id))
+  if (liveListings){
+    project.listings = [...window.DB_LISTINGS].sort((a,b)=>a.id-b.id).map(row=>{
+      const h={...row,pk:row.id,source:'db'}
+      for(const field of ['sido','gu','dong','kind','type','dir']) h[field]=regionText(row[field])
+      for(const field of ['st','note','opt']) h[field]=esc(row[field])
+      h.dongId=key(h)
+      const d=byName.get(h.dongId)
+      h.lat??=d?.lat
+      h.lng??=d?.lng
+      if (!known.has(h.dongId) && h.rent>0 && Number.isFinite(h.lat) && Number.isFinite(h.lng)){
+        project.dongs.push({id:h.dongId,gu:h.gu,dong:h.dong,sido:h.sido,lat:h.lat,lng:h.lng,
+          monthly:h.rent,fee:h.fee,metrics:d?.m||{},s:d?.s||{}})
+        known.add(h.dongId)
+      }
+      return h
+    })
+  }
+  const regions = new Set(project.listings.map(h=>h.sido))
+  const finder = window.NE.FINDER.map(x=>({...x}))
+  const custom = accountLife?.custom
+  if (custom && Number.isFinite(custom.lat) && Number.isFinite(custom.lng)){
+    finder.unshift({id:'custom',sido:regionText(custom.sido),n:regionText(custom.n)||'내 기준점',lat:custom.lat,lng:custom.lng})
+  }
+  const savedPlace = finder.find(x=>x.id===accountLife?.place)
+  if (savedPlace) regions.add(savedPlace.sido)
+  project.places = finder.filter(x=>regions.has(x.sido))
+  for (const sido of regions){
+    if (project.places.some(x=>x.sido===sido)) continue
+    const point=window.DR.DONGS.find(d=>d.sido===sido)||project.listings.find(h=>h.sido===sido)
+    if(point)project.places.push({id:'base-'+sido,n:sido+' '+point.dong+' 기준점',sido,lat:point.lat,lng:point.lng})
+  }
+}
+function openSiteMenu(){popup('전체 메뉴',document.getElementById('site-menu').innerHTML,true)}
+function accountControls(){
+  return site?`<div class="account4">${document.getElementById('account-link').innerHTML}</div>
+  ${act(ic('list',22),'openSiteMenu()','icon','전체 메뉴')}`:''
+}
+
+const get=k=>{try{return JSON.parse(localStorage.getItem(storageKey+k))}catch{return null}}
+const put=(k,v)=>{try{localStorage.setItem(storageKey+k,JSON.stringify(v))}catch{notify('이 브라우저에서는 새로고침 후 기록이 남지 않을 수 있어요.')}}
 let who=get('who')??0,st,p,view,modal,period=0,sort=0,layout=0,shelf=0,timer,prior='home'
-const save=()=>put(who,st)
-const my=()=>p.n.slice(1)
-function notify(s){const el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2600)}
-function closePop(){$('pop').close();document.body.classList.remove('locked')}
-function popup(title,html,wide=false){const el=$('pop');el.className=wide?'wide':'';el.innerHTML=`<div class="pophead between flex"><h2>${title}</h2>${act(ic('x',24),'closePop()','icon','닫기')}</div><div class="pad">${html}</div>`;el.showModal();el.scrollTop=0;document.body.classList.add('locked')}
-$('pop').addEventListener('cancel',()=>document.body.classList.remove('locked'))
-$('pop').addEventListener('click',e=>{const r=$('pop').getBoundingClientRect();if(e.target===$('pop')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closePop()})
-const img=h=>`<div class="photo"><img src="rooms.png" alt="${h.name} 내부 예시" style="transform-origin:${(h.id%3+.5)*100/3}% ${(Math.floor(h.id%9/3)+.5)*100/3}%;left:${-h.id%3*100}%;top:${-Math.floor(h.id%9/3)*100}%"></div>`
+const save=()=>{st.placeId=places[st.dest].id;put(who,st)}
+const my=()=>site?.account?p.n:p.n.slice(1)
+function notify(s){const el=v4El('toast');el.textContent=s;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2600)}
+function closePop(){v4El('pop').close();document.body.classList.remove('locked')}
+function popup(title,html,wide=false){const el=v4El('pop');el.className=wide?'wide':'';el.innerHTML=`<div class="pophead between flex"><h2>${title}</h2>${act(ic('x',24),'closePop()','icon','닫기')}</div><div class="pad">${html}</div>`;el.showModal();el.scrollTop=0;document.body.classList.add('locked')}
+v4El('pop').addEventListener('cancel',()=>document.body.classList.remove('locked'))
+v4El('pop').addEventListener('click',e=>{const r=v4El('pop').getBoundingClientRect();if(e.target===v4El('pop')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closePop()})
+const img=h=>`<div class="photo"><img src="${site?.rooms||'rooms.png'}"  alt="${h.name} 내부 예시" style="transform-origin:${(h.id%3+.5)*100/3}% ${(Math.floor(h.id%9/3)+.5)*100/3}%;left:${-h.id%3*100}%;top:${-Math.floor(h.id%9/3)*100}%"></div>`
 const nav=(label,r,on)=>`<a class="nav ${on?'active':''}" href="#${r}">${label}</a>`
 const fav=h=>act(ic('heart',21,st.likes.includes(h.id)),`toggle('likes',${h.id})`,'fav '+(st.likes.includes(h.id)?'red':''),h.name+(st.likes.includes(h.id)?' 관심 해제':' 관심 저장'))
 function toggle(k,i){const arr=st[k],has=arr.includes(i);if(!has&&k==='compare'&&arr.length>=3)return notify('최대 3개까지 비교할 수 있어요.');has?arr.splice(arr.indexOf(i),1):arr.push(i);save();render();if(k==='likes')notify(has?'관심매물에서 뺐어요.':'관심매물에 저장했어요.')}

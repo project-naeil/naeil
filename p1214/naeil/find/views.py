@@ -20,11 +20,11 @@ from .models import Deal, DongStat, Facility, Listing
 
 
 def listing(request):
-    """맞춤매물 : 지도가 메인 + 옆 패널에 매물 목록 · 매물 요약 팝업
-    [수정 2026-12] 매물을 누르면 옆에 요약이 뜨고, '매물 보기'를 누르면 상세(detail)로 이동"""
-    # 메인 화면 검색창 · 테스트 결과에서 넘어온 동네 이름 (?q=신림동) → listing.js 가 그 동네 매물만 보여 줌
-    q = request.GET.get('q', '')
-    return render(request, 'listing.html', {'q': q})
+    """기본 경로는 홈과 공유하고 전국 경계 지도는 별도로 유지한다."""
+    if request.GET.get('view') == 'nation':
+        return render(request, 'listing.html', {'q': request.GET.get('q', '')})
+    from home.views import index
+    return index(request)
 
 
 def detail(request, pk):

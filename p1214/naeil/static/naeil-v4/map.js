@@ -4,9 +4,9 @@ function zoomMap(z){if(!z){mapReset()}else{let t=mapState.z;mapState.z=Math.max(
 const centers={'서울':[126.968,37.544,.337,.21],'부산':[129.076,35.182,.138,.16],'대구':[128.606,35.88,.06,.07],'대전':[127.366,36.356,.08,.05],'전국':[127.9,36.45,3.25,3.32]}
 const seoulNames=[['강서구',126.833,37.564],['마포구',126.91,37.573],['양천구',126.855,37.518],['영등포구',126.901,37.508],['구로구',126.863,37.491],['금천구',126.897,37.455],['용산구',126.98,37.535],['관악구',126.948,37.451],['서초구',127.026,37.472],['강남구',127.054,37.505],['송파구',127.112,37.488],['광진구',127.085,37.55],['성동구',127.037,37.559],['동작구',126.966,37.5],['중구',126.996,37.563],['동대문구',127.049,37.575],['성북구',127.015,37.606],['노원구',127.072,37.649],['도봉구',127.033,37.661],['강북구',127.015,37.632],['서대문구',126.936,37.586],['종로구',126.972,37.586],['은평구',126.924,37.613],['중랑구',127.092,37.603],['여의도',126.925,37.52],['서울역',126.97,37.554],['남산',126.988,37.55],['북한산',126.975,37.632],['관악산',126.963,37.437]]
 function drawMap(){
- const el=$('map4');if(!el||!el.clientWidth)return
- const a=matches(),locationName=filter.area==='전국'&&a.length&&a.every(h=>h.sido===a[0].sido)?a[0].sido:filter.area
- const m=mapState,w=el.clientWidth,h=el.clientHeight,[lng,lat,bw,bh]=centers[locationName],sc=Math.min(w/bw,(h-104)/bh*.79)*m.z
+ const el=v4El('map4');if(!el||!el.clientWidth)return
+ const a=matches().filter(positionKnown),locationName=filter.area==='전국'&&a.length&&a.every(h=>h.sido===a[0].sido)?a[0].sido:filter.area
+ const m=mapState,w=el.clientWidth,h=el.clientHeight,[lng,lat,bw,bh]=centers[locationName]||autoCenter(a),sc=Math.min(w/bw,(h-104)/bh*.79)*m.z
  const X=x=>(x-lng)*sc+w/2+m.dx,Y=y=>(lat-y)*sc/.79+h/2+m.dy
  const isSeoul=locationName==='서울'
  const river='M126.75 37.625 Q126.817 37.577 126.852 37.572 T126.915 37.537 Q126.93 37.527 126.945 37.517 T126.975 37.509 C127.003 37.501 127.01 37.533 127.035 37.533 S127.074 37.513 127.091 37.522 S127.126 37.535 127.139 37.561 L127.21 37.597'
@@ -27,11 +27,18 @@ function drawMap(){
  if(g)g.rows.push(x);else groups.push({x:x1,y:y1,rows:[x]})}
  const marks=groups.map(({x,y,rows})=>{const u=rows.find(q=>q.id===selected)||rows[0],nx=rows.includes(u)&&u.id===selected?rows[(rows.indexOf(u)+1)%rows.length]:u
  return `<button class="marker4 ${u.id===selected?'sel':''}" style="left:${x+X(u.lng)-X(rows[0].lng)}px;top:${y+Y(u.lat)-Y(rows[0].lat)}px" onclick="pick(${nx.id},true)" title="${rows.map(x=>x.dong+' '+(x.kind?price(x):x.name)).join(' · ')}"><b>${rows.length}</b>${m.mode?(u.rent?'월 '+u.rent:'전세'):locationName==='전국'?u.sido:u.dong}</button>`}).join('')
- el.innerHTML=base+marks+`<div class="modes4">${['동네명','월세'].map((t,i)=>act(t,'mapState.mode='+i+';drawMap()',i===m.mode?'picked':'')).join('')}</div><div class="zooms">${act(ic('plus',19),'zoomMap(1.45)','','지도 확대')+act('−','zoomMap(1/1.45)','','지도 축소')+act(ic('reset',17),'zoomMap(0)','','지도 원래대로')}</div><button class="mapnote" onclick="dataInfo()">좌표 기반 개략도 · 시연용 매물 ${a.length}건　ⓘ</button>`
+ el.innerHTML=base+marks+`<div class="modes4">${['동네명','월세'].map((t,i)=>act(t,'mapState.mode='+i+';drawMap()',i===m.mode?'picked':'')).join('')}</div><div class="zooms">${act(ic('plus',19),'zoomMap(1.45)','','지도 확대')+act('−','zoomMap(1/1.45)','','지도 축소')+act(ic('reset',17),'zoomMap(0)','','지도 원래대로')}</div><button class="mapnote" onclick="dataInfo()">좌표 기반 개략도 · ${liveListings?"등록 매물":"예시 매물"} ${a.length}건　ⓘ</button>`
  let drag
  el.onpointerdown=e=>{if(e.target!==el)return;drag=[e.clientX-m.dx,e.clientY-m.dy];el.setPointerCapture(e.pointerId)}
  el.onpointermove=e=>{if(!drag)return;m.dx=e.clientX-drag[0];m.dy=e.clientY-drag[1];drawMap();el.onpointermove=move;el.onpointerup=stop;el.onpointercancel=stop}
  const move=el.onpointermove,stop=()=>drag=null
  el.onpointerup=el.onpointercancel=stop
 }
-addEventListener('resize',()=>{if($('map4'))drawMap()})
+addEventListener('resize',()=>{if(v4El('map4'))drawMap()})
+
+function autoCenter(a){
+ if(!a.length)return centers['전국']
+ const xs=a.map(h=>h.lng),ys=a.map(h=>h.lat)
+ const lo=Math.min(...xs),hi=Math.max(...xs),south=Math.min(...ys),north=Math.max(...ys)
+ return [(lo+hi)/2,(south+north)/2,Math.max(.08,(hi-lo)*1.35),Math.max(.08,(north-south)*1.35)]
+}
