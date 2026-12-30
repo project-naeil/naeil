@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ common/templates/sub_base.html : 고객센터 · 로그인 · 약관 화면의 틀 (제목 띠 + 탭 + 본문)
+---------------------------------------------------------------------
+  block : tab_title 탭 제목 / page_title 큰 제목 / page_desc 한 줄 설명 / sub_content 본문 / sub_js 이 화면만 쓰는 js
+  탭   : common/context_processors.py 의 MENU 에서 지금 메뉴의 목록 (고객센터일 때만 보임)
+  CSS  : static/common/css/sub.css
+=====================================================================
+{% endcomment %}
+{% block title %}{% block tab_title %}{% endblock %} | 내일의 집{% endblock %}
+{% block page_name %}page{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'common/css/sub.css' %}" />{% endblock %}
+{% block main %}
+<div class="pg sub">
+  <div class="hd"><div><h1>{% block page_title %}{% endblock %}</h1><p>{% block page_desc %}{% endblock %}</p></div></div>
+  {% if CUR.key == 'board' %}<nav class="tabs" aria-label="{{ CUR.name }} 메뉴">{% for t in CUR.items %}<a href="{{ t.url }}"{% if t.active %} aria-current="page"{% endif %}>{{ t.title }}</a>{% endfor %}</nav>{% endif %}
+  {% block sub_content %}{% endblock %}
+</div>
+{% endblock %}
+{% block js %}{% block sub_js %}{% endblock %}{% endblock %}

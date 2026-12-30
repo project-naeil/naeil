@@ -5,4 +5,4 @@ from django.apps import AppConfig
 
 class BoardConfig(AppConfig):
     name = 'board'
-    verbose_name = '소통창구'
+    verbose_name = '고객센터'

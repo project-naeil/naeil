@@ -2,17 +2,12 @@
 {% load static %}
 {% comment %}
 =====================================================================
- board/templates/support.html : 💬 소통창구 > 고객센터
+ board/templates/support.html : 💬 고객센터 > 고객센터
 ---------------------------------------------------------------------
   주소 : /board/support/        함수 : board/views.py 의 support()
-  틀   : templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
-  CSS  : static/css/sub.css(서브 공통) + static/css/board.css
-  채우는 block
-    tab_title   : 브라우저 탭 제목        page_title / page_desc : 위쪽 큰 제목 · 설명
-    sub_content : 본문                   sub_css / sub_js       : 이 카테고리 CSS · JS
+  틀   : common/templates/sub_base.html (위쪽 제목 · 카테고리 탭 · 본문 칸)
 =====================================================================
 {% endcomment %}
-{% block sub_css %}<link rel="stylesheet" href="{% static 'css/board.css' %}" />{% endblock %}
 {% block tab_title %}고객센터{% endblock %}
 {% block page_title %}고객센터{% endblock %}
 {% block page_desc %}도움이 필요하면 언제든 문의해 주세요.{% endblock %}

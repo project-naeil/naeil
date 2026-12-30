@@ -1,5 +1,5 @@
 # =====================================================================
-# board/urls.py : 💬 소통창구 주소
+# board/urls.py : 💬 고객센터 주소
 #   naeil/urls.py 에서  path('board/', include('board.urls'))  →  주소 앞에 /board/
 #   html 링크 :  {% url 'board:faq' %}   →  /board/faq/
 #               {% url 'board:qview' q.pk %}  →  /board/qna/3/   (숫자가 필요한 주소는 뒤에 값 넣기)

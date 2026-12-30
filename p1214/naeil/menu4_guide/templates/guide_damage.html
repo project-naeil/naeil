@@ -1,0 +1,6 @@
+{% extends 'guide_base.html' %}
+{# 피해 대처 : 글은 menu4_guide/views.py 에 있음 #}
+{% block guide %}
+<div class="sgn one">{% for icon, a, d in rows %}<section><i class="em e-{{ icon }}" aria-hidden="true"></i><div><h3>{{ a }}</h3><p>{{ d }}</p></div></section>{% endfor %}</div>
+<p class="src">최종 확인일 2026년 12월 21일. 신청 전에 공식 사이트를 확인하세요.</p>
+{% endblock %}

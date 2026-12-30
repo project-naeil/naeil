@@ -1,26 +1,21 @@
 # =====================================================================
-# naeil/urls.py : 전체 주소의 시작점
-# ---------------------------------------------------------------------
-#  브라우저 주소 → 앞부분을 보고 어느 앱(카테고리)의 urls.py 로 보낼지 정함
-#    예) /board/faq/  →  'board/' 로 시작  →  board/urls.py 에서 'faq/' 를 찾음
-#  html 에서 주소는 직접 쓰지 않고  {% url '앱이름:이름' %}  으로 씀
-#    예) {% url 'board:faq' %}  →  /board/faq/
-#  → 여기서 앞부분(예: 'board/')을 바꿔도 html 링크가 자동으로 따라 바뀜
+# naeil/urls.py : 전체 주소의 시작점 (폴더 이름 = 메뉴 이름)
+#   html 에서는  {% url '이름:주소이름' %}  으로 씀   예) {% url 'listing:list' %} → /listing/
 # =====================================================================
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
 
 urlpatterns = [
-    path('admin/', admin.site.urls),              # 관리자 페이지 (공지 · FAQ 작성, Q&A 답변)
-    path('', include('home.urls')),               # 메인          /
-    path('member/', include('member.urls')),      # 👤 회원        /member/login/ ...
-    path('find/', include('find.urls')),          # 🏠 동네찾기     /find/listing/ ...
-    path('compare/', include('compare.urls')),    # ⚖️ 비교        /compare/gu/ ...
-    path('recommend/', include('recommend.urls')),# 🎯 추천        /recommend/match/
-    path('board/', include('board.urls')),        # 💬 소통창구     /board/qna/ ...
-    path('etc/', include('etc.urls')),            # 📄 ETC        /etc/terms/ ...
-    path('guide/', include('guide.urls')),        # [추가] 📘 자취 가이드  /guide/checklist/ ...
-    path('community/', include('community.urls')),# [추가] 💬 커뮤니티     /community/story/ ...
-    path('wish/', include('wish.urls')),          # [추가] ♡ 찜 목록      /wish/likes/ ...
-    path('commute/', include('commute.urls')),
+    path('admin/', admin.site.urls),                       # 관리자 페이지
+    path('', include('home.urls')),                        # 홈              /
+    path('listing/', include('menu1_listing.urls')),       # 1 맞춤매물       /listing/
+    path('bill/', include('menu2_bill.urls')),             # 2 한 달 영수증   /bill/
+    path('town/', include('menu3_town.urls')),             # 3 동네궁합       /town/
+    path('guide/', include('menu4_guide.urls')),           # 4 자취 가이드    /guide/steps/
+    path('community/', include('menu5_community.urls')),   # 5 커뮤니티       /community/story/
+    path('event/', include('event_test.urls')),            # 이벤트 테스트    /event/test/
+    path('member/', include('member.urls')),               # 회원 · 마이페이지 /member/mypage/
+    path('board/', include('board.urls')),                 # 고객센터         /board/notice/
+    path('etc/', include('etc.urls')),                     # 약관 · 출처      /etc/data/
+    path('common/', include('common.urls')),               # 화면이 읽는 데이터 /common/data/
 ]

@@ -1,85 +1,116 @@
 # =====================================================================
-# member/views.py : 👤 회원 (회원가입 · 마이페이지 · 좋아요)
-# ---------------------------------------------------------------------
-#  로그인 · 로그아웃은 Django 기본 기능(LoginView · LogoutView)을 member/urls.py 에서 바로 씀
-#  회원 정보는 Django 기본 User 테이블(auth_user)에 저장됨 → 따로 모델을 만들지 않음
-#    join()   → member/templates/join.html     주소 /member/join/
-#    mypage() → member/templates/mypage.html   주소 /member/mypage/   (로그인 필요)
-#    life()   → JSON                           주소 /member/life/     [추가] 나의 이동 기준 저장 · 지우기 (생활맞춤에서 부름)
-#    likes()  → member/templates/likes.html    주소 /member/likes/    (로그인 필요)
+# member/views.py : 👤 회원 (회원가입 · 로그인 · 마이페이지)
+#   화면은 static/member/ 의 js 가 그리고, 저장은 아래 api_ 함수가 DB 에 함
+#   api_join()  회원가입                    POST /member/api/join/
+#   api_save()  조건 · 찜 · 예산안 저장      POST /member/api/save/
+#   api_consult() 상담 신청 · 지우기         POST /member/api/consult/
 # =====================================================================
 import json
-import re
-from django.http import JsonResponse
-from django.shortcuts import render, redirect
-from django.views.decorators.http import require_POST
+from functools import wraps
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
-from .forms import SignupForm   # 기본 회원가입 폼(아이디 · 비밀번호 · 비밀번호 확인) + 이메일 (member/forms.py)
-from .models import LifeProfile
-from board.models import Question
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
+from .forms import JoinForm, ProfileForm, clean_nick
+from .models import BudgetPlan, Consult, Like, Profile
+
+
+def api(login_need=True):
+    """JSON 을 받는 함수에 붙임 : 로그인 확인 · JSON 읽기 · 잘못된 값이면 400"""
+    def deco(fn):
+        @require_POST
+        @wraps(fn)
+        def run(request):
+            if login_need and not request.user.is_authenticated:
+                return JsonResponse({'error': '로그인이 필요해요'}, status=401)
+            try:
+                d = json.loads(request.body)
+                if not isinstance(d, dict):
+                    raise ValueError
+                with transaction.atomic():
+                    return JsonResponse(fn(request, d) or {'ok': True})
+            except ValidationError as e:
+                return JsonResponse({'error': e.messages[0]}, status=400)
+            except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+                return JsonResponse({'error': '저장할 값을 다시 확인해 주세요'}, status=400)
+        return run
+    return deco
+
+
+def number(v, lo, hi, kind=int):
+    """숫자이고 범위 안인지 확인"""
+    v = kind(v)
+    if not lo <= v <= hi:
+        raise ValueError
+    return v
+
+
+def first_error(form):
+    return ValidationError(next(iter(form.errors.values()))[0])
 
 
 def join(request):
-    """회원가입 : 가입하자마자 로그인 상태로 만들고 메인으로 이동"""
-    if request.user.is_authenticated:   # [추가] 이미 로그인했으면 가입 화면 대신 메인으로
-        return redirect('home:index')
-    if request.method == 'POST':
-        form = SignupForm(request.POST)
-        if form.is_valid():          # 아이디 중복 · 이메일 중복 · 비밀번호 규칙 · 비밀번호 확인 일치 검사
-            user = form.save()       # auth_user 테이블에 저장 (비밀번호는 암호화돼서 저장됨)
-            login(request, user)     # 바로 로그인
-            return redirect('home:index')
-    else:
-        form = SignupForm()
-    return render(request, 'join.html', {'form': form})
+    return redirect('home:index') if request.user.is_authenticated else render(request, 'join.html')
 
 
-@login_required
 def mypage(request):
-    """마이페이지 : 내 정보 + 내가 쓴 Q&A 최근 5개"""
-    my_questions = Question.objects.filter(user=request.user)[:5]   # WHERE user = 나
-    life = LifeProfile.objects.filter(user=request.user).first()   # 생활맞춤에서 저장한 이동 기준 (없으면 None)
-    return render(request, 'mypage.html', {'my_questions': my_questions, 'life': life, 'life_js': life.as_js() if life else None})
+    """마이페이지 (로그인 전이면 화면에서 가입 안내를 보여 줌)"""
+    return render(request, 'mypage.html')
 
 
-@require_POST
-def life(request):
-    """[추가 2026-12-24] 나의 이동 기준 저장 (static/js/commute.js 가 JSON 으로 보냄) / {"delete": true} 면 지우기"""
-    if not request.user.is_authenticated:
-        return JsonResponse({'error': '로그인이 필요해요'}, status=401)
-    try:
-        d = json.loads(request.body)
-        if d.get('delete'):
-            LifeProfile.objects.filter(user=request.user).delete()
-            return JsonResponse({'ok': True})
-        daily, custom = d.get('daily') or {}, d.get('custom') or {}
-
-        def num(v, lo, hi):          # 숫자 범위 검사
-            v = int(v)
-            if not lo <= v <= hi:
-                raise ValueError
-            return v
-
-        def won(k):                  # 하루 이동비 : 비어 있으면 None (= 거리로 추정)
-            return None if daily.get(k) in (None, '') else num(daily[k], 0, 200000)
-
-        row = {
-            'who': d['who'], 'place': str(d['place'])[:80], 'place_name': str(d['placeName'])[:100], 'time': d['time'], 'mode': d['mode'],
-            'late': str(d.get('late', '0')), 'remote': num(d.get('remote', 0), 0, 5), 'max_t': num(d['maxT'], 10, 120), 'budget': num(d['budget'], 20, 300),
-            'cost_pt': won('pt'), 'cost_car': won('car'), 'cost_walk': won('walk'), 'place_info': None,
-        }
-        if (row['who'] not in dict(LifeProfile.WHO) or row['mode'] not in dict(LifeProfile.MODE) or row['late'] not in ('0', '1', '3')
-                or not re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d', row['time'])):
-            raise ValueError
-        if row['place'] == 'custom':
-            row['place_info'] = {'sido': str(custom['sido'])[:10], 'addr': str(custom.get('addr', ''))[:200], 'lat': float(custom['lat']), 'lng': float(custom['lng'])}
-    except (KeyError, TypeError, ValueError, AttributeError):
-        return JsonResponse({'error': '저장할 값을 다시 확인해 주세요'}, status=400)
-    LifeProfile.objects.update_or_create(user=request.user, defaults=row)   # 있으면 고치고 없으면 새로
-    return JsonResponse({'ok': True})
+@api(login_need=False)
+def api_join(request, d):
+    if request.user.is_authenticated:
+        raise ValidationError('이미 로그인했어요')
+    form = JoinForm({'username': d.get('username'), 'password1': d.get('password1'), 'password2': d.get('password2'), 'nick': d.get('nick')})
+    if not form.is_valid():
+        raise first_error(form)
+    user = form.save()
+    row = Profile(user=user, nickname=form.cleaned_data['nick'])
+    prof = ProfileForm.from_js(d.get('prof'), row)
+    if not prof.is_valid():
+        raise first_error(prof)
+    prof.save()
+    login(request, user)
 
 
-def likes(request):
-    """좋아요 : [수정 2026-12] 찜 목록 > 찜한 매물 로 옮김 (예전 주소로 들어오면 이동만)"""
-    return redirect('wish:likes')
+@api()
+def api_save(request, d):
+    """바뀐 것만 받아서 저장. 예) {"likes": [...]} 또는 {"prof": {...}, "nick": "하나"}"""
+    user, row = request.user, Profile.of(request.user)
+    if 'nick' in d:
+        row.nickname = clean_nick(d['nick'], user)
+    if 'prof' in d:
+        form = ProfileForm.from_js(d['prof'], row)
+        if not form.is_valid():
+            raise first_error(form)
+        row = form.save(commit=False)
+    if 'fee' in d: row.fee = number(d['fee'], 0, 500)
+    if 'util' in d: row.utility = number(d['util'], 0, 500)
+    if 'loan' in d: row.loan = number(d['loan'], 0, 100000)
+    if 'rate' in d: row.loan_rate = number(d['rate'], 0, 20, float)
+    if 'std' in d:
+        s = d['std']
+        row.option_rule = {'need': [str(x)[:10] for x in s['need']][:10], 'price': {str(k)[:10]: number(v, 0, 1000, float) for k, v in list(s['price'].items())[:10]}, 'term': number(s['term'], 1, 120)}
+    row.save()
+    if 'likes' in d:                    # [{"id": "집 번호", "title": "강남구 신사동 월세 1,000/62"}, ...]
+        want = {str(x['id'])[:20]: str(x.get('title', ''))[:120] for x in d['likes'][:300]}
+        Like.objects.filter(user=user).exclude(home_id__in=want).delete()
+        have = set(Like.objects.filter(user=user).values_list('home_id', flat=True))
+        Like.objects.bulk_create([Like(user=user, home_id=k, title=t) for k, t in want.items() if k not in have])
+    if 'plans' in d:
+        BudgetPlan.objects.filter(user=user).delete()
+        BudgetPlan.objects.bulk_create([BudgetPlan(user=user, room=str(p['form'])[:10], deposit=number(p['dep'], 0, 1000000), monthly=number(p['cap'], 0, 10000), sido=str(p.get('s') or '')[:10], gu=str(p.get('g') or '')[:30],
+                                                   loan=number(p.get('loan') or 0, 0, 100000), loan_rate=number(p.get('rate') or 0, 0, 20, float)) for p in d['plans'][:5]])
+
+
+@api()
+def api_consult(request, d):
+    """{"delete": 번호} 면 지우기, 아니면 새 신청"""
+    if d.get('delete'):
+        Consult.objects.filter(user=request.user, pk=number(d['delete'], 1, 10**12)).delete()
+        return None
+    c = Consult.objects.create(user=request.user, broker=str(d['b'])[:100], home=str(d['t'])[:120], want=str(d['w'])[:30], day=str(d.get('d') or '')[:20], memo=str(d.get('m') or '')[:200])
+    return c.as_js()

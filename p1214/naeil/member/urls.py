@@ -1,22 +1,19 @@
-# =====================================================================
-# member/urls.py : 👤 회원 주소
-#   naeil/urls.py 에서  path('member/', include('member.urls'))  →  주소 앞에 /member/
-#   html 링크 :  {% url 'member:login' %}  →  /member/login/
-# =====================================================================
+# member/urls.py : 회원 주소 (앞에 /member/ 가 붙음)
+from django.contrib.auth import views as auth_views
 from django.urls import path
-from django.contrib.auth import views as auth_views   # Django 기본 로그인 · 로그아웃 기능
 from . import views
 
 app_name = 'member'
 
 urlpatterns = [
-    # 로그인 : 화면만 우리 html(login.html)로 바꿔서 씀. 아이디 · 비밀번호 확인은 Django 가 해 줌
-    #   redirect_authenticated_user=True : 이미 로그인한 사람이 들어오면 로그인 화면 대신 메인(LOGIN_REDIRECT_URL)으로 보냄
+    path('join/', views.join, name='join'),                       # /member/join/          회원가입
     path('login/', auth_views.LoginView.as_view(template_name='login.html', redirect_authenticated_user=True), name='login'),   # /member/login/
-    # 로그아웃 : 보안 때문에 <form method="post"> 로만 동작 (base.html 의 로그아웃 버튼 참고)
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),   # /member/logout/
-    path('join/', views.join, name='join'),                            # /member/join/     회원가입
-    path('mypage/', views.mypage, name='mypage'),                      # /member/mypage/   마이페이지
-    path('life/', views.life, name='life'),                            # /member/life/     [추가] 나의 이동 기준 저장 (JSON)
-    path('likes/', views.likes, name='likes'),                         # /member/likes/    좋아요
+    path('mypage/', views.mypage, name='mypage'),                 # /member/mypage/        찜한 집
+    path('mypage/info/', views.mypage, name='info'),              # /member/mypage/info/   내 조건
+    path('mypage/cost/', views.mypage, name='cost'),              # /member/mypage/cost/   한 달 비용 기준
+    # 저장 (화면의 자바스크립트가 부름)
+    path('api/join/', views.api_join, name='api_join'),
+    path('api/save/', views.api_save, name='api_save'),
+    path('api/consult/', views.api_consult, name='api_consult'),
 ]

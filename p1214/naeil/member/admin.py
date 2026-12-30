@@ -1,10 +1,26 @@
-# member/admin.py : 관리자 페이지(/admin/)에서 회원이 저장한 이동 기준 보기
+# member/admin.py : 관리자 페이지(/admin/)에서 회원 정보 보기
 from django.contrib import admin
-from .models import LifeProfile
+from .models import BudgetPlan, Consult, Like, Profile
 
 
-@admin.register(LifeProfile)
-class LifeProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'who', 'place_name', 'mode', 'budget', 'updated_at')
-    list_filter = ('who', 'mode')
-    search_fields = ('user__username', 'place_name')
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ('nickname', 'user', 'who', 'place_name', 'deposit', 'rent', 'room', 'min_contract', 'updated_at')
+    list_filter = ('stage', 'who', 'room')
+    search_fields = ('nickname', 'user__username', 'place_name')
+
+
+@admin.register(Like)
+class LikeAdmin(admin.ModelAdmin):
+    list_display = ('user', 'title', 'created_at')
+
+
+@admin.register(BudgetPlan)
+class BudgetPlanAdmin(admin.ModelAdmin):
+    list_display = ('user', 'room', 'deposit', 'monthly', 'sido', 'gu')
+
+
+@admin.register(Consult)
+class ConsultAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'user', 'broker', 'home', 'want', 'day')
+    list_filter = ('want',)

@@ -1,17 +1,8 @@
-"""메인과 맞춤매물은 같은 Django 템플릿과 생활 프로필을 사용한다."""
+# home/views.py : 첫 화면
 from django.shortcuts import render
-from django.views.decorators.cache import never_cache
-
-from member.models import LifeProfile
+from board.models import Faq, Notice
 
 
-@never_cache
 def index(request):
-    profile = None
-    if request.user.is_authenticated:
-        life = LifeProfile.objects.filter(user=request.user).first()
-        if life:
-            profile = life.as_js()
-            profile['version'] = life.updated_at.isoformat()
-    return render(request, 'index.html', {'life_profile': profile})
-
+    """메인 : 아래쪽 소통창구에 공지 3개 · 자주묻는질문 3개를 DB 에서 꺼내 보여 줌"""
+    return render(request, 'home.html', {'notices': Notice.objects.all()[:3], 'faqs': Faq.objects.all()[:3], 'sidos': '서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split()})

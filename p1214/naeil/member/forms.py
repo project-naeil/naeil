@@ -1,27 +1,63 @@
 # =====================================================================
-# member/forms.py : 회원가입 입력칸
-# ---------------------------------------------------------------------
-#  처음 naeil 프로젝트 home/forms.py 의 SignupForm 을 옮김
-#  UserCreationForm(아이디 · 비밀번호 · 비밀번호 확인) 에 '이메일' 칸을 하나 더 붙인 폼
-#    clean_email() : 이메일이 이미 가입돼 있으면 에러 (같은 이메일로 두 번 가입 못 하게)
-#    clean_필드이름() 함수를 만들면 form.is_valid() 할 때 Django 가 자동으로 불러서 검사함
+# member/forms.py : 입력값 검사
+#   JoinForm     회원가입 (아이디 · 비밀번호 · 비밀번호 확인 + 닉네임)
+#   ProfileForm  내 조건 (숫자 범위 · 고를 수 있는 값인지 확인)
 # =====================================================================
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from .models import Profile
+
+PICKS = ('c', 'cost', 'safe', 'conv', 'well', 'pet')     # core.js 의 FEAT 와 같은 이름
 
 
-# 회원가입 폼 : 아이디 / 이메일 / 비밀번호 / 비밀번호 확인
-class SignupForm(UserCreationForm):
-    email = forms.EmailField(label='이메일', required=True)
+def clean_nick(name, user=None):
+    name = (name or '').strip()
+    if not 1 <= len(name) <= 12:
+        raise forms.ValidationError('닉네임은 12자까지 쓸 수 있어요')
+    if Profile.objects.filter(nickname=name).exclude(user=user).exists():
+        raise forms.ValidationError('이미 있는 닉네임이에요')
+    return name
+
+
+class JoinForm(UserCreationForm):
+    nick = forms.CharField(max_length=12)
 
     class Meta:
         model = User
-        fields = ('username', 'email')
-        labels = {'username': '아이디'}
+        fields = ('username',)
 
-    def clean_email(self):
-        email = self.cleaned_data['email']
-        if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError('이미 가입된 이메일이에요.')
-        return email
+    def clean_nick(self):
+        return clean_nick(self.cleaned_data['nick'])
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['stage', 'who', 'place_name', 'place_lat', 'place_lng', 'max_min', 'days', 'deposit', 'rent', 'room', 'min_contract', 'late', 'pet', 'picks']
+
+    @classmethod
+    def from_js(cls, d, row):
+        """화면에서 온 이름(prof) → 표의 열 이름"""
+        d = d if isinstance(d, dict) else {}
+        pt = d.get('pt') if isinstance(d.get('pt'), dict) else {}
+        return cls({'stage': d.get('stage'), 'who': d.get('who'), 'place_name': pt.get('n', ''), 'place_lat': pt.get('lat'), 'place_lng': pt.get('lng'), 'max_min': d.get('maxT'), 'days': d.get('days'),
+                    'deposit': d.get('dep'), 'rent': d.get('cap'), 'room': d.get('form'), 'min_contract': d.get('minC', 0), 'late': d.get('late'), 'pet': d.get('pet'), 'picks': d.get('picks') or []}, instance=row)
+
+    def limit(self, k, lo, hi):
+        v = self.cleaned_data.get(k)
+        if v is None or not lo <= v <= hi:
+            raise forms.ValidationError('값을 다시 확인해 주세요')
+        return v
+
+    def clean_max_min(self): return self.limit('max_min', 5, 180)
+    def clean_days(self): return self.limit('days', 0, 7)
+    def clean_deposit(self): return self.limit('deposit', 0, 100000)
+    def clean_rent(self): return self.limit('rent', 1, 1000)
+    def clean_min_contract(self): return self.limit('min_contract', 0, 48)
+
+    def clean_picks(self):
+        v = self.cleaned_data.get('picks') or []
+        if not isinstance(v, list) or len(v) > 7 or any(x not in PICKS for x in v):
+            raise forms.ValidationError('더 중요한 것을 다시 골라 주세요')
+        return v

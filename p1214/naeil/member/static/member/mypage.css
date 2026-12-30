@@ -1,0 +1,310 @@
+/* =====================================================================
+   mypage.css : 마이페이지
+   ===================================================================== */
+.ui .tl {
+  margin-top: 8px;
+}
+.ui .tl button {
+  display: flex;
+  gap: 14px;
+  padding: 8px 12px;
+  width: 100%;
+  border-radius: 0;
+  border-left: 3px solid #e6e6e6;
+}
+.ui .tl li.on button {
+  background: var(--soft);
+  border-left-color: var(--ac);
+}
+.ui .tl time {
+  font-weight: 800;
+  white-space: nowrap;
+  color: #444b47;
+}
+.ui .tl li.on time {
+  color: var(--ac);
+}
+.ui .tl span {
+  display: grid;
+  line-height: 1.4;
+}
+.ui #lkt {
+  min-width: 0;
+}
+.ui .my #lkt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ui .my2 {
+  display: grid;
+  gap: 18px;
+}
+.ui .bp {
+  position: relative;
+  min-height: 330px;
+  display: block;
+}
+.ui .bp .bld {
+  position: absolute;
+  inset: 0;
+}
+.ui .bp span {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  border-radius: 4px;
+  padding: 7px 16px;
+  font-weight: 800;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ui .bt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.ui .bt h2 {
+  font-size: 33px;
+  letter-spacing: -0.05em;
+}
+.ui .ring0 {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ui .ring0 b {
+  letter-spacing: -0.05em;
+}
+.ui .ring0 small {
+  margin-top: 7px;
+}
+.ui .lks {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ui .lks li {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding-right: 10px;
+}
+.ui .lks li:hover {
+  border-color: var(--main);
+}
+.ui .lks a {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 104px 170px 1fr auto;
+  gap: 18px;
+  align-items: center;
+  padding: 10px;
+  min-width: 0;
+}
+.ui .lks .tm {
+  position: relative;
+  width: 104px;
+  height: 76px;
+}
+.ui .lks .tm i {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: #fff;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+.ui .lk1 {
+  display: grid;
+}
+.ui .lk1 b {
+  font-size: 19px;
+}
+.ui .lk3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-weight: 650;
+}
+.ui .lk3 span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ui .lk3 svg {
+  color: var(--main);
+}
+.ui .lks .ring0 small {
+  margin-top: 4px;
+}
+.ui .mc0 {
+  padding: 20px 26px;
+}
+.ui .mch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ui .mcl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 12px;
+}
+.ui .mcl li {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+}
+.ui .mcl svg {
+  color: var(--main);
+  margin-top: 3px;
+}
+.ui .mcl span {
+  display: grid;
+}
+.ui .mcl b {
+  font-size: 16.5px;
+}
+.ui .lo0 {
+  justify-self: center;
+  color: #565e51;
+}
+@media (max-width: 1000px) {
+  .ui .mcl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ui .lks a {
+    grid-template-columns: 104px 1fr auto;
+  }
+  .ui .lk3 {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 760px) {
+  .ui .bp {
+    min-height: 200px;
+  }
+  .ui .bt h2 {
+    font-size: 26px;
+  }
+  .ui .lks a {
+    gap: 10px 12px;
+    grid-template-columns: 84px 1fr auto;
+  }
+  .ui .lks .tm {
+    width: 84px;
+    height: 64px;
+  }
+  .ui .lk3 {
+    font-size: 14px;
+    gap: 4px 12px;
+  }
+}
+.ui .my2 > .hd {
+  background: #0c8f6c url('../common/img/pattern_title.svg') center/cover;
+  border-radius: 4px;
+  color: #fff;
+  min-height: 136px;
+  padding: 22px 30px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+.ui .my2 > .hd:before {
+  content: '';
+  width: 84px;
+  height: 84px;
+  background: center/contain no-repeat;
+  flex-shrink: 0;
+}
+.ui .my2 > .hd h1 {
+  color: #fff;
+  font-size: 34px;
+  margin: 0;
+}
+.ui .bp span {
+  background: var(--g);
+  color: #fff;
+}
+.ui .bp span .em {
+  width: 24px;
+  height: 24px;
+}
+.ui .ring0,
+.ui .lks .ring0 {
+  width: auto;
+  height: auto;
+  border-radius: 4px;
+  background: #e3f1ea;
+  border: 1px solid #b9d9c8;
+  padding: 7px 14px;
+  align-items: baseline;
+  color: var(--gd);
+}
+.ui .ring0 b,
+.ui .lks .ring0 b {
+  font-size: 21px;
+  font-weight: 800;
+}
+.ui .ring0 small,
+.ui .lks .ring0 small {
+  margin: 0 0 0 1px;
+  font-size: 14px;
+  color: inherit;
+}
+.ui .best .ring0 {
+  background: #ffefb8;
+  border-color: #f0c33c;
+  padding: 9px 18px;
+}
+.ui .best .ring0 b {
+  font-size: 28px;
+}
+@media (max-width: 760px) {
+  .ui .my2 > .hd {
+    min-height: 0;
+    padding: 16px 14px;
+    gap: 10px 12px;
+  }
+  .ui .my2 > .hd:before {
+    width: 54px;
+    height: 54px;
+  }
+  .ui .my2 > .hd h1 {
+    font-size: 23px;
+    line-height: 1.3;
+  }
+  .ui .ring0,
+  .ui .lks .ring0 {
+    padding: 5px 9px;
+  }
+  .ui .ring0 b,
+  .ui .lks .ring0 b {
+    font-size: 18px;
+  }
+  .ui .lk1 b {
+    white-space: nowrap;
+    font-size: 17px;
+  }
+  .ui .my2 > .hd {
+    flex-direction: row;
+  }
+  .ui .my2 > .hd {
+    background-position: left center;
+  }
+}
+.ui .my2 > .hd:before {
+  background-image: url('../common/img/emoji/heart.webp');
+}

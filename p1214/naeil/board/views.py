@@ -1,5 +1,5 @@
 # =====================================================================
-# board/views.py : 💬 소통창구 (Q&A · 공지사항 · 자주묻는질문 · 고객센터)
+# board/views.py : 💬 고객센터 (Q&A · 공지사항 · 자주묻는질문 · 고객센터)
 # ---------------------------------------------------------------------
 #  함수                    html (board/templates/)   주소
 #  qna()                   qna.html                  /board/qna/
@@ -9,7 +9,7 @@
 #  nview(pk)               nview.html                /board/notice/3/
 #  faq()                   faq.html                  /board/faq/
 #  support()               support.html              /board/support/
-#  CSS : static/css/board.css   JS : static/js/board.js (FAQ 펼치기)
+#  CSS : common/static/common/css/sub.css   JS : board/static/board/board.js (FAQ 펼치기)
 # =====================================================================
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
@@ -71,7 +71,7 @@ def nview(request, pk):
 # 자주묻는질문 · 고객센터
 # ---------------------------------------------------------------------
 def faq(request):
-    """자주묻는질문 : 전체 목록 (누르면 펼치는 건 static/js/board.js)"""
+    """자주묻는질문 : 전체 목록 (누르면 펼치는 건 static/board/board.js)"""
     return render(request, 'faq.html', {'faqs': Faq.objects.all()})
 
 
