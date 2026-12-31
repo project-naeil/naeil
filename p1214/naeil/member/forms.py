@@ -1,12 +1,12 @@
 # =====================================================================
 # member/forms.py : 입력값 검사
-#   JoinForm     회원가입 (아이디 · 비밀번호 · 비밀번호 확인 + 닉네임)
+#   JoinForm     아이디로 회원가입 (아이디 · 닉네임 · 비밀번호 · 비밀번호 확인)
 #   ProfileForm  내 조건 (숫자 범위 · 고를 수 있는 값인지 확인)
 # =====================================================================
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import Profile
+from .models import Profile, SocialAccount
 
 PICKS = ('c', 'cost', 'safe', 'conv', 'well', 'pet')     # core.js 의 FEAT 와 같은 이름
 
@@ -22,10 +22,17 @@ def clean_nick(name, user=None):
 
 class JoinForm(UserCreationForm):
     nick = forms.CharField(max_length=12)
+    error_messages = {'password_mismatch': '비밀번호 두 개가 서로 달라요'}
 
     class Meta:
         model = User
         fields = ('username',)
+
+    def clean_username(self):
+        name = super().clean_username()
+        if (name or '').lower().startswith(tuple(f'{k}_' for k, _ in SocialAccount.SITE)):     # 소셜 회원의 아이디와 겹치지 않게 (social.py)
+            raise forms.ValidationError('이 아이디는 쓸 수 없어요')
+        return name
 
     def clean_nick(self):
         return clean_nick(self.cleaned_data['nick'])

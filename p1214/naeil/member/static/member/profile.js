@@ -1,53 +1,83 @@
 /* =====================================================================
-   profile.js : 회원가입 화면과 '내 조건' 창 (같은 칸을 씀)
+   profile.js : 내 조건 질문 ('내 조건' 창과 마이페이지 아래쪽이 같은 칸을 씀)
    ===================================================================== */
-const FLD = p => {
+// 질문 칸을 하나씩 만들어 둠 → '내 조건' 창과 마이페이지가 골라서 씀
+const FPART = p => {
   const r = (k, n, o, v) =>
-    `<fieldset><legend>${n}</legend><div class="cps0">${o.map(([a, b]) => `<label><input type="radio" name="${k}" value="${a}"${String(a) === String(v) ? ' checked' : ''}><span>${b}</span></label>`).join('')}</div></fieldset>`;
-  return `${r('stage', '지금 나는', Object.entries(STG), p.stage)}${r(
-    'who',
-    '하는 일',
-    [
-      ['worker', '직장인'],
-      ['student', '대학생'],
-      ['etc', '취업 준비 중, 그 외'],
-    ],
-    p.who,
-  )}<label>다니는 곳 <small>없으면 비워 두세요</small><input id="fp" type="search" value="${p.pt ? esc(p.pt.n) : ''}" placeholder="회사, 학교, 역 이름"></label><div class="fr2"><label>편도 이동 시간<select name="maxT">${[20, 30, 35, 45, 60, 80].map(v => `<option value="${v}"${v === p.maxT ? ' selected' : ''}>${v}분까지</option>`).join('')}</select></label><label>일주일에 나가는 날<select name="days">${[0, 1, 2, 3, 4, 5, 6, 7].map(v => `<option value="${v}"${v === p.days ? ' selected' : ''}>${v}일</option>`).join('')}</select></label><label>보증금 (만 원)<input type="number" name="dep" min="0" max="100000" step="50" value="${p.dep}" required></label><label>월세 (만 원)<input type="number" name="cap" min="10" max="500" value="${p.cap}" required></label></div>${r('form', '원하는 집 형태', [['', '상관없음'], ...FORMS.map(f => [f, f])], p.form)}<label>최소 계약 기간<select name="minC">${MINC.map(([v, t]) => `<option value="${v}"${v === +(p.minC || 0) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>${r(
-    'late',
-    '밤 10시 넘어 들어오는 날',
-    [
-      ['0', '거의 없음'],
-      ['1', '주 1~2번'],
-      ['3', '주 3번 이상'],
-    ],
-    p.late,
-  )}<label class="ck0"><input type="checkbox" name="pet"${p.pet ? ' checked' : ''}>반려동물과 함께 살아요</label><fieldset><legend>더 중요한 것 <small>3개까지, 안 골라도 돼요</small></legend><div class="cps0">${Object.entries(
-    FEAT,
-  )
-    .map(
-      ([k, n]) =>
-        `<label><input type="checkbox" name="picks" value="${k}"${p.picks.includes(k) ? ' checked' : ''}><span>${n}</span></label>`,
+      `<fieldset><legend>${n}</legend><div class="cps0">${o.map(([a, b]) => `<label><input type="radio" name="${k}" value="${a}"${String(a) === String(v) ? ' checked' : ''}><span>${b}</span></label>`).join('')}</div></fieldset>`,
+    sel = (k, n, o, v) =>
+      `<label>${n}<select name="${k}">${o.map(([a, b]) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`;
+  return {
+    nick: `<label>닉네임<input name="nick" maxlength="12" required value="${esc(mem.me)}"></label>`,
+    stage: r('stage', '지금 나는', Object.entries(STG), p.stage),
+    who: r(
+      'who',
+      '하는 일',
+      [
+        ['worker', '직장인'],
+        ['student', '대학생'],
+        ['etc', '취업 준비 중, 그 외'],
+      ],
+      p.who,
+    ),
+    place: `<label>다니는 곳 <small>없으면 비워 두세요</small><input data-fp type="search" value="${p.pt ? esc(p.pt.n) : ''}" placeholder="회사, 학교, 역 이름"></label>`,
+    maxT: sel('maxT', '편도 이동 시간', [20, 30, 35, 45, 60, 80].map(v => [v, `${v}분까지`]), p.maxT),
+    days: sel('days', '일주일에 나가는 날', [0, 1, 2, 3, 4, 5, 6, 7].map(v => [v, `${v}일`]), p.days),
+    dep: `<label>보증금 (만 원)<input type="number" name="dep" min="0" max="100000" step="50" value="${p.dep}" required></label>`,
+    cap: `<label>월세 (만 원)<input type="number" name="cap" min="10" max="500" value="${p.cap}" required></label>`,
+    form: r('form', '원하는 집 형태', [['', '상관없음'], ...FORMS.map(f => [f, f])], p.form),
+    minC: sel('minC', '최소 계약 기간', MINC, +(p.minC || 0)),
+    late: r(
+      'late',
+      '밤 10시 넘어 들어오는 날',
+      [
+        ['0', '거의 없음'],
+        ['1', '주 1~2번'],
+        ['3', '주 3번 이상'],
+      ],
+      p.late,
+    ),
+    pet: `<label class="ck0"><input type="checkbox" name="pet"${p.pet ? ' checked' : ''}>반려동물과 함께 살아요</label>`,
+    picks: `<fieldset><legend>더 중요한 것 <small>3개까지, 안 골라도 돼요</small></legend><div class="cps0">${Object.entries(
+      FEAT,
     )
-    .join('')}</div></fieldset>`;
+      .map(
+        ([k, n]) =>
+          `<label><input type="checkbox" name="picks" value="${k}"${p.picks.includes(k) ? ' checked' : ''}><span>${n}</span></label>`,
+      )
+      .join('')}</div></fieldset>`,
+  };
 };
-let FPT = null;
-function bindF() {
-  FPT = P().pt;
-  suggest($('fp'), x => (FPT = { n: x.n, lat: x.lat, lng: x.lng }), true);
-  $('fp').addEventListener('input', () => (FPT = null));
+// '내 조건' 창 : 한 줄로 모두
+const FLD = p => {
+  const f = FPART(p);
+  return `${f.nick}${f.stage}${f.who}${f.place}<div class="fr2">${f.maxT}${f.days}${f.dep}${f.cap}</div>${f.form}${f.minC}${f.late}${f.pet}${f.picks}`;
+};
+// 마이페이지 아래쪽 : 주제별 카드 3장
+const FCARDS = p => {
+  const f = FPART(p),
+    c = (t, d, h) => `<section class="cd mc0 mq"><div class="mqh"><h2>${t}</h2><p>${d}</p></div><div class="fm1">${h}</div></section>`;
+  return `<form id="mqf" class="mqf">${c('나에 대해', '지금 상황에 맞는 정보를 먼저 보여드려요.', f.nick + f.stage + f.who)}${c('다니는 곳과 생활', '이동 시간과 밤길 안전을 계산할 때 써요.', `${f.place}<div class="fr2">${f.maxT}${f.days}</div>${f.late}`)}${c('원하는 집', '맞춤매물과 동네 추천에 바로 적용돼요.', `<div class="fr2">${f.dep}${f.cap}</div>${f.form}${f.minC}${f.picks}${f.pet}`)}<button class="btn wide">조건 저장</button></form>`;
+};
+// 폼마다 고른 '다니는 곳' 을 따로 기억함
+function bindF(form) {
+  const i = form.querySelector('[data-fp]');
+  form.pt0 = P().pt;
+  suggest(i, x => (form.pt0 = { n: x.n, lat: x.lat, lng: x.lng }), true);
+  i.addEventListener('input', () => (form.pt0 = null));
 }
 function readF(form) {
   const f = new FormData(form),
-    v = $('fp').value.trim();
-  if (v && !FPT) {
+    i = form.querySelector('[data-fp]'),
+    v = i.value.trim();
+  if (v && !form.pt0) {
     const x = (lookup(v, true)[0] || {}).p;
     if (!x) {
       toast('다니는 곳을 찾지 못했어요. 목록에서 골라주세요');
-      $('fp').focus();
+      i.focus();
       return null;
     }
-    FPT = { n: x.n, lat: x.lat, lng: x.lng };
+    form.pt0 = { n: x.n, lat: x.lat, lng: x.lng };
   }
   const picks = f.getAll('picks');
   if (picks.length > 3) {
@@ -57,7 +87,7 @@ function readF(form) {
   return {
     stage: f.get('stage'),
     who: f.get('who'),
-    pt: v ? FPT : null,
+    pt: v ? form.pt0 : null,
     maxT: +f.get('maxT'),
     days: +f.get('days'),
     dep: +f.get('dep'),
@@ -69,34 +99,42 @@ function readF(form) {
     picks,
   };
 }
-function join() {
-  if (ME()) {
-    swap(url.my);
-    go();
-    return;
+// 닉네임과 조건 저장. 저장했으면 true
+async function saveF(form) {
+  const v = new FormData(form).get('nick').trim(),
+    p = readF(form);
+  if (!p) return false;
+  if (!v) {
+    toast('닉네임을 적어주세요');
+    return false;
   }
-  $('app').innerHTML =
-    `<div class="pg jn"><div class="hd"><div><h1><em>가입하면</em> 바로 골라드려요</h1><p>조건은 언제든 바꿀 수 있어요.</p></div></div><form id="jf" class="fm1 cd"><div class="fr2"><label>아이디<input name="username" maxlength="150" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9@.+\\-_]+" title="영어, 숫자, @ . + - _ 만 쓸 수 있어요" required></label><label>닉네임<input name="nick" maxlength="12" required placeholder="커뮤니티에서도 쓰여요"></label><label>비밀번호<input name="password1" type="password" minlength="8" autocomplete="new-password" required placeholder="8자 이상"></label><label>비밀번호 확인<input name="password2" type="password" minlength="8" autocomplete="new-password" required></label></div>${FLD(P())}<button class="btn wide">가입하고 시작하기</button><p class="sm">가입하면 <a class="lk" href="/etc/terms/" target="_blank">이용약관</a>과 <a class="lk" href="/etc/privacy/" target="_blank">개인정보처리방침</a>에 동의하는 것으로 봐요.</p></form></div>`;
-  bindF();
-  $('jf').onsubmit = async e => {
+  if (v !== mem.me) {
+    if (!(await post(url.save + 'save/', { nick: v }))) return false;
+    mem.me = v;
+    mem.at = null;
+  }
+  const old = U().prof;
+  U().prof = { ...U().prof, ...p };
+  if (!(await saveNow())) {
+    U().prof = old;
+    return false;
+  }
+  reset();
+  return true;
+}
+const SAVEOK = '저장했어요. 모든 화면에 적용돼요';
+function bindQ() {
+  const q = $('mqf');
+  bindF(q);
+  q.onsubmit = async e => {
     e.preventDefault();
-    const f = new FormData(e.target),
-      p = readF(e.target),
-      b = e.submitter || e.target.querySelector('button');
-    if (!p) return;
-    if (f.get('password1') !== f.get('password2')) return toast('비밀번호 두 개가 서로 달라요');
+    const b = q.querySelector('button.wide');
     b.disabled = true;
-    const o = await post(url.save + 'join/', {
-      username: f.get('username').trim(),
-      nick: f.get('nick').trim(),
-      password1: f.get('password1'),
-      password2: f.get('password2'),
-      prof: p,
-    });
+    const ok = await saveF(q);
     b.disabled = false;
-    if (!o) return;
-    const n = new URLSearchParams(location.search).get('next') || '';
-    location.href = /^\/(?![\/\\])/.test(n) ? n : url.index;
+    if (!ok) return;
+    if (route === 'my') keep(go);
+    toast(SAVEOK);
   };
 }
 function reset() {
@@ -120,31 +158,14 @@ $('sheet').addEventListener('close', () => {
 });
 function profS() {
   if (!need('가입하면 내 조건을 저장할 수 있어요')) return;
-  sheet(
-    '내 조건',
-    `<form id="pf" class="fm1"><label>닉네임<input name="nick" maxlength="12" required value="${esc(mem.me)}"></label>${FLD(P())}<button class="btn wide">저장</button></form>`,
-  );
-  bindF();
+  sheet('내 조건', `<form id="pf" class="fm1">${FLD(P())}<button class="btn wide">저장</button></form>`);
+  bindF($('pf'));
   $('pf').onsubmit = async e => {
     e.preventDefault();
-    const v = new FormData(e.target).get('nick').trim(),
-      p = readF(e.target);
-    if (!p || !v) return;
-    if (v !== mem.me) {
-      if (!(await post(url.save + 'save/', { nick: v }))) return;
-      mem.me = v;
-      mem.at = null;
-    }
-    const old = U().prof;
-    U().prof = { ...U().prof, ...p };
-    if (!(await saveNow())) {
-      U().prof = old;
-      return;
-    }
-    reset();
+    if (!(await saveF(e.target))) return;
     closeS();
     if (/mypage\/./.test(here())) swap(url.my);
     go();
-    toast('저장했어요. 모든 화면에 적용돼요');
+    toast(SAVEOK);
   };
 }

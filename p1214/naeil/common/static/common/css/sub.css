@@ -246,6 +246,99 @@
   text-decoration: underline;
 }
 
+/* 소셜 로그인 (회원가입 · 로그인) */
+.ui .so-list {
+  display: grid;
+  gap: 10px;
+}
+.ui .so {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 48px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.ui .so svg {
+  position: absolute;
+  left: 18px;
+}
+.ui .so:hover {
+  filter: brightness(0.96);
+}
+.ui .so:focus-visible {
+  outline: 2px solid #123d2a;
+  outline-offset: 2px;
+}
+.ui .so.kakao {
+  background: #fee500;
+  color: #191919;
+}
+.ui .so.naver {
+  background: #03c75a;
+  color: #fff;
+}
+.ui .so.google {
+  background: #fff;
+  border-color: #b9c6be;
+  color: #1f1f1f;
+}
+.ui .so-msg {
+  background: #fff6d6;
+  border-left: 4px solid #ffc91f;
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.ui .jn .fr2 {
+  align-items: start;
+}
+.ui .jn .btn.wide {
+  width: 88%;
+  margin-inline: auto;
+}
+.ui .so-sec .so-list {
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+}
+.ui .so-sec {
+  padding-top: 20px;
+  border-top: 1px solid #e2e8e4;
+  text-align: center;
+}
+.ui .jn .sm {
+  text-align: center;
+}
+.ui .so-sec h2 {
+  font-size: 17px;
+}
+.ui .so-sec > p:not(.so-msg) {
+  margin: 4px 0 14px;
+  font-size: 14px;
+  color: #5c6660;
+}
+.ui .so-id {
+  margin-top: 20px;
+  border-top: 1px solid #e2e8e4;
+}
+.ui .so-id summary {
+  padding: 16px 0 4px;
+  text-align: center;
+  font-weight: 700;
+  color: #444b47;
+  cursor: pointer;
+}
+.ui .so-id form {
+  margin-top: 14px;
+}
+.ui .so-id .btn {
+  width: 100%;
+}
+
 /* 약관 · 데이터출처 */
 .ui .doc h3 {
   font-size: 18px;

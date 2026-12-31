@@ -1,6 +1,7 @@
 # =====================================================================
 # member/models.py : 회원 DB 테이블 (아이디 · 비밀번호는 Django 기본 auth_user)
 #   Profile    회원 조건 (다니는 곳 · 예산 · 집 형태 · 최소 계약 기간 ...) + 한 달 비용 기준. 회원 한 명에 한 줄
+#   SocialAccount 카카오 · 네이버 · 구글 중 무엇으로 가입했는지
 #   Like       찜한 집
 #   BudgetPlan 저장한 예산안 (한 달 영수증)
 #   Consult    중개사 상담 신청
@@ -55,12 +56,17 @@ class Profile(models.Model):
         row = cls.objects.filter(user=user).first()
         if row:
             return row
-        base, n = user.username[:12], 1
+        return cls.objects.create(user=user, nickname=cls.free_nick(user.username))
+
+    @classmethod
+    def free_nick(cls, want):
+        """아직 아무도 안 쓰는 닉네임. 겹치면 뒤에 숫자를 붙임"""
+        base, n = (want or '').strip()[:12].strip() or '새이웃', 1
         name = base
         while cls.objects.filter(nickname=name).exists():
             n += 1
             name = f'{base[:12 - len(str(n))]}{n}'
-        return cls.objects.create(user=user, nickname=name)
+        return name
 
     def as_js(self):
         """화면(common/static/common/js/core.js 의 U())이 쓰는 모양"""
@@ -81,6 +87,21 @@ class Profile(models.Model):
         if self.option_rule:
             out['std'] = self.option_rule
         return out
+
+
+class SocialAccount(models.Model):
+    SITE = [('kakao', '카카오'), ('naver', '네이버'), ('google', '구글')]
+    user = models.ForeignKey(USER, on_delete=models.CASCADE, verbose_name='회원')
+    provider = models.CharField('가입한 곳', max_length=10, choices=SITE)
+    uid = models.CharField('그곳의 회원 번호', max_length=255)
+    created_at = models.DateTimeField('가입한 날', auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['provider', 'uid'], name='social_once')]
+        verbose_name = verbose_name_plural = '소셜 로그인'
+
+    def __str__(self):
+        return f'{self.get_provider_display()} · {self.user}'
 
 
 class Like(models.Model):

@@ -139,3 +139,6 @@ LOGOUT_REDIRECT_URL = 'home:index'  # 로그아웃 후 이동
 # ---------------------------------------------------------------------
 KAKAO_MAP_KEY = os.getenv('KAKAO_MAP_KEY', '')      # 카카오맵 JavaScript 키. 비어 있으면 직접 그린 지도를 씀 (common/static/common/js/map.js)
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')    # '무엇이든 물어보세요' 에 AI 를 연결할 때 쓸 자리 (아직 쓰지 않음)
+
+# 소셜 로그인 키 : 비워 두면 그 버튼은 '준비 중' 이라고 나옴 (발급 방법은 README.md)
+SOCIAL_KEYS = {k: {'id': os.getenv(f'{k.upper()}_LOGIN_ID', '').strip(), 'secret': os.getenv(f'{k.upper()}_LOGIN_SECRET', '').strip()} for k in ('kakao', 'naver', 'google')}

@@ -97,13 +97,13 @@ function trail() {
         ? t.push(['글', url.post(z[1])], ['글 고치기', here()])
         : t.push(['동네이야기', url.story('all', myDong())], ['글쓰기', here()]);
     },
+    join: () => t.push(['회원가입', url.join]),
     my: () => {
       t.push(['마이페이지', url.my]);
       const n = { info: '내 조건', std: '한 달 비용 기준' }[z[1]];
       if (n) t.push([n, here()]);
     },
-    join: () => t.push(['회원가입', url.join]),
-  })[route]?.();
+  })[here() === url.join ? 'join' : route]?.();
   return t;
 }
 function goBack() {

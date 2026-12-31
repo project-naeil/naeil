@@ -308,3 +308,25 @@
 .ui .my2 > .hd:before {
   background-image: url('../common/img/emoji/heart.webp');
 }
+
+/* 조건 질문 (회원가입 화면에서 옮겨 옴) */
+.ui .mqf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.ui .mq {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px 32px;
+}
+.ui .mqh p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #5c6660;
+}
+@media (max-width: 760px) {
+  .ui .mq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

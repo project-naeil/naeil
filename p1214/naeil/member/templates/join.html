@@ -1,5 +1,35 @@
 {% extends 'base.html' %}
-{# member/templates/join.html : 화면은 static/member/profile.js 의 join() 가 그림. 틀은 common/templates/base.html #}
+{% load static %}
+{% comment %}
+=====================================================================
+ member/templates/join.html : 👤 회원 > 회원가입
+---------------------------------------------------------------------
+  주소 : /member/join/        함수 : member/views.py 의 join()
+  아이디 가입 : 아래 form → join() 이 저장 / 소셜 가입 : 버튼 → member/social.py
+  조건 질문은 마이페이지에 있음 (static/member/profile.js 의 FCARDS)
+=====================================================================
+{% endcomment %}
 {% block title %}회원가입 | 내일의 집{% endblock %}
-{% block page_name %}join{% endblock %}
-{% block main %}<div class="pg"><p class="wait">회원가입 화면을 준비하고 있어요</p></div><noscript><p class="wait">자바스크립트를 켜야 볼 수 있어요.</p></noscript>{% endblock %}
+{% block page_name %}page{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'common/css/sub.css' %}" />{% endblock %}
+{% block main %}
+<div class="pg jn">
+  <div class="hd"><div><h1><em>가입하면</em> 바로 골라드려요</h1><p>조건은 마이페이지에서 언제든 바꿀 수 있어요.</p></div></div>
+  <form method="post" id="jf" class="fm1 cd">
+    {% csrf_token %}
+    <div class="fr2">
+      <label>아이디<input name="username" value="{{ form.username.value|default_if_none:'' }}" maxlength="150" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9@.+\-_]+" title="영어, 숫자, @ . + - _ 만 쓸 수 있어요" required>{{ form.username.errors }}</label>
+      <label>닉네임<input name="nick" value="{{ form.nick.value|default_if_none:'' }}" maxlength="12" required placeholder="커뮤니티에서도 쓰여요">{{ form.nick.errors }}</label>
+      <label>비밀번호<input name="password1" type="password" minlength="8" autocomplete="new-password" required placeholder="8자 이상, 숫자만은 안 돼요">{{ form.password1.errors }}</label>
+      <label>비밀번호 확인<input name="password2" type="password" minlength="8" autocomplete="new-password" required>{{ form.password2.errors }}</label>
+    </div>
+    <button class="btn wide">가입하고 시작하기</button>
+    <section class="so-sec" aria-labelledby="so-t">
+      <h2 id="so-t">쓰던 계정으로 가입하기</h2>
+      <p>아이디와 비밀번호를 적지 않아도 돼요.</p>
+      {% include 'social_buttons.html' with act='가입하기' %}
+    </section>
+    <p class="sm">가입하면 <a class="lk" href="{% url 'etc:terms' %}" target="_blank">이용약관</a>과 <a class="lk" href="{% url 'etc:privacy' %}" target="_blank">개인정보처리방침</a>에 동의하는 것으로 봐요.</p>
+  </form>
+</div>
+{% endblock %}

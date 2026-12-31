@@ -1,7 +1,7 @@
 # =====================================================================
 # member/views.py : 👤 회원 (회원가입 · 로그인 · 마이페이지)
 #   화면은 static/member/ 의 js 가 그리고, 저장은 아래 api_ 함수가 DB 에 함
-#   api_join()  회원가입                    POST /member/api/join/
+#   join()      회원가입 (아이디). 카카오 · 네이버 · 구글 가입은 social.py
 #   api_save()  조건 · 찜 · 예산안 저장      POST /member/api/save/
 #   api_consult() 상담 신청 · 지우기         POST /member/api/consult/
 # =====================================================================
@@ -12,18 +12,19 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from .forms import JoinForm, ProfileForm, clean_nick
 from .models import BudgetPlan, Consult, Like, Profile
 
 
-def api(login_need=True):
+def api():
     """JSON 을 받는 함수에 붙임 : 로그인 확인 · JSON 읽기 · 잘못된 값이면 400"""
     def deco(fn):
         @require_POST
         @wraps(fn)
         def run(request):
-            if login_need and not request.user.is_authenticated:
+            if not request.user.is_authenticated:
                 return JsonResponse({'error': '로그인이 필요해요'}, status=401)
             try:
                 d = json.loads(request.body)
@@ -52,28 +53,23 @@ def first_error(form):
 
 
 def join(request):
-    return redirect('home:index') if request.user.is_authenticated else render(request, 'join.html')
+    if request.user.is_authenticated:
+        return redirect('home:index')
+    form = JoinForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        with transaction.atomic():
+            user = form.save()
+            Profile.objects.create(user=user, nickname=form.cleaned_data['nick'])
+        login(request, user)
+        to = request.GET.get('next', '')
+        ok = url_has_allowed_host_and_scheme(to, {request.get_host()}, require_https=request.is_secure())
+        return redirect(to if ok else 'member:mypage')      # 마이페이지에서 조건을 고름
+    return render(request, 'join.html', {'form': form})
 
 
 def mypage(request):
     """마이페이지 (로그인 전이면 화면에서 가입 안내를 보여 줌)"""
     return render(request, 'mypage.html')
-
-
-@api(login_need=False)
-def api_join(request, d):
-    if request.user.is_authenticated:
-        raise ValidationError('이미 로그인했어요')
-    form = JoinForm({'username': d.get('username'), 'password1': d.get('password1'), 'password2': d.get('password2'), 'nick': d.get('nick')})
-    if not form.is_valid():
-        raise first_error(form)
-    user = form.save()
-    row = Profile(user=user, nickname=form.cleaned_data['nick'])
-    prof = ProfileForm.from_js(d.get('prof'), row)
-    if not prof.is_valid():
-        raise first_error(prof)
-    prof.save()
-    login(request, user)
 
 
 @api()

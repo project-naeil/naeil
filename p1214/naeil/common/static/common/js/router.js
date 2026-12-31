@@ -69,8 +69,7 @@ function parse(path) {
   if (a === 'community')
     return ['story', Object.keys(TABU).find(k => TABU[k] === b) || 'all', ...(c.length > 2 ? [dongI(...c)] : [])];
   if (a === 'member' && b === 'mypage') return ['my', ...(c[0] === 'cost' ? ['std'] : c[0] ? [c[0]] : [])];
-  if (a === 'member' && b === 'join') return ['join'];
-  return ['page']; // 고객센터 · 로그인 · 약관 : 장고가 그대로 보여 주는 페이지
+  return ['page']; // 고객센터 · 회원가입 · 로그인 · 약관 : 장고가 그대로 보여 주는 페이지
 }
 
 /* ---------- 화면 그리기 ---------- */
@@ -94,7 +93,6 @@ const R = () => ({
   story,
   post: postV,
   write: writeV,
-  join,
 });
 const TITLE = {
   listing: '맞춤매물',
@@ -108,7 +106,6 @@ const TITLE = {
   post: '커뮤니티',
   write: '글쓰기',
   my: '마이페이지',
-  join: '회원가입',
 };
 let SHOWN = null,
   TURN = 0; // SHOWN : 장고가 만든 화면 중 지금 보이는 주소
@@ -130,6 +127,10 @@ async function go() {
   MAP = null;
   route = r;
   if (r === 'page') {
+    if (path === url.join) {
+      bkBar();
+      $('bk').hidden = false;
+    }
     head();
     evB();
     return;

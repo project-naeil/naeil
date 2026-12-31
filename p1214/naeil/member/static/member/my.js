@@ -1,5 +1,5 @@
 /* =====================================================================
-   my.js : 마이페이지 (가장 잘 맞는 집이 맨 위 → 찜한 집 → 내 조건 · 비용 기준 · 상담 · 예산안)
+   my.js : 마이페이지 (가장 잘 맞는 집이 맨 위 → 찜한 집 → 내 조건 · 비용 기준 · 상담 · 예산안 → 조건 질문)
    ===================================================================== */
 const MY = { all: false };
 // 잘 맞는 점수 : 생활 점수(이동 · 비용 · 안전 · 편의) 절반 + 내 기준을 채운 비율 절반
@@ -77,7 +77,8 @@ function my(a) {
   <section class="cd mc0"><div class="mch"><h2>내 조건</h2><button class="btn ghost" data-prof>수정</button></div><ul class="mcl">${tl('다니는 곳', p.pt ? `${esc(p.pt.n)}, ${p.maxT}분 안` : '없음', 'town')}${tl('예산', `보증금 ${big(p.dep)}, 월 ${p.cap}만`, 'bill')}${tl('집 형태', p.form || '상관없음', 'home')}${tl('최소 계약 기간', mincT(p.minC || 0), 'cal')}</ul></section>
   <section class="cd mc0"><div class="mch"><h2>한 달 비용 기준</h2><button class="btn ghost" data-std>수정</button></div><ul class="mcl">${tl('관리비와 공과금', `월 ${u.fee + u.util}만`, 'bill')}${tl('대출', u.loan ? `${big(u.loan)}만, 연 ${u.rate}%` : '없음', 'won')}${tl('필요한 옵션', `${u.std.need.length}개`, 'doc')}${tl('살 기간', `${u.std.term / 12}년`, 'cal')}</ul></section>
   ${u.ct && u.ct.length ? `<section class="cd mc0"><div class="mch"><h2>상담 신청</h2></div><ul class="ml">${u.ct.map((c, i) => `<li><span><b>${esc(c.b)}</b><small>${esc(c.d)}, ${esc(c.w)}, ${esc(c.t)}</small></span><button class="ib" data-ctx="${c.id}" aria-label="신청 지우기">${ic('x', 16)}</button></li>`).join('')}</ul></section>` : ''}
-  ${u.plans.length ? `<section class="cd mc0"><div class="mch"><h2>저장한 예산안</h2></div><ul class="ml">${u.plans.map((q, i) => `<li><button data-pload="${i}"><b>${esc(planT(q))}</b></button><button class="ib" data-pdel="${i}" aria-label="예산안 지우기">${ic('x', 16)}</button></li>`).join('')}</ul></section>` : ''}<button class="lk lo0" data-logout>로그아웃</button></div>`;
+  ${u.plans.length ? `<section class="cd mc0"><div class="mch"><h2>저장한 예산안</h2></div><ul class="ml">${u.plans.map((q, i) => `<li><button data-pload="${i}"><b>${esc(planT(q))}</b></button><button class="ib" data-pdel="${i}" aria-label="예산안 지우기">${ic('x', 16)}</button></li>`).join('')}</ul></section>` : ''}${FCARDS(p)}<button class="lk lo0" data-logout>로그아웃</button></div>`;
+  bindQ();
   if (a === 'info') profS();
   if (a === 'std') stdS();
 }
