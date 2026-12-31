@@ -1,6 +1,0 @@
-{% extends 'guide_base.html' %}
-{# 청년 지원 : 글은 menu4_guide/views.py 에 있음 #}
-{% block guide %}
-<div class="sgn yo">{% for icon, a, who, what, where in rows %}<section><i class="em e-{{ icon }}" aria-hidden="true"></i><div><h3>{{ a }}</h3><p>{{ what }}</p><dl><div><dt>대상</dt><dd>{{ who }}</dd></div><div><dt>신청</dt><dd>{{ where }}</dd></div></dl></div></section>{% endfor %}</div>
-<p class="src">금액과 신청 기간은 해마다 바뀌어요. 신청 전에 공식 사이트를 확인하세요. <a class="lk" href="{% url 'listing:apply' %}">접수 중인 청약주택 보기</a></p>
-{% endblock %}

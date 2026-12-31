@@ -1,8 +1,0 @@
-{% extends 'guide_base.html' %}
-{# 집 구하는 순서 : 글은 menu4_guide/views.py 에 있음 #}
-{% block guide %}
-{% for r in rows %}
-<section class="gs"><div class="gsl"><small><i class="em e-{{ r.icon }}" aria-hidden="true"></i>{{ forloop.counter }}단계</small><h2>{{ r.title }}</h2><p>{{ r.sub }}</p><span class="gph im-{{ r.photo }}"></span></div>
-  <dl>{% for q, a in r.items %}<div><dt>{{ q }}</dt><dd>{{ a }}</dd></div>{% endfor %}</dl></section>
-{% endfor %}
-{% endblock %}
