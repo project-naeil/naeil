@@ -27,6 +27,9 @@ const url = {
   test: '/event/test/',
   result: '/event/test/result/',
   story: (tab, d) => `/community/${TABU[tab]}/` + (d ? enc(d.sido, d.gu, d.dong) : ''),
+  post: key => `/community/post/${key}/`,
+  write: '/community/write/',
+  edit: key => `/community/edit/${key}/`,
   talk: '/community/api/',
   my: '/member/mypage/',
   join: '/member/join/',
@@ -61,6 +64,8 @@ function parse(path) {
   if (a === 'town') return ['town'];
   if (a === 'event') return c[0] ? ['quiz', 'result'] : ['quiz'];
   if (a === 'guide' && GUIDE.includes(b)) return ['guide', GUIDE.indexOf(b)];
+  if (a === 'community' && b === 'post') return ['post', c[0]];
+  if (a === 'community' && (b === 'write' || b === 'edit')) return ['write', ...(c[0] ? [c[0]] : [])];
   if (a === 'community')
     return ['story', Object.keys(TABU).find(k => TABU[k] === b) || 'all', ...(c.length > 2 ? [dongI(...c)] : [])];
   if (a === 'member' && b === 'mypage') return ['my', ...(c[0] === 'cost' ? ['std'] : c[0] ? [c[0]] : [])];
@@ -87,6 +92,8 @@ const R = () => ({
   town,
   apply: applyV,
   story,
+  post: postV,
+  write: writeV,
   join,
 });
 const TITLE = {
@@ -98,6 +105,8 @@ const TITLE = {
   town: '동네궁합',
   guide: '자취 가이드',
   story: '커뮤니티',
+  post: '커뮤니티',
+  write: '글쓰기',
   my: '마이페이지',
   join: '회원가입',
 };

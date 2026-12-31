@@ -58,9 +58,17 @@ menu2_bill/
 | 자취 가이드 글 | `menu4_guide/views.py` |
 | 오른쪽 이벤트 카드 (기간 · 글자) | `common/static/common/js/dock.js` 의 `EVENT` |
 | '무엇이든 물어보세요' 답 (AI 연결 자리) | `common/static/common/js/dock.js` 의 `askA` |
+| 커뮤니티 광고 자리 | `menu5_community/static/menu5_community/story.js` 의 `AD0` |
 | 커뮤니티 예시 글 · 모임 · 가게 | `menu5_community/static/menu5_community/story.js` 의 `SEED` `MEET` `SHOP` `BUY` |
 | 매물 상세의 등기 · 옵션 예시 | `menu1_listing/static/menu1_listing/detail.js` 의 `DEX` `offers` |
 | DB 테이블 | `member/models.py` `menu5_community/models.py` `board/models.py` (고친 뒤 `makemigrations` → `migrate`) |
+
+## 카카오맵 켜기
+
+1. [카카오 개발자 사이트](https://developers.kakao.com)에서 앱을 만들고 **카카오맵 사용 설정을 ON** 으로 바꿔요.
+2. 플랫폼 키의 **JavaScript 키** 에서 JavaScript SDK 도메인에 `http://127.0.0.1:8000` 과 `http://localhost:8000` 을 등록해요.
+3. `.env.example` 을 복사해 `.env` 로 이름을 바꾸고 `KAKAO_MAP_KEY=` 뒤에 JavaScript 키를 넣어요 (REST API 키가 아니에요).
+4. 서버를 껐다 켜면 지도 바탕이 카카오맵으로 바뀌어요. 키가 없거나 틀리면 지금의 직접 그린 지도가 나와요.
 
 ## 데이터 바꾸기
 

@@ -331,7 +331,7 @@
 
 .hb .stats-sec {
   color: #fff;
-  padding: 120px 0;
+  padding: 64px 0;
   border-radius: 0;
 }
 .hb .stats-sec h2 {
@@ -341,13 +341,13 @@
   letter-spacing: -0.04em;
 }
 .hb .stats {
-  margin-top: 70px;
+  margin-top: 34px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   border-top: 1px solid rgba(255, 255, 255, 0.35);
 }
 .hb .stat {
-  padding: 36px 24px 0 0;
+  padding: 26px 24px 0 0;
 }
 .hb .stat strong {
   display: block;
@@ -625,14 +625,6 @@
 .hb .mb h1 span {
   color: #12805a;
 }
-.hb .hart {
-  position: absolute;
-  left: calc(50% - 50px);
-  top: 28px;
-  width: clamp(520px, 42vw, 680px);
-  aspect-ratio: 680/585;
-  background: url('../common/img/banner_town.webp') center/contain no-repeat;
-}
 .hb .mb-search {
   border: 2px solid #12704e;
   box-shadow: 0 12px 30px #123d2a26;
@@ -817,10 +809,6 @@
     font-size: 36px;
     left: 36px;
   }
-  .hb .hart {
-    width: 480px;
-    left: calc(50% - 30px);
-  }
 }
 @media (max-width: 860px) {
   .hb .mb-photo {
@@ -835,12 +823,6 @@
     font-size: 36px;
     left: 24px;
     padding: 0;
-  }
-  .hb .hart {
-    left: 50%;
-    top: 122px;
-    width: min(400px, 100%);
-    transform: translateX(-50%);
   }
   .hb .mb-search {
     height: auto;
@@ -865,10 +847,6 @@
   }
 }
 @media (min-width: 1101px) and (max-width: 1700px) {
-  .hb .hart {
-    left: calc(50% - 200px);
-    width: clamp(500px, 40vw, 640px);
-  }
 }
 .hb .em {
   display: inline-block;
@@ -1003,4 +981,82 @@
 }
 .hb .ex-card:nth-child(3)::before {
   background-image: url('../common/img/emoji/heart.webp');
+}
+
+/* ---------- 배너 그림 (home_banner.html) ---------- */
+.hb .scn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hb .scn text {
+  font-family: inherit;
+}
+.hb .scn .l {
+  font-size: 15px;
+  font-weight: 600;
+}
+.hb .scn .n {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.hb .scn .u {
+  font-size: 15px;
+  font-weight: 700;
+}
+.hb .trn {
+  animation: trn 9s ease-in-out infinite alternate;
+}
+@keyframes trn {
+  from {
+    transform: translateX(-26px);
+  }
+  to {
+    transform: translateX(26px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb .trn {
+    animation: none;
+  }
+}
+@media (max-width: 860px) {
+  .hb .mb-photo::before {
+    display: none;
+  }
+  .hb .mb h1 {
+    top: 17%;
+    left: 0;
+    padding: 0 20px;
+  }
+}
+/* 서비스 소개의 화면 그림 */
+.hb .svc-visual {
+  border: 1px solid #dfe8e2;
+}
+.hb .svc-photo {
+  object-position: left top;
+}
+@media (max-width: 860px) {
+  .hb .stats-sec {
+    padding: 44px 0;
+  }
+  .hb .stats {
+    margin-top: 22px;
+  }
+}
+/* 휴대폰 배너 : 제목과 겹치지 않게 점수 두 개만 보이고 그림을 왼쪽으로 옮김 */
+@media (max-width: 860px) {
+  .hb .scn {
+    left: -374px;
+    width: calc(100% + 374px);
+  }
+  .hb .pcs {
+    display: none;
+  }
+  .hb .mb h1 {
+    top: 24px;
+  }
 }

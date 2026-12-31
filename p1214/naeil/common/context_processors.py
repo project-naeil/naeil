@@ -2,8 +2,10 @@
 # common/context_processors.py : 모든 html 에 자동으로 넘겨주는 값
 #   {{ MENU }}  메뉴 목록 → base.html 의 헤더와 오른쪽 전체 메뉴
 #   {{ ME }}    로그인한 회원의 닉네임 · 조건 · 찜 → 화면의 자바스크립트가 씀 (로그인 전이면 None)
+#   {{ KAKAO_MAP_KEY }}  카카오맵 JavaScript 키 (.env → settings.py)
 #  ★ 메뉴 이름을 바꾸거나 추가할 때는 아래 MENU 만 고치면 됨
 # =====================================================================
+from django.conf import settings
 from django.urls import reverse
 
 # key : 폴더의 주소 앞부분 (/listing/ 이면 listing).  main=True 만 헤더 가운데에 보임
@@ -25,4 +27,4 @@ def site(request):
     if request.user.is_authenticated:
         from member.models import Profile
         me = Profile.of(request.user).as_js()
-    return {'MENU': menu, 'CUR': next((c for c in menu if c['active']), None), 'ME': me}
+    return {'MENU': menu, 'CUR': next((c for c in menu if c['active']), None), 'ME': me, 'KAKAO_MAP_KEY': settings.KAKAO_MAP_KEY}

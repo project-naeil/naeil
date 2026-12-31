@@ -6,6 +6,7 @@
 # =====================================================================
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 USER = settings.AUTH_USER_MODEL
 
@@ -40,7 +41,7 @@ class Post(Town):
         return self.title
 
     def as_js(self):
-        return {'id': f'p-{self.pk}', 'g': self.tag, 'w': self.writer, 't': self.title, 'b': self.body}
+        return {'id': f'p-{self.pk}', 'g': self.tag, 'w': self.writer, 't': self.title, 'b': self.body, 'at': timezone.localtime(self.created_at).date().isoformat()}
 
 
 class Comment(models.Model):

@@ -40,8 +40,10 @@ function home() {
         Object.assign(LF0, {
           tab: 0,
           dong: null,
-          good: '',
-          form: f.get('type'),
+          si: s || '',
+          ty: TY.includes(f.get('type')) ? f.get('type') : '',
+          gz: GZ.includes(f.get('type')) ? f.get('type') : '',
+          age: '',
           max: KIND === '월세' ? f.get('max') : '',
           mine: false,
           sel: null,

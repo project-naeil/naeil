@@ -75,10 +75,10 @@ const USER = { ...NEWU(), ...ACC },
   U = () => USER,
   P = () => ({ ...DEF, ...U().prof }),
   place = () => P().pt;
-const need = why => {
+const need = (why, next) => {
   if (ME()) return true;
   toast(why || '가입하면 쓸 수 있어요');
-  move(url.join + '?next=' + encodeURIComponent(here()));
+  move(url.join + '?next=' + encodeURIComponent(next || here()));
   return false;
 };
 let KIND = '월세';
@@ -148,7 +148,8 @@ const ready = () =>
     throw e;
   }));
 async function load() {
-  const res = await fetch(url.data);
+  const kk = kakaoLoad(), // map.js : 카카오맵 키가 있으면 같이 부름
+    res = await fetch(url.data);
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || '자료를 받지 못했어요');
   const buf = new Uint8Array(await res.arrayBuffer());
   B = JSON.parse(
@@ -220,6 +221,7 @@ async function load() {
   B.bk = null;
   metro();
   B.deals = null;
+  await kk;
 }
 const has = (h, k = KIND) => (k === '월세' ? h.wn : k === '전세' ? h.jn : h.sn),
   kindOf = h => (has(h) ? KIND : h.wn ? '월세' : h.jn ? '전세' : '매매');
@@ -478,7 +480,7 @@ function market(h) {
       t:
         Math.abs(r) < 0.05
           ? '주변 시세와 비슷해요'
-          : `주변보다 ${big(Math.max(1, Math.round(Math.abs(g))))}만 원 ${g < 0 ? '싸요' : '비싸요'}`,
+          : `주변보다 ${big(Math.max(1, Math.round(Math.abs(g))))}만 원 ${g < 0 ? '저렴해요' : '비싸요'}`,
       c: Math.abs(r) < 0.05 ? 'same' : g < 0 ? 'low' : 'high',
       odd: r < -0.45,
     };
@@ -604,6 +606,7 @@ const likes = () =>
 const PATH = {
   heart: 'M20.8 4.9a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z',
   x: 'm6 6 12 12M6 18 18 6',
+  warn: 'M12 3.500 2.500 20h19ZM12 9.500v5M12 17.300h.01',
   down: 'm6 9 6 6 6-6',
   find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 5 5',
   plus: 'M12 5v14M5 12h14',

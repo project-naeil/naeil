@@ -2662,7 +2662,7 @@ body {
 .ui .bd li {
   border-bottom: 1px solid var(--line);
 }
-.ui .bd button {
+.ui .bd li > a {
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr) auto;
   gap: 18px;
@@ -2671,7 +2671,7 @@ body {
   padding: 19px 4px;
   text-align: left;
 }
-.ui .bd button:hover b {
+.ui .bd li > a:hover b {
   color: var(--ac);
 }
 .ui .bd i {
@@ -2936,7 +2936,7 @@ body {
     font-size: 16px;
     flex-direction: row;
   }
-  .ui .bd button {
+  .ui .bd li > a {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 3px 14px;
     padding: 15px 0;
@@ -3159,24 +3159,20 @@ body {
 }
 .ui input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 28px;
-  height: 28px;
-  margin-top: -11px;
-  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 50%;
   border: 0;
   box-shadow: 0 2px 6px #123d2a55;
-  background: var(--g)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd75e' d='m12 3 2.700 5.800 6.300.700-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.700Z'/%3E%3C/svg%3E")
-    center/18px no-repeat;
+  background: var(--g);
 }
 .ui input[type='range']::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   border: 0;
-  background: var(--g)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd75e' d='m12 3 2.700 5.800 6.300.700-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.700Z'/%3E%3C/svg%3E")
-    center/18px no-repeat;
+  background: var(--g);
 }
 .ui .bill > .hd,
 .ui .town > .hd,
@@ -3282,7 +3278,7 @@ body {
   background: #dfe9e3;
 }
 .ui .tr i {
-  background: linear-gradient(90deg, #12704e calc(100% - 16px), #ffc91f 0);
+  background: var(--g);
 }
 .ui .mk.cl {
   background: var(--g);
@@ -3645,4 +3641,90 @@ body[data-p='home'] #app {
   padding: 80px 0;
   text-align: center;
   color: var(--gray);
+}
+
+/* ---------- 지도 버튼 · 오른쪽 아래 버튼은 부드러운 모서리 ---------- */
+.ui .mk,
+.ui .mk.pin,
+.ui .mk.cl,
+.ui .mk.ap {
+  border-radius: 18px;
+}
+.ui .mk b {
+  border-radius: 12px;
+  padding: 1px 8px;
+}
+.ui .mk.nm,
+.ui .mk.nm.on {
+  border-radius: 50%;
+}
+.ui .dkb,
+.ui .askb {
+  border-radius: 10px;
+}
+/* ---------- 카카오맵 바탕 ---------- */
+.ui .mp .kk {
+  position: absolute;
+  inset: 0;
+}
+.ui .mp.kko canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.ui .mp.kko .mks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ui .mp.kko .mks .mk {
+  pointer-events: auto;
+}
+.ui .mp.kko .lg {
+  bottom: 38px;
+  z-index: 3;
+}
+/* 점수 색 설명 */
+.ui .lgd {
+  display: grid;
+  gap: 5px;
+  margin-top: 16px;
+  font-size: 13.5px;
+  color: var(--gray);
+}
+.ui .lgd li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ui .lgd i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ui .lgd .ok {
+  background: #12805a;
+}
+.ui .lgd .mid {
+  background: #f4b400;
+}
+.ui .lgd .no {
+  background: #d95f35;
+}
+.ui .lgd .gy {
+  background: #a9b3ad;
+}
+.ui .lgd .me {
+  background: #ffc91f;
+  box-shadow: 0 0 0 2px #123d2a;
+}
+.ui .lgd.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 8px 0 0;
 }

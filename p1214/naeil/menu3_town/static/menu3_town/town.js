@@ -155,7 +155,7 @@ function townRec() {
           .sort((q, r) => (q[0] === s) - (r[0] === s))
           .map(
             ([x, i]) =>
-              `<button class="mk nm${x === s ? ' on' : ''}" style="left:${m.X(x.d.lng).toFixed(0)}px;top:${m.Y(x.d.lat).toFixed(0)}px" data-td="${x.d.i}" aria-label="${i + 1}위 ${esc(x.d.dong)}">${i + 1}</button>`,
+              `<button class="mk nm${x === s ? ' on' : ''}" style="left:${m.at(x.d.lat, x.d.lng)[0].toFixed(0)}px;top:${m.at(x.d.lat, x.d.lng)[1].toFixed(0)}px" data-td="${x.d.i}" aria-label="${i + 1}위 ${esc(x.d.dong)}">${i + 1}</button>`,
           )
           .join(''),
     });

@@ -258,7 +258,7 @@
   }
 }
 .ui .qzh .tr i {
-  background: linear-gradient(90deg, #12704e calc(100% - 16px), #ffc91f 0);
+  background: var(--g);
 }
 .ui .qz h1 {
   color: var(--gd);

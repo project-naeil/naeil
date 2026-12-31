@@ -534,3 +534,156 @@
 .ui .sthd:before {
   background-image: url('../common/img/emoji/talk.webp');
 }
+
+/* ---------- 광고 자리 ---------- */
+.ui .adb {
+  position: relative;
+  margin-top: 30px;
+  min-height: 210px;
+  border: 1.5px dashed #a9c6b7;
+  border-radius: 4px;
+  background: var(--soft);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 34px 20px 20px;
+  text-align: center;
+}
+.ui .adb small {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gray);
+}
+.ui .adb b {
+  font-size: 18px;
+}
+.ui .adb span {
+  font-size: 14px;
+  color: var(--gray);
+  line-height: 1.5;
+}
+.ui .gg aside .adb .btn {
+  width: auto;
+  margin: 12px 0 0;
+  padding: 0 16px;
+  border: 1px solid var(--g);
+  display: inline-flex;
+}
+.ui .adb img {
+  max-width: 100%;
+}
+/* ---------- 글 보기 · 글쓰기 ---------- */
+.ui .pvw {
+  max-width: 860px;
+}
+.ui .pv0 header {
+  border-bottom: 2px solid var(--g);
+  padding-bottom: 20px;
+  position: relative;
+}
+.ui .ptg {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ys);
+  border-radius: 4px;
+  padding: 5px 12px 5px 8px;
+  font-weight: 750;
+  font-size: 14.5px;
+}
+.ui .ptg .em {
+  width: 24px;
+  height: 24px;
+}
+.ui .ptg.hot {
+  background: #fdeee6;
+  color: #b23b12;
+}
+.ui .pv0 h1 {
+  font-size: 30px;
+  line-height: 1.35;
+  margin: 12px 0 8px;
+}
+.ui .pv0 header p {
+  color: var(--gray);
+}
+.ui .pv0 header p i {
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  background: #c3cfc8;
+  margin: 0 10px;
+}
+.ui .pv0 header .act {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  margin: 0;
+}
+.ui .pv0 header .btn {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.ui .pvb {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  line-height: 1.85;
+  padding: 28px 2px;
+  min-height: 170px;
+}
+.ui .pvc {
+  margin-top: 34px;
+}
+.ui .pvc h2 em {
+  color: var(--ac);
+}
+.ui .pvc .cm {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.ui .pvc .cm li {
+  position: relative;
+  padding: 14px 60px 14px 0;
+}
+.ui .pvc .cm .lk {
+  position: absolute;
+  right: 0;
+  top: 14px;
+  font-size: 14px;
+}
+.ui .wh {
+  margin-bottom: 18px;
+}
+.ui .wh em {
+  color: var(--ac);
+}
+.ui #wf .act {
+  justify-content: flex-end;
+}
+.ui .mnb {
+  display: inline-flex;
+  gap: 10px;
+  margin-right: 12px;
+}
+.ui .mnb button {
+  color: var(--gray);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 36px;
+}
+@media (max-width: 760px) {
+  .ui .pv0 h1 {
+    font-size: 24px;
+  }
+  .ui .pv0 header .act {
+    position: static;
+    margin-top: 12px;
+  }
+}

@@ -12,7 +12,8 @@
 {% block main %}
 <section class="mb" aria-label="메인 배너">
   <div class="mb-photo">
-    <h1><span>처음 사는 동네도</span><br/>안심할 수 있게</h1><i class="hart" aria-hidden="true"></i>
+    {% include 'home_banner.html' %}
+    <h1><span>처음 사는 동네도</span><br/>안심할 수 있게</h1>
     <form class="mb-search" action="{% url 'listing:list' %}" method="get">
       <label><span class="blind">지역 선택</span><select name="sido"><option value="">지역 선택</option>{% for s in sidos %}<option>{{ s }}</option>{% endfor %}</select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
       <label><span class="blind">거래 유형</span><select name="kind"><option value="">거래 유형</option><option>월세</option><option>전세</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
@@ -32,7 +33,7 @@
     </div>
 
     <div class="svc" data-reveal>
-      <div class="svc-visual"><img class="svc-photo" src="{% static 'home/img/svc_listing.webp' %}" alt="" loading="lazy" width="666" height="372"></div>
+      <div class="svc-visual"><img class="svc-photo" src="{% static 'home/img/page_listing.webp' %}" alt="맞춤매물 화면 : 지도 위의 매물과 목록" loading="lazy" width="1000" height="800"></div>
       <div class="svc-txt">
         <span class="tag">맞춤매물</span>
         <h3>전국 지도에서 고르고<br/>한 달 비용까지 한눈에</h3>
@@ -43,7 +44,7 @@
     </div>
 
     <div class="svc rev" data-reveal>
-      <div class="svc-visual v2"><img class="svc-photo" src="{% static 'home/img/svc_bill.webp' %}" alt="" loading="lazy"></div>
+      <div class="svc-visual v2"><img class="svc-photo" src="{% static 'home/img/page_bill.webp' %}" alt="한 달 영수증 화면 : 집 사진과 월세, 관리비, 교통비를 더한 영수증" loading="lazy" width="1000" height="800"></div>
       <div class="svc-txt">
         <span class="tag">한 달 영수증</span>
         <h3>내 예산으로 살 수 있는<br/>동네 찾기</h3>
@@ -54,17 +55,7 @@
     </div>
 
     <div class="svc" data-reveal>
-      <div class="svc-visual v3">
-        <div class="mock-quiz">
-          <div class="mq-prog"><span>나의 생활 취향 1/3</span></div>
-          <div class="mq-bar"><i style="width:10%"></i></div>
-          <h4>집에 돌아오는 길,<br/>어떤 순간에 마음이 놓이나요?</h4>
-          <div class="mq-opt on">늦은 밤에도 골목이 환할 때 <span>✓</span></div>
-          <div class="mq-opt">집 가까이에 가게가 열려 있을 때</div>
-          <div class="mq-opt">역에서 금방 집에 도착할 때</div>
-        </div>
-        <div class="mq-res">취향 3개 · 조건 4개</div>
-      </div>
+      <div class="svc-visual v3"><img class="svc-photo" src="{% static 'home/img/page_town.webp' %}" alt="동네궁합 화면 : 나와 맞는 동네 다섯 곳" loading="lazy" width="1000" height="800"></div>
       <div class="svc-txt">
         <span class="tag">동네궁합</span>
         <h3>세 가지 일상을 떠올리면<br/>그 동네의 하루를 미리</h3>
@@ -82,7 +73,7 @@
     
     <div class="stats" data-reveal>
       <div class="stat"><strong><span class="count" data-to="3554">0</span><small>개 동</small></strong><p>지도에서 찾아볼 수 있는 전국 행정동</p></div>
-      <div class="stat"><strong><span class="count" data-to="1044908">0</span><small>건</small></strong><p>CCTV · 보안등 · 편의시설 위치 데이터</p></div>   
+      <div class="stat"><strong><span class="count" data-to="104">0</span><small>만 건</small></strong><p>CCTV · 보안등 · 편의시설 위치 데이터</p></div>   
       <div class="stat"><strong><span class="count" data-to="194">0</span><small>곳</small></strong><p>이름으로 찾을 수 있는 학교 · 회사</p></div>
       <div class="stat"><strong><span class="count" data-to="6">0</span><small>가지</small></strong><p>동네를 보는 기준 : 통근 · 편의 · 안전 · 여가 · 가성비 · 자연</p></div>
     </div>
@@ -110,9 +101,9 @@
         <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
       <a href="{% url 'member:mypage' %}" class="ex-card" data-reveal>
-        <span class="cat">찜 목록</span>
-        <h4>찜 · 비교함</h4>
-        <p>담아 둔 매물을 한 달 비용 · 등기 점수로 나란히 비교하고 기록으로 남겨요</p>
+        <span class="cat">내 정보</span>
+        <h4>마이페이지</h4>
+        <p>찜한 집을 한 달 비용으로 비교하고, 내 조건과 상담 내역을 한곳에서 봐요</p>
         <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
     </div>

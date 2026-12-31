@@ -13,6 +13,8 @@ const MKEY = {
   town: 'town',
   guide: 'guide',
   story: 'community',
+  post: 'community',
+  write: 'community',
   my: 'member',
 };
 function head() {
@@ -84,6 +86,16 @@ function trail() {
       t.push(['커뮤니티', url.story('all')]);
       const n = { out: '집 내놔요', meet: '모임', shop: '동네가게', buy: '같이 사기' }[z[1]];
       if (n) t.push([n, here()]);
+    },
+    post: () => {
+      const p = findP(z[1]);
+      t.push(['커뮤니티', url.story('all')], ['동네이야기', url.story('all', myDong())], [p ? p.g : '글', here()]);
+    },
+    write: () => {
+      t.push(['커뮤니티', url.story('all')]);
+      z[1]
+        ? t.push(['글', url.post(z[1])], ['글 고치기', here()])
+        : t.push(['동네이야기', url.story('all', myDong())], ['글쓰기', here()]);
     },
     my: () => {
       t.push(['마이페이지', url.my]);

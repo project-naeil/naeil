@@ -3,7 +3,7 @@
    SEED · MEET · SHOP · BUY 는 모양을 보여 주려고 넣은 예시. 회원이 올린 것은 DB 에서 읽어서 그 위에 보여 줌
    동네 숫자(집, 월세, 가게 수)는 실제 자료
    ===================================================================== */
-const CT = { d: null, tab: 'all', tag: '', stage: null };
+const CT = { d: null, tab: 'all', tag: '', stage: null, wt: '' }; // wt : 이번 주 질문에서 넘어온 제목
 const TAGS = ['동네후기', '질문', '자취팁', '긴급'],
   STG = { find: '집 구하는 중', move: '이사 앞둠', live: '살고 있어요' };
 const SEED = [
@@ -185,7 +185,7 @@ async function townTalk(d) {
     toast('동네 글을 불러오지 못했어요');
     return;
   }
-  if (route === 'story' && CT.d === d.i) keep(go);
+  if (['story', 'post', 'write'].includes(route) && CT.d === d.i) keep(go);
 }
 function story(tab, di) {
   CT.tab = ['out', 'meet', 'shop', 'buy'].includes(tab) ? tab : 'all';
@@ -226,14 +226,25 @@ function storyAll(d) {
       .filter(p => !CT.tag || p.g === CT.tag)
       .sort((a, b) => (b.g === '긴급') - (a.g === '긴급')),
     wk = Math.floor(Date.now() / 6048e5) % 4;
-  return `<div class="gg"><section><div class="tgx" role="group" aria-label="글 종류">${['', ...TAGS].map(t => `<button data-tag="${t}" aria-pressed="${t === CT.tag}">${t || '전체'}</button>`).join('')}</div><ul class="bd">${l.map(p => `<li><button data-post="${p.id}"><i class="${p.g === '긴급' ? 'hot' : ''}">${em(TGE[p.g] || 'talk')}${p.g}</i><span><b>${esc(p.t)}</b><small>${esc(p.b)}</small></span><em>답글 ${cms(p).length}<br>도움 ${upN(p)}</em></button></li>`).join('') || '<li class="none"><b>아직 글이 없어요</b></li>'}</ul></section>
+  return `<div class="gg"><section><div class="tgx" role="group" aria-label="글 종류">${['', ...TAGS].map(t => `<button data-tag="${t}" aria-pressed="${t === CT.tag}">${t || '전체'}</button>`).join('')}</div><ul class="bd">${l.map(p => `<li><a href="${url.post(p.id)}"><i class="${p.g === '긴급' ? 'hot' : ''}">${em(TGE[p.g] || 'talk')}${p.g}</i><span><b>${esc(p.t)}</b><small>${esc(p.b)}</small></span><em>답글 ${cms(p).length}<br>도움 ${upN(p)}</em></a></li>`).join('') || '<li class="none"><b>아직 글이 없어요</b></li>'}</ul></section>
   <aside><h2>${em('ask')}이번 주 질문</h2><p>${WQ[wk]}</p><button class="btn ghost" data-write="${esc(WQ[wk])}">답하기</button><h2>${em('hands')}곧 열리는 모임</h2>${MEET.slice(
     0,
     2,
   )
     .map(m => `<a href="${url.story('meet', d)}"><b>${esc(m.t)}</b><small>${esc(m.d)}, ${esc(m.p)}</small></a>`)
-    .join('')}</aside></div>`;
+    .join('')}${adBox()}</aside></div>`;
 }
+// 광고 자리 : 광고가 정해지면 AD0 에 { img: '그림 주소', url: '연결할 주소', t: '설명' } 을 넣음
+const AD0 = null,
+  adBox = () =>
+    AD0
+      ? `<a class="adb" href="${esc(AD0.url)}" target="_blank" rel="noopener sponsored"><small>광고</small><img src="${esc(AD0.img)}" alt="${esc(AD0.t)}"></a>`
+      : `<div class="adb"><small>광고</small><b>광고 자리</b><span>동네 가게나 이사 업체를 소개하는 곳이에요</span><a class="btn ghost" href="/board/support/">광고 문의</a></div>`;
+// 내가 올린 것에만 보이는 버튼
+const mineB = x =>
+  x.me
+    ? `<span class="mnb"><button data-ted="${x.id}">수정</button><button data-tdl="${x.id}">삭제</button></span>`
+    : '';
 const rowL = (im, t, s, n, b, c = '') =>
   `<li class="${c}">${im ? (im.startsWith('e-') ? `<span class="rie">${em(im.slice(2))}</span>` : `<span class="rim ${im}"></span>`) : ''}<div><b>${t}</b><small>${s}</small></div><span class="rn">${n}</span>${b}</li>`;
 /* ---------- 집 내놔요 : 빨리 나가야 하는 사람 ↔ 빨리 들어가야 하는 사람 → 맞으면 중개사 연결 ---------- */
@@ -336,7 +347,7 @@ function storyOut(d) {
     )
     .join(
       '',
-    )}</div><ul class="rwl ocs">${m.map(x => rowL(x.k === 'out' ? 'e-key' : 'e-box', `${esc(x.f)} ${big(x.dep)}/${x.rent}`, `${esc(x.w)}, ${esc(x.y)}`, `${dkr(x.dt)}${x.k === 'out' ? '부터' : '까지'}<small>${x.mo}개월${x.k === 'out' ? ' 남음' : ' 넘게'}</small>`, '', x.k)).join('')}</ul>`;
+    )}</div><ul class="rwl ocs">${m.map(x => rowL(x.k === 'out' ? 'e-key' : 'e-box', `${esc(x.f)} ${big(x.dep)}/${x.rent}`, `${esc(x.w)}, ${esc(x.y)}`, `${dkr(x.dt)}${x.k === 'out' ? '부터' : '까지'}<small>${x.mo}개월${x.k === 'out' ? ' 남음' : ' 넘게'}</small>`, mineB(x), x.k)).join('')}</ul>`;
 }
 function outLink(i) {
   if (!need('가입하면 중개사를 연결할 수 있어요')) return;
@@ -348,12 +359,13 @@ function outLink(i) {
     `<div class="prs one"><section>${ocd(a)}<span class="psw">${ic('swap', 24)}</span>${ocd(b)}</section></div>${l.length ? `<form id="olf" class="fm1"><label class="ck0"><input type="checkbox" required>집주인이 새 세입자를 받는 데 동의했어요</label><fieldset><legend>어느 중개사에게 맡길까요?</legend>${l.map((x, i) => `<label class="rb0"><input type="radio" name="b" value="${esc(x.n)}"${i ? '' : ' checked'}><span><b>${esc(x.n)}</b><small>${esc(x.a)}</small></span></label>`).join('')}</fieldset><input type="hidden" name="t" value="${esc(d.dong)} ${esc(a.f)} ${big(a.dep)}/${a.rent}"><button class="btn wide">연결 신청하기</button><p class="sm">집주인 동의 없이 넘기면 계약이 해지될 수 있어요. 중개보수를 누가 낼지도 미리 정하세요.</p><p class="sm">아직 실제 중개사무소에는 전달되지 않고 마이페이지에만 저장돼요.</p></form>` : '<p class="sm">이 동네에는 중개사무소 자료가 없어요.</p>'}`,
   );
 }
-function outNew(k) {
+function outNew(k, x) {
   if (!need('가입하면 올릴 수 있어요')) return;
-  const o = k === 'out';
+  const o = k === 'out',
+    v = x || { f: FORMS[0], dep: 500, rent: 50, dt: dplus(14), mo: 6, y: '' };
   sheet(
-    o ? '집 내놓기' : '급하게 구하기',
-    `<form id="onf" class="fm1"><input type="hidden" name="k" value="${k}"><fieldset><legend>집 형태</legend><div class="cps0">${FORMS.map((f, i) => `<label><input type="radio" name="form" value="${f}"${i ? '' : ' checked'}><span>${f}</span></label>`).join('')}</div></fieldset><div class="fr2"><label>보증금 (만 원${o ? '' : '까지'})<input type="number" name="dep" min="0" max="100000" value="500" required></label><label>월세 (만 원${o ? '' : '까지'})<input type="number" name="rent" min="1" max="1000" value="50" required></label><label>${o ? '나가는 날' : '늦어도 들어갈 날'}<input type="date" name="dt" min="${dplus(0)}" value="${dplus(14)}" required></label><label>${o ? '남은 계약 (개월)' : '최소 살 기간 (개월)'}<input type="number" name="mo" min="1" max="48" value="6" required></label></div><label>이유<input name="y" maxlength="20" required placeholder="${o ? '이직으로 이사' : '첫 출근'}"></label><button class="btn wide">올리기</button></form>`,
+    x ? '고치기' : o ? '집 내놓기' : '급하게 구하기',
+    `<form id="onf" class="fm1" data-id="${x ? x.id : ''}"><input type="hidden" name="k" value="${k}"><fieldset><legend>집 형태</legend><div class="cps0">${FORMS.map(f => `<label><input type="radio" name="form" value="${f}"${f === v.f ? ' checked' : ''}><span>${f}</span></label>`).join('')}</div></fieldset><div class="fr2"><label>보증금 (만 원${o ? '' : '까지'})<input type="number" name="dep" min="0" max="100000" value="${v.dep}" required></label><label>월세 (만 원${o ? '' : '까지'})<input type="number" name="rent" min="1" max="1000" value="${v.rent}" required></label><label>${o ? '나가는 날' : '늦어도 들어갈 날'}<input type="date" name="dt"${x ? '' : ` min="${dplus(0)}"`} value="${v.dt}" required></label><label>${o ? '남은 계약 (개월)' : '최소 살 기간 (개월)'}<input type="number" name="mo" min="1" max="48" value="${v.mo}" required></label></div><label>이유<input name="y" maxlength="20" required placeholder="${o ? '이직으로 이사' : '첫 출근'}" value="${esc(v.y)}"></label><button class="btn wide">${x ? '저장하기' : '올리기'}</button></form>`,
   );
 }
 const storyMeet = d =>
@@ -368,7 +380,7 @@ const storyMeet = d =>
         esc(m.t),
         `${esc(m.d)}, ${esc(m.p)}`,
         `${m.n + (mem.joins[m.id] || 0)}/${m.m}명`,
-        `<button class="btn${on ? ' ghost' : ''}" data-join="${m.id}">${on ? '참여 취소' : '참여하기'}</button>`,
+        `${mineB(m)}<button class="btn${on ? ' ghost' : ''}" data-join="${m.id}">${on ? '참여 취소' : '참여하기'}</button>`,
       );
     })
     .join('')}</ul>`;
@@ -386,7 +398,7 @@ const storyShop = d =>
     },
   ).join('')}</ul>`;
 const storyBuy = d =>
-  `<div class="mth"><p>많이 사서 나누면 더 싸요.</p><button class="btn" data-ad="buy">같이 살 사람 모으기</button></div><ul class="rwl">${BUY.map(
+  `<div class="mth"><p>많이 사서 나누면 더 저렴해요.</p><button class="btn" data-ad="buy">같이 살 사람 모으기</button></div><ul class="rwl">${BUY.map(
     b => {
       const on = U().join.includes(b.id),
         n = Math.min(b.m, b.n + (mem.joins[b.id] || 0)),
@@ -400,27 +412,78 @@ const storyBuy = d =>
       );
     },
   ).join('')}</ul>`;
-function postS(id) {
+/* ---------- 글 하나 보기 : /community/post/p-12/ (예시 글은 s1, s2 ...) ---------- */
+// 주소로 바로 열면 어느 동네 글인지 먼저 물어봄 (api_post)
+async function postLoad(id) {
+  if (id[0] === 's') return townTalk(myDong());
+  try {
+    const r = await fetch(`${url.talk}post/${encodeURIComponent(id)}/`);
+    if (!r.ok) throw r;
+    const q = await r.json(),
+      i = dongI(q.sido, q.gu, q.dong);
+    if (i === undefined) throw r;
+    CT.d = i;
+    await townTalk(D[i]);
+  } catch (e) {
+    CT.no = id;
+    if (['post', 'write'].includes(route)) go();
+  }
+}
+const goneV = () =>
+  ($('app').innerHTML =
+    `<div class="pg"><div class="none"><b>삭제됐거나 없는 글이에요</b><a class="btn" href="${url.story('all', myDong())}">동네이야기 보기</a></div></div>`);
+function postV(id) {
   const p = findP(id);
-  if (!p) return;
-  const on = U().up.includes(id);
-  sheet(
-    p.g,
-    `<article class="pv"><small>${esc(p.w)}${p.ex || SEED.includes(p) ? ', 예시 글' : ''}</small><h3>${esc(p.t)}</h3><p>${esc(p.b)}</p><button class="btn ghost" data-up="${id}" aria-pressed="${on}">${ic('heart', 17, on)}도움돼요 ${upN(p)}</button></article><h3>답글 ${cms(p).length}</h3><ul class="cm">${
-      cms(p)
-        .map(([w, t]) => `<li><small>${esc(w)}</small><p>${esc(t)}</p></li>`)
-        .join('') || '<li><p class="sm">아직 답글이 없어요.</p></li>'
-    }</ul><form id="cmf" data-id="${id}"><input name="t" maxlength="200" placeholder="${ME() ? '답글을 남겨보세요' : '가입하면 답글을 쓸 수 있어요'}" aria-label="답글" required><button class="btn">남기기</button></form>`,
-  );
+  if (CT.no === id) return goneV();
+  if (!p || (CT.d !== null && mem.at !== CT.d) || mem.at === null) {
+    postLoad(id);
+    if (!p) return ($('app').innerHTML = '<div class="pg"><p class="wait">글을 불러오고 있어요</p></div>');
+  }
+  const d = myDong(),
+    on = U().up.includes(id),
+    l = cms(p),
+    ex = SEED.includes(p);
+  $('app').innerHTML =
+    `<div class="pg pvw"><article class="pv0"><header><span class="ptg${p.g === '긴급' ? ' hot' : ''}">${em(TGE[p.g] || 'talk')}${p.g}</span><h1>${esc(p.t)}</h1><p>${esc(p.w)}<i></i>${esc(d.gu)} ${esc(d.dong)}${p.at ? `<i></i>${dkr(p.at)}` : ''}${ex ? '<i></i>예시 글' : ''}</p>${p.me ? `<div class="act"><a class="btn ghost" href="${url.edit(id)}">수정</a><button class="btn ghost" data-pdl="${id}">삭제</button></div>` : ''}</header><div class="pvb">${esc(p.b)}</div><button class="btn ghost" data-up="${id}" aria-pressed="${on}">${ic('heart', 17, on)}도움돼요 ${upN(p)}</button></article>
+  <section class="pvc"><h2>답글 <em>${l.length}</em></h2><ul class="cm">${
+    l
+      .map(
+        ([w, t, i]) =>
+          `<li><small>${esc(w)}</small><p>${esc(t)}</p>${i && w === mem.me ? `<button class="lk" data-cdl="${i}">삭제</button>` : ''}</li>`,
+      )
+      .join('') || '<li><p class="sm">아직 답글이 없어요.</p></li>'
+  }</ul><form id="cmf" data-id="${id}"><input name="t" maxlength="200" placeholder="${ME() ? '답글을 남겨보세요' : '가입하면 답글을 쓸 수 있어요'}" aria-label="답글" required><button class="btn">남기기</button></form></section></div>`;
 }
-function writeS(t, g) {
+/* ---------- 글쓰기 · 고치기 : /community/write/  /community/edit/p-12/ ---------- */
+function writeV(id) {
   if (!need('가입하면 글을 쓸 수 있어요')) return;
-  const d = myDong();
-  sheet(
-    `${esc(d.dong)}에 글쓰기`,
-    `<form id="wf" class="fm1"><div class="cps0">${TAGS.map(x => `<label><input type="radio" name="g" value="${x}"${x === (g || '동네후기') ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div><label>제목<input name="t" maxlength="60" value="${esc(t || '')}" required></label><label>내용<textarea name="b" rows="6" maxlength="1000" required placeholder="정확한 집 주소나 다른 사람의 개인정보는 적지 말아주세요"></textarea></label><button class="btn wide">올리기</button></form>`,
-  );
+  const p = id && mem.posts.find(x => x.id === id);
+  if (id && CT.no === id) return goneV();
+  if (id && !p) {
+    postLoad(id);
+    return ($('app').innerHTML = '<div class="pg"><p class="wait">글을 불러오고 있어요</p></div>');
+  }
+  if (p && !p.me) {
+    swap(url.post(id));
+    return go();
+  }
+  const d = myDong(),
+    g = p ? p.g : '동네후기';
+  $('app').innerHTML =
+    `<div class="pg pvw"><h1 class="wh">${p ? '글 고치기' : `<em>${esc(d.dong)}</em>에 글쓰기`}</h1><form id="wf" class="fm1 cd" data-id="${id || ''}"><fieldset><legend>종류</legend><div class="cps0">${TAGS.map(x => `<label><input type="radio" name="g" value="${x}"${x === g ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset><label>제목<input name="t" maxlength="60" value="${esc(p ? p.t : CT.wt || '')}" required></label><label>내용<textarea name="b" rows="12" maxlength="1000" required placeholder="정확한 집 주소나 다른 사람의 개인정보는 적지 말아주세요">${esc(p ? p.b : '')}</textarea></label><div class="act"><a class="btn ghost" href="${p ? url.post(id) : url.story('all', d)}">취소</a><button class="btn">${p ? '저장하기' : '올리기'}</button></div></form></div>`;
 }
+/* ---------- 모임 만들기 · 고치기, 내가 올린 모임 · 집 고치기 ---------- */
+const meetS = x =>
+  sheet(
+    x ? '모임 고치기' : '모임 만들기',
+    `<form id="mkf" class="fm1" data-id="${x ? x.id : ''}"><label>무엇을 할까요<input name="t" maxlength="30" required placeholder="토요일 아침 달리기" value="${esc(x ? x.t : '')}"></label><label>언제<input name="d" maxlength="20" required placeholder="매주 토 8:00" value="${esc(x ? x.d : '')}"></label><label>어디에서<input name="p" maxlength="20" required placeholder="사람이 많은 곳으로 정해주세요" value="${esc(x ? x.p : '')}"></label><label>몇 명까지<input type="number" name="m" min="2" max="50" value="${x ? x.m : 6}" required></label><button class="btn wide">${x ? '저장하기' : '만들기'}</button></form>`,
+  );
+const editS = id => {
+  const m = mem.meets.find(x => x.id === id),
+    o = mem.outs.find(x => x.id === id);
+  if (m) meetS(m);
+  else if (o) outNew(o.k, o);
+};
 const AD = {
   visit: [
     '중개사 방문 예약',

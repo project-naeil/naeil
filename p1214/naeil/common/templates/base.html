@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="{% static 'member/mypage.css' %}" />
   {% block css %}{% endblock %}
 </head>
-<body data-p="{% block page_name %}{% endblock %}">
+<body data-p="{% block page_name %}{% endblock %}" data-kakao="{{ KAKAO_MAP_KEY }}">
 
 <!-- ===== 헤더 ===== -->
 <div id="top"><div class="hb">

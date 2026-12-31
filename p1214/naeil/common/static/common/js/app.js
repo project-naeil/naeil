@@ -19,6 +19,7 @@ const add = d => post(url.talk + 'add/', d),
     const t = myDong();
     return add({ sido: t.sido, gu: t.gu, dong: t.dong, ...d });
   },
+  edit = (key, d) => post(url.talk + 'edit/', { key, ...d }),
   mark = (kind, key) => post(url.talk + 'mark/', { kind, key });
 const onoff = (l, k, on) => {
   const i = l.indexOf(k);
@@ -50,6 +51,8 @@ document.addEventListener('click', e => {
     move(dh(D[+cir.dataset.bd]));
     return;
   }
+  const nh = T0.closest('[data-nh]');
+  if (nh) return move(url.home(HID.get(nh.dataset.nh))); // 매물 상세 가격 그래프의 점
   const dm = T0.closest('[data-drawer]');
   if (dm) return drawer(dm.dataset.drawer === '1');
   const a = T0.closest('a');
@@ -71,6 +74,11 @@ document.addEventListener('click', e => {
       !/^https?:/.test(a.href)
     )
       return;
+    // 회원가입 · 로그인 : 지금 보던 화면을 주소에 붙여서, 끝나면 그 화면으로 돌아오게 함
+    if ([url.join, url.login].includes(a.pathname) && !a.search) {
+      const z = [url.join, url.login].includes(here()) ? new URLSearchParams(location.search).get('next') : here();
+      if (z) a.search = '?next=' + encodeURIComponent(z);
+    }
     if (parse(a.pathname)[0] === 'page' || route === 'page') return;
     e.preventDefault();
     move(a.pathname + a.search);
@@ -125,7 +133,7 @@ document.addEventListener('click', e => {
     LF0.v = { ...MAP.v };
     listing();
   } else if (has0('clear')) {
-    Object.assign(LF0, { form: '', max: '', age: '', good: '', mine: false });
+    Object.assign(LF0, { si: '', ty: '', gz: '', max: '', age: '', mine: false });
     listing();
   } else if (d.sort) {
     LF0.sort = d.sort;
@@ -250,17 +258,6 @@ document.addEventListener('click', e => {
   else if (d.copy) {
     const ok1 = () => toast('번호를 복사했어요');
     navigator.clipboard ? navigator.clipboard.writeText(d.copy).then(ok1, () => toast(d.copy)) : toast(d.copy);
-  } else if (d.fur) {
-    const l = LVX.f,
-      i = l.indexOf(d.fur);
-    i < 0 ? l.push(d.fur) : l.splice(i, 1);
-    if (i < 0 && /bed|big/.test(d.fur)) LVX.f = l.filter(k => k === d.fur || !/bed|big/.test(k));
-    $('lv-room').innerHTML = lvRoom(lvH());
-    refoc(`[data-fur="${d.fur}"]`);
-  } else if (d.sun) {
-    LVX.w = +d.sun;
-    $('lv-sun').innerHTML = lvSun(lvH());
-    refoc(`[data-sun="${d.sun}"]`);
   } else if (d.qa) {
     const l = quizN();
     qNext(l[QZ.i].k, +d.qa);
@@ -303,23 +300,39 @@ document.addEventListener('click', e => {
       save();
     }
     keep(go);
-  } else if (d.todo) writeS('', '질문');
-  else if (has0('tag')) {
+  } else if (has0('tag')) {
     CT.tag = d.tag;
     keep(go);
-  } else if (d.post) postS(d.post);
-  else if (has0('write')) writeS(d.write);
-  else if (d.ask) {
-    CT.d = +d.ask;
-    writeS('이 동네 살기 어떤가요?', '질문');
-  } else if (d.up) {
+  } else if (has0('write')) {
+    CT.wt = d.write;
+    if (need('가입하면 글을 쓸 수 있어요', url.write)) move(url.write);
+  } else if (d.pdl || d.cdl || d.tdl) {
+    // 지우기 : 한 번 더 눌러야 지워짐
+    if (!t.dataset.sure) {
+      t.dataset.sure = 1;
+      t.textContent = '정말 삭제할까요?';
+      setTimeout(() => {
+        delete t.dataset.sure;
+        t.textContent = '삭제';
+      }, 4000);
+      return;
+    }
+    const key = d.pdl || d.tdl;
+    post(url.talk + 'delete/', d.cdl ? { kind: 'comment', id: +d.cdl } : { kind: 'item', key }).then(o => {
+      if (!o) return;
+      const dn = myDong();
+      mem.at = null;
+      toast('삭제했어요');
+      d.pdl ? (swap(url.story('all', dn)), go()) : keep(go);
+    });
+  } else if (d.ted) editS(d.ted);
+  else if (d.up) {
     if (!need('가입하면 누를 수 있어요')) return closeS();
     mark('vote', d.up).then(o => {
       if (!o) return;
       onoff(U().up, d.up, o.on);
       mem.votes[d.up] = o.n;
-      postS(d.up);
-      if (route === 'story') keep(go);
+      keep(go);
     });
   } else if (d.join) {
     if (!need('가입하면 참여할 수 있어요')) return;
@@ -340,11 +353,7 @@ document.addEventListener('click', e => {
     });
   } else if (d.ad) adS(d.ad);
   else if (has0('mkmeet')) {
-    if (!need('가입하면 모임을 만들 수 있어요')) return;
-    sheet(
-      '모임 만들기',
-      '<form id="mkf" class="fm1"><label>무엇을 할까요<input name="t" maxlength="30" required placeholder="토요일 아침 달리기"></label><label>언제<input name="d" maxlength="20" required placeholder="매주 토 8:00"></label><label>어디에서<input name="p" maxlength="20" required placeholder="사람이 많은 곳으로 정해주세요"></label><label>몇 명까지<input type="number" name="m" min="2" max="50" value="6" required></label><button class="btn wide">만들기</button></form>',
-    );
+    if (need('가입하면 모임을 만들 수 있어요')) meetS();
   }
 });
 document.addEventListener('submit', e => {
@@ -352,30 +361,32 @@ document.addEventListener('submit', e => {
     id = e.target.id;
   if (id === 'cmf') {
     e.preventDefault();
-    if (!need('가입하면 답글을 쓸 수 있어요')) return closeS();
+    if (!need('가입하면 답글을 쓸 수 있어요')) return;
     const k = e.target.dataset.id,
       t = f.get('t').trim();
     if (!t) return;
     add({ kind: 'comment', key: k, t }).then(o => {
       if (!o) return;
-      (mem.cm[k] ||= []).push([mem.me, t]);
-      postS(k);
-      if (route === 'story') keep(go);
+      (mem.cm[k] ||= []).push([mem.me, t, o.id]);
+      keep(go);
     });
   }
   if (id === 'wf') {
     e.preventDefault();
     const t = f.get('t').trim(),
-      b = f.get('b').trim();
+      b = f.get('b').trim(),
+      key = e.target.dataset.id,
+      g = f.get('g');
     if (!t || !b) return toast('제목과 내용을 적어주세요');
-    const d = myDong();
-    addT({ kind: 'post', g: f.get('g'), t, b }).then(o => {
+    (key ? edit(key, { g, t, b }) : addT({ kind: 'post', g, t, b })).then(o => {
       if (!o) return;
       mem.at = null;
-      closeS();
       CT.tag = '';
-      move(url.story('all', d));
-      toast('글을 올렸어요');
+      CT.wt = '';
+      swap(url.post(o.id)); // 이전 버튼을 눌러도 글쓰기 화면으로 돌아가지 않게
+      go();
+      scrollTo(0, 0);
+      toast(key ? '글을 고쳤어요' : '글을 올렸어요');
     });
   }
   if (id === 'asf') {
@@ -390,21 +401,22 @@ document.addEventListener('submit', e => {
   }
   if (id === 'onf') {
     e.preventDefault();
-    addT({
-      kind: 'room',
-      k: f.get('k'),
-      f: f.get('form'),
-      dep: +f.get('dep'),
-      rent: +f.get('rent'),
-      dt: f.get('dt'),
-      mo: +f.get('mo'),
-      y: f.get('y').trim(),
-    }).then(o => {
+    const key = e.target.dataset.id,
+      v = {
+        k: f.get('k'),
+        f: f.get('form'),
+        dep: +f.get('dep'),
+        rent: +f.get('rent'),
+        dt: f.get('dt'),
+        mo: +f.get('mo'),
+        y: f.get('y').trim(),
+      };
+    (key ? edit(key, v) : addT({ kind: 'room', ...v })).then(o => {
       if (!o) return;
       mem.at = null;
       closeS();
       go();
-      toast('올렸어요. 맞는 사람이 있으면 위에 보여요');
+      toast(key ? '고쳤어요' : '올렸어요. 맞는 사람이 있으면 위에 보여요');
     });
   }
   if (id === 'olf') {
@@ -432,13 +444,15 @@ document.addEventListener('submit', e => {
   }
   if (id === 'mkf') {
     e.preventDefault();
-    addT({ kind: 'meet', t: f.get('t'), d: f.get('d'), p: f.get('p'), m: +f.get('m') }).then(o => {
+    const key = e.target.dataset.id,
+      v = { t: f.get('t'), d: f.get('d'), p: f.get('p'), m: +f.get('m') };
+    (key ? edit(key, v) : addT({ kind: 'meet', ...v })).then(o => {
       if (!o) return;
-      U().join.push(o.id);
+      if (!key) U().join.push(o.id);
       mem.at = null;
       closeS();
       go();
-      toast('모임을 만들었어요');
+      toast(key ? '모임을 고쳤어요' : '모임을 만들었어요');
     });
   }
 });
@@ -454,20 +468,15 @@ document.addEventListener('change', e => {
   }
   if (d.f) {
     if (d.f === 'sido') {
+      const v = t.value ? sidoV(t.value) : { ...KOREA };
       if (LF0.dong !== null) {
         LF0.dong = null;
         swap(url.listing);
-        LF0.v = t.value ? sidoV(t.value) : { ...KOREA };
-        listing();
-        return;
       }
-      const v = t.value ? sidoV(t.value) : { ...KOREA };
-      if (mineOn() && t.value) {
-        LF0.mine = false;
-        LF0.v = v;
-        listing();
-        document.querySelector('[data-f=sido]').value = [...SIDO].includes(t.value) ? t.value : '';
-      } else MAP.to(v.cy, v.cx, v.s);
+      Object.assign(LF0, { si: t.value, v, sel: null, n: 30 });
+      if (t.value) LF0.mine = false; // 다니는 곳에서 먼 지역도 볼 수 있게
+      listing();
+      refoc('[data-f=sido]');
       return;
     }
     if (d.f === 'kind') {
@@ -520,10 +529,6 @@ document.addEventListener('input', e => {
   } else if (t.id === 'bcap') {
     BF.cap = +t.value;
     $('bcapn').value = t.value;
-  } else if (t.hasAttribute('data-swp')) {
-    LVX.dep = +t.value;
-    $('swo').innerHTML = lvSwapO(lvH());
-    $('swg').innerHTML = lvSwapG(lvH());
   } else if (d.rv) {
     const [k, i] = d.rv.split(',');
     RS[k][+i] = +t.value;

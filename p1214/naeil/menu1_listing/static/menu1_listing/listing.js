@@ -4,9 +4,11 @@
 const LF0 = {
   tab: 0,
   mine: true,
-  form: '',
-  max: '',
-  age: '',
+  si: '', // 지역 (시도)
+  ty: '', // 집형태 (건물 종류)
+  gz: '', // 구조 (원룸 · 투룸 · 쓰리룸 이상)
+  max: '', // 가격
+  age: '', // 건축시기
   sort: '',
   sel: null,
   n: 30,
@@ -14,12 +16,10 @@ const LF0 = {
   ap: '',
   v: null,
   dong: null,
-  good: '',
   st: 0,
   asi: '',
   aty: '',
   aso: '',
-  fo: false,
 };
 let M = [],
   inV = [],
@@ -30,6 +30,22 @@ const MAXO = {
     매매: [10000, 20000, 30000, 50000],
   },
   amt = h => (KIND === '월세' ? h.rent : KIND === '전세' ? h.j : h.sp);
+// 구조 : 방 개수 자료가 없어서 전용면적으로 나눔 (33㎡ 미만 원룸, 60㎡ 미만 투룸)
+const GZ = ['원룸', '투룸', '쓰리룸 이상'],
+  gz = h => (area(h, KIND) < 33 ? GZ[0] : area(h, KIND) < 60 ? GZ[1] : GZ[2]),
+  AGE = [
+    ['5', '5년 이내'],
+    ['10', '10년 이내'],
+    ['20', '20년 이내'],
+    ['old', '20년 넘음'],
+  ],
+  inAge = (h, a) =>
+    h.built && (a === 'old' ? today().getFullYear() - h.built > 20 : today().getFullYear() - h.built <= +a);
+// 필터 하나 : 이름은 늘 보이고, 고르면 옆에 값이 붙음
+const flt = (k, n, o, v) => {
+  const t = (o.find(([a]) => String(a) === String(v)) || [])[1];
+  return `<label class="ft${v ? ' on' : ''}"><span>${n}${v ? `<b>${esc(t)}</b>` : ''}</span>${ic('down', 14)}<select data-f="${k}" aria-label="${n}">${o.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`;
+};
 const mineOn = () => ME() && LF0.mine && KIND !== '매매' && LF0.dong === null;
 function match() {
   const f = LF0,
@@ -37,15 +53,16 @@ function match() {
     pl = place(),
     t = pl && MT.to(pl),
     my = mineOn(),
-    so = f.sort || (ME() ? 'fit' : 'one');
+    so = f.sort || 'new';
   M = H.filter(h => {
     if (
       (f.dong !== null && h.d.i !== f.dong) ||
       !has(h) ||
-      (f.form && form(h, KIND) !== f.form) ||
+      (f.dong === null && f.si && h.d.sido !== f.si) ||
+      (f.ty && h.ty !== f.ty) ||
+      (f.gz && gz(h) !== f.gz) ||
       (f.max && amt(h) > +f.max) ||
-      (f.age && !(h.built && 2026 - h.built <= +f.age)) ||
-      (f.good && KIND === '월세' && !good(h))
+      (f.age && !inAge(h, f.age))
     )
       return false;
     if (!my) return true;
@@ -53,7 +70,7 @@ function match() {
     return inMy(h, pl ? t.min(h) : null);
   });
   const K = {
-    one: h => (area(h, KIND) >= 45 ? 1e6 : 0) - (KIND === '월세' ? h.wn : KIND === '전세' ? h.jn : h.sn),
+    new: h => -h.last * 1e4 - Math.min(9999, KIND === '월세' ? h.wn : KIND === '전세' ? h.jn : h.sn), // 최근 계약한 달, 같은 달이면 계약이 많은 집
     cnt: h => -(KIND === '월세' ? h.wn : KIND === '전세' ? h.jn : h.sn),
     cost: h => worth(h, KIND),
     size: h => -area(h, KIND),
@@ -132,10 +149,11 @@ function listing(a, id) {
         dong: +id,
         sel: null,
         mine: false,
-        form: '',
+        si: '',
+        ty: '',
+        gz: '',
         max: '',
         age: '',
-        good: '',
         n: 30,
         v: { cx: D[+id].lng, cy: D[+id].lat, s: 24000 },
       });
@@ -147,22 +165,21 @@ function listing(a, id) {
     }
   }
   if (!F.v) F.v = F.tab ? { ...KOREA } : myView();
-  const nf = [F.age, F.good].filter(Boolean).length;
   $('app').innerHTML =
     `<div class="hm" data-view="${F.view}"><div class="bar"><button class="bk1" data-back>${ic('left', 18)}이전</button><div class="dual">${['일반매물', '청약주택'].map((t, i) => `<button data-tab="${i}" aria-pressed="${F.tab === i}">${t}</button>`).join('')}</div>
     <label class="srch">${ic('find', 18)}<input id="hq" type="search" placeholder="지역, 역, 학교" aria-label="지역, 역, 학교 이름"></label>
     <div class="flt">${
       F.tab
-        ? `${sel('asi', '지역', [['', '전국'], ...SIDO.map(s => [s, s])], F.asi)}${sel(
+        ? `${flt('asi', '지역', [['', '전국'], ...SIDO.map(s => [s, s])], F.asi)}${flt(
             'aty',
-            '공급',
+            '공급유형',
             [
-              ['', '임대·분양'],
+              ['', '전체'],
               ['rent', '임대'],
               ['sale', '분양'],
             ],
             F.aty,
-          )}${sel(
+          )}${flt(
             'ap',
             '대상',
             [
@@ -171,49 +188,41 @@ function listing(a, id) {
             ],
             F.ap,
           )}`
-        : `${sel('sido', '지역', [['', '전국'], ...SIDO.map(s => [s, s])], '')}${sel(
+        : `${flt('sido', '지역', [['', '전국'], ...SIDO.map(s => [s, s])], F.dong !== null ? D[F.dong].sido : F.si)}${flt(
             'kind',
-            '거래',
+            '거래유형',
             ['월세', '전세', '매매'].map(k => [k, k]),
             KIND,
-          )}${sel('form', '집 형태', [['', '집 형태'], ...FORMS.map(t => [t, t])], F.form)}${sel('max', '금액', [['', '금액'], ...MAXO[KIND].map(v => [v, `${big(v)}만 원 이하`.replace('억만', '억')])], F.max)}`
+          )}${flt('ty', '집형태', [['', '전체'], ...TY.map(t => [t, t])], F.ty)}${flt('gz', '구조', [['', '전체'], ...GZ.map(t => [t, t])], F.gz)}${flt(
+            'max',
+            '가격',
+            [['', '전체'], ...MAXO[KIND].map(v => [v, `${big(v)}만 원 이하`.replace('억만', '억')])],
+            F.max,
+          )}${flt('age', '건축시기', [['', '전체'], ...AGE], F.age)}`
     }</div>
     ${
       F.tab
         ? ''
-        : `<details class="fmo"${F.fo ? ' open' : ''}><summary class="${nf ? 'on' : ''}">${ic('filter', 17)}필터${nf ? ` ${nf}` : ''}</summary><div>${sel(
-            'age',
-            '지은 지',
-            [
-              ['', '지은 지 상관없음'],
-              ['5', '5년 이내'],
-              ['10', '10년 이내'],
-              ['20', '20년 이내'],
-            ],
-            F.age,
-          )}${
-            KIND === '월세'
-              ? sel(
-                  'good',
-                  '가격 기준',
-                  [
-                    ['', '가격 기준 없음'],
-                    ['y', '조건 대비 싼 집만'],
-                  ],
-                  F.good,
-                )
-              : ''
-          }<button class="btn ghost" data-std>내 예산 기준</button>${ME() ? '<button class="btn ghost" data-prof>내 조건 바꾸기</button>' : ''}</div></details>${ME() && KIND !== '매매' && F.dong === null ? `<button class="sw" data-mine role="switch" aria-checked="${F.mine}"><i></i>내 조건만</button>` : ''}`
+        : `<div class="bre">${ME() && KIND !== '매매' && F.dong === null ? `<button class="sw" data-mine role="switch" aria-checked="${F.mine}"><i></i>내 조건만</button>` : ''}<button class="btn ghost" data-std>내 예산 기준</button></div>`
     }</div>
   <section class="ls" id="ls"></section><div id="mp"></div><button class="tog btn" data-view>${F.view === 'map' ? '목록 보기' : '지도 보기'}</button></div>`;
-  suggest($('hq'), x => MAP.to(x.lat, x.lng, x.z || 16000), true);
-  const fm = document.querySelector('.fmo');
-  if (fm) fm.ontoggle = () => (F.fo = fm.open);
+  suggest(
+    $('hq'),
+    x => {
+      if (F.si) {
+        // 고른 지역 밖을 찾을 수도 있어서 지역 필터를 풀어 줌
+        F.si = '';
+        F.v = { cx: x.lng, cy: x.lat, s: x.z || 16000 };
+        listing();
+      } else MAP.to(x.lat, x.lng, x.z || 16000);
+    },
+    true,
+  );
   if (!F.tab) match();
   const pl = place();
   mountMap($('mp'), {
     v: F.v,
-    home: () => (F.tab ? KOREA : myView()),
+    home: () => (F.tab ? KOREA : F.si ? sidoV(F.si) : myView()),
     marks: lmarks,
     moved: () => {
       F.v = { ...MAP.v };
@@ -249,8 +258,7 @@ function lmarks(m) {
   if (F.tab) {
     const g = [];
     applies().forEach(a => {
-      const x = m.X(a.lo),
-        y = m.Y(a.la);
+      const [x, y] = m.at(a.la, a.lo);
       if (x < -20 || y < 0 || x > m.w + 20 || y > m.h) return;
       const q = g.find(k => Math.abs(k.x - x) < 78 && Math.abs(k.y - y) < 30);
       q ? q.l.push(a) : g.push({ x, y, l: [a] });
@@ -269,8 +277,7 @@ function lmarks(m) {
   if (s >= 20000) {
     const o = [],
       one = q => {
-        const x = m.X(q.lng),
-          y = m.Y(q.lat);
+        const [x, y] = m.at(q.lat, q.lng);
         if (
           x < 0 ||
           y < 20 ||
@@ -298,8 +305,10 @@ function lmarks(m) {
     )
     .join('');
   const q = F.sel !== null && H[F.sel];
-  if (q)
-    h += `<span class="mk pin on" style="left:${m.X(q.lng).toFixed(0)}px;top:${m.Y(q.lat).toFixed(0)}px">${price(q)}</span>`;
+  if (q) {
+    const [x, y] = m.at(q.lat, q.lng);
+    h += `<span class="mk pin on" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${price(q)}</span>`;
+  }
   return h;
 }
 function llist(top) {
@@ -322,7 +331,7 @@ function llist(top) {
       '순서',
       [
         ['end', '마감 빠른 순'],
-        ['cost', '싼 순'],
+        ['cost', '저렴한 순'],
         ['cnt', '세대 많은 순'],
       ],
       F.aso || 'end',
@@ -341,13 +350,13 @@ function llist(top) {
       'sort',
       '순서',
       [
-        ...(ME() ? [['fit', '맞춤순']] : []),
-        ['one', '1인 집 먼저'],
-        ['cnt', '계약 많은 순'],
-        ['cost', '싼 순'],
+        ['new', '최신순'],
+        ['cost', '저렴한 순'],
+        ['cnt', '인기순'],
         ['size', '넓은 순'],
+        ...(ME() ? [['fit', '맞춤순']] : []),
       ],
-      F.sort || (ME() ? 'fit' : 'one'),
+      F.sort || 'new',
     );
     li =
       inV.map(row).join('') ||
@@ -364,7 +373,7 @@ function llist(top) {
 }
 const lowT = h => {
   const m = market(h);
-  return m && m.c === 'low' && !m.odd ? `<em>시세보다 ${big(Math.max(1, Math.round(-m.gap)))}만 원 싸요</em>` : '';
+  return m && m.c === 'low' && !m.odd ? `<em>시세보다 ${big(Math.max(1, Math.round(-m.gap)))}만 원 저렴해요</em>` : '';
 };
 const row = h =>
   `<li class="rw${LF0.sel === h.i ? ' on' : ''}" data-row="${h.i}"><button data-open="${h.i}">${thumb(h)}<span><b>${price(h)}</b><small>${form(h)}, ${Math.round(area(h))}㎡${h.built ? `, ${h.built}년` : ''}</small><small>${esc(h.d.gu)} ${esc(h.d.dong)}</small>${lowT(h)}</span></button>${hrt(h)}</li>`;
@@ -373,8 +382,9 @@ const arow = a => {
   return `<li class="rw${LF0.sel === a.id ? ' on' : ''}"><button data-ap="${esc(a.id)}">${thumb(a)}<span><b>${esc(aprice(a))}</b><small>${esc(aty(a))}${a.ar ? `, ${esc(a.ar.split('~')[0].trim())}${many(a.ar)}` : ''}</small><small>${esc(a.w)}</small><em class="${d <= 3 ? 'hot' : ''}">${d ? `마감 ${d}일 전` : '오늘 마감'}</em></span></button></li>`;
 };
 /* ---------- 요약 카드 ---------- */
-const mini = (n, p, c) =>
-  `<div class="mn"><span>${n}</span><span class="tr ${c}"><i style="width:${Math.max(3, p)}%"></i></span><b>${lvl(p)}</b></div>`;
+// 동그란 점수 그래프 : 같은 시도 집들과 견준 점수 0~100%
+const scoreRing = (n, p) =>
+  `<div class="rng"><svg viewBox="0 0 100 100" role="img" aria-label="${n} ${p}퍼센트"><circle cx="50" cy="50" r="41"/><circle class="v" cx="50" cy="50" r="41" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle">${p}%</text></svg><b>${n}</b></div>`;
 function quick() {
   const old = document.querySelector('.qc'),
     F = LF0;
@@ -391,7 +401,7 @@ function quick() {
     return;
   }
   const h = H[F.sel];
-  e.innerHTML = `<div class="qi">${bld(h)}<button class="ib" data-close aria-label="닫기">${ic('x')}</button></div><div class="qh"><div><h2>${price(h)}</h2><p>${esc(h.d.gu)} ${esc(h.d.dong)}, ${form(h)} ${Math.round(area(h))}㎡</p></div>${hrt(h)}</div>${(w => (w ? `<p class="qv ${w.c}">${w.t}</p>` : ''))(verdict(h))}${mini('안전', safeP(h), 'safe')}${mini('편의', convP(h), 'conv')}<a class="btn wide" href="${url.home(h)}">자세히 보기</a>`;
+  e.innerHTML = `<div class="qi">${bld(h)}<button class="ib" data-close aria-label="닫기">${ic('x')}</button></div><div class="qh"><div><h2>${price(h)}</h2><p>${esc(h.d.gu)} ${esc(h.d.dong)}, ${form(h)} ${Math.round(area(h))}㎡</p></div>${hrt(h)}</div><div class="rngs">${scoreRing('안전', safeP(h))}${scoreRing('편의', convP(h))}</div><p class="sm rngt">${h.d.sido} 집들과 견준 점수예요. 50%가 가운데예요.</p><a class="btn wide" href="${url.home(h)}">자세히 보기</a>`;
 }
 /* ---------- 청약 공고 자세히 ---------- */
 function applyV(id) {
@@ -445,31 +455,4 @@ function openHome(i) {
     listing();
     MAP.to(H[i].lat, H[i].lng, Math.max(MAP.v.s, 26000));
   }
-}
-
-function hist(h, m) {
-  const k = m.k,
-    f = k === '월세' ? fair(h) : null,
-    off = (h.dep * RATE) / 12,
-    s = [...m.vs].sort((a, b) => a - b),
-    hiV = Math.max(s[Math.floor(s.length * 0.96)], m.v) * 1.05,
-    lo = Math.min(s[0], m.v),
-    st = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find(x => (hiV - 0) / x <= 26) || 50000,
-    n = Math.ceil(hiV / st) + 1,
-    mx = n * st,
-    bin = Array(n).fill(0);
-  m.vs.forEach(x => bin[Math.min(n - 1, (x / st) | 0)]++);
-  const w = 440,
-    Hh = 168,
-    Bb = 138,
-    T0 = 34,
-    X = q => (q / mx) * w,
-    mb = Math.max(...bin),
-    hx = X(m.v),
-    r = hx > w * 0.62;
-  let ax = '';
-  const tk = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].find(x => mx / x <= 5);
-  for (let q = 0; q <= mx; q += tk)
-    ax += `<text x="${X(q)}" y="${Bb + 19}" text-anchor="${q ? 'middle' : 'start'}">${big(q)}${!q || (q >= 10000 && q % 10000 === 0) ? '' : '만'}</text>`;
-  return `<svg viewBox="0 0 ${w} ${Hh}" class="hist" role="img" aria-label="비슷한 집 ${m.vs.length}곳의 ${k} 분포">${f ? `<rect class="ok" x="${X(f.lo + off)}" y="${T0 - 10}" width="${Math.max(0, Math.min(w, X(f.hi + off)) - X(f.lo + off))}" height="${Bb - T0 + 10}"/>` : ''}${bin.map((c, i) => (c ? `<rect class="b" x="${X(i * st) + 0.8}" y="${Bb - (c / mb) * (Bb - T0)}" width="${Math.max(1, X(st) - 1.6)}" height="${(c / mb) * (Bb - T0)}"/>` : '')).join('')}<line x1="0" x2="${w}" y1="${Bb}" y2="${Bb}"/>${ax}<line class="me" x1="${hx}" x2="${hx}" y1="12" y2="${Bb}"/><text class="met" x="${hx + (r ? -6 : 6)}" y="20" text-anchor="${r ? 'end' : 'start'}">이 집</text></svg><p class="sm">비슷한 집 ${Math.round((1 - m.cheap) * 100)}%가 이보다 싸거나 같아요.${f ? ` 색칠한 칸은 면적, 준공, 역 거리까지 넣어 계산한 적정 범위예요.` : ''}</p>`;
 }

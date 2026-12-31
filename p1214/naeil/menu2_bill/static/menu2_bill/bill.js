@@ -223,7 +223,7 @@ function bview() {
       tap: d => {
         move(lv === 'sido' ? bh(d.sido) : lv === 'gu' && d.sido === F.s ? bh(d.sido, d.gu) : dh(d));
       },
-      legend: `<i style="background:${GC.g}"></i>싼 편<i style="background:${GC.y}"></i>평균<i style="background:${GC.r}"></i>비싼 편`,
+      legend: `<i style="background:${GC.g}"></i>저렴한 편<i style="background:${GC.y}"></i>평균<i style="background:${GC.r}"></i>비싼 편`,
       tint: () => {
         const dg = new Map(),
           gu = new Map(),
@@ -250,8 +250,7 @@ function bview() {
           return e
             ? e.i
                 .map(h => {
-                  const x = m.X(h.lng),
-                    y = m.Y(h.lat);
+                  const [x, y] = m.at(h.lat, h.lng);
                   if (
                     x < 0 ||
                     y < 14 ||
@@ -356,20 +355,20 @@ function bside() {
     el.innerHTML = `<div class="glg"><span class="gp g">평균보다 좋음</span><span class="gp y">평균</span><span class="gp r">평균보다 아쉬움</span></div><div class="uth"><h3>${F.g || F.s || '전국'} ${UN[lv]}별로 보기</h3>${seg(
       [
         ['n', '집 많은 순'],
-        ['m', '싼 순'],
+        ['m', '저렴한 순'],
         ['s', '안전한 순'],
         ['c', '편한 순'],
       ],
       F.so,
       'bso',
-    )}</div>${l.length ? `<div class="utw"><table class="ut"><thead><tr><th>${UN[lv]}</th><th>한 달 비용</th><th>안전</th><th>편의</th><th>예산 안 집</th></tr></thead><tbody>${l.map(x => `<tr><th scope="row"><a href="${x.href}">${esc(x.t)}</a></th><td>${gp(gM(x.m), num(x.m) + '만')}</td><td>${gp(gS(x.s, AV.s), x.s ?? '-')}</td><td>${gp(gS(x.c, AV.c), x.c ?? '-')}</td><td><b>${x.n.toLocaleString()}</b></td></tr>`).join('')}</tbody></table></div><p class="sm">이 지역 평균: 한 달 ${num(AV.m)}만 원, 안전 ${num(AV.s || 0)}점, 편의 ${num(AV.c || 0)}점</p>` : '<div class="none"><b>이 형태의 집 자료가 없어요</b><p>다른 집 형태로 바꿔 보세요.</p></div>'}`;
+    )}</div>${l.length ? `<div class="utw"><table class="ut"><thead><tr><th>${UN[lv]}</th><th>한 달 비용</th><th>안전</th><th>편의</th><th>매물 수</th></tr></thead><tbody>${l.map(x => `<tr><th scope="row"><a href="${x.href}">${esc(x.t)}</a></th><td>${gp(gM(x.m), num(x.m) + '만')}</td><td>${gp(gS(x.s, AV.s), x.s ?? '-')}</td><td>${gp(gS(x.c, AV.c), x.c ?? '-')}</td><td><b>${x.n.toLocaleString()}</b></td></tr>`).join('')}</tbody></table></div><p class="sm">이 지역 평균: 한 달 ${num(AV.m)}만 원, 안전 ${num(AV.s || 0)}점, 편의 ${num(AV.c || 0)}점</p>` : '<div class="none"><b>이 형태의 집 자료가 없어요</b><p>다른 집 형태로 바꿔 보세요.</p></div>'}`;
     return;
   }
   const d = D[F.d],
     e = BD.get(F.d),
     hs = e ? [...e.i].sort((a, b) => safeP(b) + convP(b) - safeP(a) - convP(a)) : [],
     x = UL.find(x => x.d === d);
-  el.innerHTML = `<h3>${esc(d.gu)} ${esc(d.dong)}</h3>${e ? `<dl class="dq"><div><dt>예산 안 집</dt><dd>${e.i.length}곳 <small>/ ${e.n}곳</small></dd></div><div><dt>한 달 중간값</dt><dd>${gp(gM(e.m), num(e.m) + '만')}</dd></div><div><dt>안전</dt><dd>${gp(gS(x.s, AV.s), x.s ?? '-')}</dd></div><div><dt>편의</dt><dd>${gp(gS(x.c, AV.c), x.c ?? '-')}</dd></div></dl>` : ''}<ul class="bh">${
+  el.innerHTML = `<h3>${esc(d.gu)} ${esc(d.dong)}</h3>${e ? `<dl class="dq"><div><dt>매물 수</dt><dd>${e.i.length}곳 <small>/ ${e.n}곳</small></dd></div><div><dt>한 달 중간값</dt><dd>${gp(gM(e.m), num(e.m) + '만')}</dd></div><div><dt>안전</dt><dd>${gp(gS(x.s, AV.s), x.s ?? '-')}</dd></div><div><dt>편의</dt><dd>${gp(gS(x.c, AV.c), x.c ?? '-')}</dd></div></dl>` : ''}<ul class="bh">${
     hs
       .slice(0, F.n)
       .map(
@@ -412,6 +411,6 @@ function receipt() {
       .map(x => ({ x, s: real(x) }))
       .sort((a, b) => a.s - b.s),
     mx = Math.max(...all.map(a => a.s), 1);
-  el.innerHTML = `<div class="bg"><section class="tk"><div class="tkh"><b>한 달 영수증</b><span>${esc(h.d.gu)} ${esc(h.d.dong)} ${esc(cls(h))}</span></div>${rent ? ln('월세', rent) : ''}${ln('보증금 이자', loan, u.loan ? `${big(Math.min(u.loan, dp))}만 원 대출, 연 ${u.rate}%` : '대출이 없어서 0원이에요')}${step('fee', '관리비', u.fee, '집에 맞게 고쳐 주세요')}${step('util', '공과금', u.util, '전기, 가스, 인터넷')}${q.nm ? ln('없는 옵션', q.miss, `${q.nm}개를 새로 사서 ${std().term / 12}년 쓸 때`) : ''}${r ? ln('교통비', bus, r.min > 120 ? '너무 멀어서 뺐어요' : `${esc(place().n)} 왕복, 주 ${p.days}일`) : ''}<div class="sum"><span>합계</span><b>${num(s)}만 원</b></div><p class="say">${rent ? `월세보다 <b>${num(s - rent)}만 원</b> 더 나가요. ` : ''}1년이면 <b>${big(Math.round(s * 12))}만 원</b>이에요.</p><div class="act">${hrt(h)}<a class="btn ghost" href="${url.home(h)}">이 집 자세히</a></div></section>
-  <section class="cd"><h2>옵션 <small class="ex">업체 등록 예시</small></h2>${optRow(h)}${all.length > 1 ? `<h2 class="mt">찜한 집과 견주면</h2>${all.map(a => `<a class="cmp${a.x === h ? ' on' : ''}" href="${url.home(a.x)}"><span><b>${esc(a.x.d.dong)}</b><small>${esc(cls(a.x))}</small></span><span class="bk"><i class="rent" style="width:${(a.x.rent / mx) * 100}%"></i><i class="fee" style="width:${((a.s - a.x.rent) / mx) * 100}%"></i></span><b>${num(a.s)}만</b></a>`).join('')}<div class="key"><span><i class="rent"></i>월세</span><span><i class="fee"></i>그 밖의 비용</span></div>` : '<p class="sm mt">하트로 집을 더 찜하면 여기에서 나란히 비교할 수 있어요.</p>'}</section></div>`;
+  el.innerHTML = `<div class="bg"><section class="tk"><div class="tkh"><b>한 달 영수증</b><span>${esc(h.d.gu)} ${esc(h.d.dong)} ${esc(cls(h))}</span></div>${rent ? ln('월세', rent) : ''}${ln('보증금 이자', loan, u.loan ? `${big(Math.min(u.loan, dp))}만 원 대출, 연 ${u.rate}%` : '대출이 없어서 0원이에요')}${step('fee', '관리비', u.fee, '집에 맞게 고쳐 주세요')}${step('util', '공과금', u.util, '전기, 가스, 인터넷')}${q.nm ? ln('없는 옵션', q.miss, `${q.nm}개를 새로 사서 ${std().term / 12}년 쓸 때`) : ''}${r ? ln('교통비', bus, r.min > 120 ? '너무 멀어서 뺐어요' : `${esc(place().n)} 왕복, 주 ${p.days}일`) : ''}<div class="sum"><span>합계</span><b>${num(s)}만 원</b></div><p class="say">${rent ? `월세보다 <b>${num(s - rent)}만 원</b> 더 나가요. ` : ''}1년이면 <b>${big(Math.round(s * 12))}만 원</b>이에요.</p></section>
+  <div class="rcr"><section class="cd rch"><div class="rcp">${bld(h)}</div><div class="rci"><div class="dh"><h2>${price(h)}</h2>${hrt(h)}</div><p>${esc(h.d.gu)} ${esc(h.d.dong)} ${esc(cls(h))}</p><p>${form(h)}, ${Math.round(area(h))}㎡${h.built ? `, ${h.built}년 준공` : ''}</p><a class="btn" href="${url.home(h)}">매물 보러가기</a></div></section><section class="cd"><h2>옵션 <small class="ex">업체 등록 예시</small></h2>${optRow(h)}${all.length > 1 ? `<h2 class="mt">찜한 집과 견주면</h2>${all.map(a => `<a class="cmp${a.x === h ? ' on' : ''}" href="${url.home(a.x)}"><span><b>${esc(a.x.d.dong)}</b><small>${esc(cls(a.x))}</small></span><span class="bk"><i class="rent" style="width:${(a.x.rent / mx) * 100}%"></i><i class="fee" style="width:${((a.s - a.x.rent) / mx) * 100}%"></i></span><b>${num(a.s)}만</b></a>`).join('')}<div class="key"><span><i class="rent"></i>월세</span><span><i class="fee"></i>그 밖의 비용</span></div>` : '<p class="sm mt">하트로 집을 더 찜하면 여기에서 나란히 비교할 수 있어요.</p>'}</section></div></div>`;
 }

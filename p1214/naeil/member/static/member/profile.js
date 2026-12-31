@@ -100,7 +100,7 @@ function join() {
   };
 }
 function reset() {
-  Object.assign(LF0, { sel: null, v: null, sort: '', n: 30, mine: true, dong: null });
+  Object.assign(LF0, { sel: null, v: null, sort: '', n: 30, mine: true, dong: null, si: '' });
   Object.assign(BF, { form: null, d: null, h: null });
   Object.assign(TF, { sel: null, hard: [], v: null });
   CT.d = null;

@@ -608,3 +608,56 @@
 .ui .bcr input[type='range'] {
   height: 32px;
 }
+
+/* ---------- 영수증 옆의 집 카드 ---------- */
+.ui .rcr {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.ui .rch {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.ui .rcp {
+  position: relative;
+  min-height: 220px;
+}
+.ui .rcp .bld {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ui .rci {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ui .rci h2 {
+  font-size: 25px;
+}
+.ui .rci p {
+  color: #444b47;
+}
+.ui .rci .btn {
+  margin-top: auto;
+  align-self: flex-end;
+}
+@media (max-width: 760px) {
+  .ui .rch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui .rcp {
+    min-height: 160px;
+  }
+  .ui .rci {
+    padding: 18px;
+  }
+  .ui .rci .btn {
+    margin-top: 12px;
+  }
+}
