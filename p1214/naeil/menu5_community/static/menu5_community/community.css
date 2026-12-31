@@ -532,7 +532,7 @@
   }
 }
 .ui .sthd:before {
-  background-image: url('../common/img/emoji/talk.webp');
+  background-image: url('../common/img/emoji/talk.svg');
 }
 
 /* ---------- 광고 자리 : 왼쪽 글 목록이 끝나는 곳까지 늘어남 ---------- */

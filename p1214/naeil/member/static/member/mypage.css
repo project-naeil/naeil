@@ -306,7 +306,7 @@
   }
 }
 .ui .my2 > .hd:before {
-  background-image: url('../common/img/emoji/heart.webp');
+  background-image: url('../common/img/emoji/heart.svg');
 }
 
 /* 조건 질문 (회원가입 화면에서 옮겨 옴) */

@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="{% static 'event_test/test.css' %}" />
   <link rel="stylesheet" href="{% static 'member/mypage.css' %}" />
   {% block css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'common/css/design.css' %}" />   <!-- 다듬기 (늘 맨 마지막) -->
 </head>
 <body data-p="{% block page_name %}{% endblock %}" data-kakao="{{ KAKAO_MAP_KEY }}">
 
@@ -100,6 +101,7 @@
 <script src="{% static 'member/my.js' %}"></script>                     <!-- 마이페이지 -->
 <script src="{% static 'common/js/dock.js' %}"></script>                <!-- 오른쪽 버튼 · 이벤트 카드 -->
 <script src="{% static 'common/js/app.js' %}"></script>                 <!-- 클릭 처리 · 시작 (맨 마지막) -->
+<script src="{% static 'common/js/design.js' %}"></script>              <!-- 슬라이더 색 -->
 {% block js %}{% endblock %}
 </body>
 </html>

@@ -857,130 +857,130 @@
   flex-shrink: 0;
 }
 .hb .e-house {
-  background-image: url('../common/img/emoji/house.webp');
+  background-image: url('../common/img/emoji/house.svg');
 }
 .hb .e-moon {
-  background-image: url('../common/img/emoji/moon.webp');
+  background-image: url('../common/img/emoji/moon.svg');
 }
 .hb .e-shop {
-  background-image: url('../common/img/emoji/shop.webp');
+  background-image: url('../common/img/emoji/shop.svg');
 }
 .hb .e-metro {
-  background-image: url('../common/img/emoji/metro.webp');
+  background-image: url('../common/img/emoji/metro.svg');
 }
 .hb .e-tree {
-  background-image: url('../common/img/emoji/tree.webp');
+  background-image: url('../common/img/emoji/tree.svg');
 }
 .hb .e-muscle {
-  background-image: url('../common/img/emoji/muscle.webp');
+  background-image: url('../common/img/emoji/muscle.svg');
 }
 .hb .e-money {
-  background-image: url('../common/img/emoji/money.webp');
+  background-image: url('../common/img/emoji/money.svg');
 }
 .hb .e-sofa {
-  background-image: url('../common/img/emoji/sofa.webp');
+  background-image: url('../common/img/emoji/sofa.svg');
 }
 .hb .e-crown {
-  background-image: url('../common/img/emoji/crown.webp');
+  background-image: url('../common/img/emoji/crown.svg');
 }
 .hb .e-gift {
-  background-image: url('../common/img/emoji/gift.webp');
+  background-image: url('../common/img/emoji/gift.svg');
 }
 .hb .e-key {
-  background-image: url('../common/img/emoji/key.webp');
+  background-image: url('../common/img/emoji/key.svg');
 }
 .hb .e-talk {
-  background-image: url('../common/img/emoji/talk.webp');
+  background-image: url('../common/img/emoji/talk.svg');
 }
 .hb .e-bell {
-  background-image: url('../common/img/emoji/bell.webp');
+  background-image: url('../common/img/emoji/bell.svg');
 }
 .hb .e-bill {
-  background-image: url('../common/img/emoji/bill.webp');
+  background-image: url('../common/img/emoji/bill.svg');
 }
 .hb .e-puzzle {
-  background-image: url('../common/img/emoji/puzzle.webp');
+  background-image: url('../common/img/emoji/puzzle.svg');
 }
 .hb .e-note {
-  background-image: url('../common/img/emoji/note.webp');
+  background-image: url('../common/img/emoji/note.svg');
 }
 .hb .e-shield {
-  background-image: url('../common/img/emoji/shield.webp');
+  background-image: url('../common/img/emoji/shield.svg');
 }
 .hb .e-bulb {
-  background-image: url('../common/img/emoji/bulb.webp');
+  background-image: url('../common/img/emoji/bulb.svg');
 }
 .hb .e-hands {
-  background-image: url('../common/img/emoji/hands.webp');
+  background-image: url('../common/img/emoji/hands.svg');
 }
 .hb .e-box {
-  background-image: url('../common/img/emoji/box.webp');
+  background-image: url('../common/img/emoji/box.svg');
 }
 .hb .e-siren {
-  background-image: url('../common/img/emoji/siren.webp');
+  background-image: url('../common/img/emoji/siren.svg');
 }
 .hb .e-ask {
-  background-image: url('../common/img/emoji/ask.webp');
+  background-image: url('../common/img/emoji/ask.svg');
 }
 .hb .e-sun {
-  background-image: url('../common/img/emoji/sun.webp');
+  background-image: url('../common/img/emoji/sun.svg');
 }
 .hb .e-heart {
-  background-image: url('../common/img/emoji/heart.webp');
+  background-image: url('../common/img/emoji/heart.svg');
 }
 .hb .e-map {
-  background-image: url('../common/img/emoji/map.webp');
+  background-image: url('../common/img/emoji/map.svg');
 }
 .hb .e-water {
-  background-image: url('../common/img/emoji/water.webp');
+  background-image: url('../common/img/emoji/water.svg');
 }
 .hb .e-trash {
-  background-image: url('../common/img/emoji/trash.webp');
+  background-image: url('../common/img/emoji/trash.svg');
 }
 .hb .e-bento {
-  background-image: url('../common/img/emoji/bento.webp');
+  background-image: url('../common/img/emoji/bento.svg');
 }
 .hb .e-cat {
-  background-image: url('../common/img/emoji/cat.webp');
+  background-image: url('../common/img/emoji/cat.svg');
 }
 .hb .e-phone {
-  background-image: url('../common/img/emoji/phone.webp');
+  background-image: url('../common/img/emoji/phone.svg');
 }
 .hb .e-building {
-  background-image: url('../common/img/emoji/building.webp');
+  background-image: url('../common/img/emoji/building.svg');
 }
 .hb .e-bank {
-  background-image: url('../common/img/emoji/bank.webp');
+  background-image: url('../common/img/emoji/bank.svg');
 }
 .hb .bill > .hd:before {
-  background-image: url('../common/img/emoji/bill.webp');
+  background-image: url('../common/img/emoji/bill.svg');
 }
 .hb .town > .hd:before {
-  background-image: url('../common/img/emoji/puzzle.webp');
+  background-image: url('../common/img/emoji/puzzle.svg');
 }
 .hb .my2 > .hd:before {
-  background-image: url('../common/img/emoji/heart.webp');
+  background-image: url('../common/img/emoji/heart.svg');
 }
 .hb .jn > .hd:before {
-  background-image: url('../common/img/emoji/key.webp');
+  background-image: url('../common/img/emoji/key.svg');
 }
 .hb .sthd:before {
-  background-image: url('../common/img/emoji/talk.webp');
+  background-image: url('../common/img/emoji/talk.svg');
 }
 .hb .ph1:before {
-  background-image: url('../common/img/emoji/note.webp');
+  background-image: url('../common/img/emoji/note.svg');
 }
 .hb .none:before {
-  background-image: url('../common/img/emoji/house.webp');
+  background-image: url('../common/img/emoji/house.svg');
 }
 .hb .ex-card:nth-child(1)::before {
-  background-image: url('../common/img/emoji/note.webp');
+  background-image: url('../common/img/emoji/note.svg');
 }
 .hb .ex-card:nth-child(2)::before {
-  background-image: url('../common/img/emoji/hands.webp');
+  background-image: url('../common/img/emoji/hands.svg');
 }
 .hb .ex-card:nth-child(3)::before {
-  background-image: url('../common/img/emoji/heart.webp');
+  background-image: url('../common/img/emoji/heart.svg');
 }
 
 /* ---------- 배너 그림 (home_banner.html) ---------- */
@@ -1006,20 +1006,26 @@
   font-size: 15px;
   font-weight: 700;
 }
+/* 기차 : 왼쪽 밖에서 들어와 오른쪽 밖으로 완전히 나가고, 2초 쉬었다가 새 기차가 다시 들어옴 (끝없이 반복)
+   달리는 시간 9초 + 쉬는 시간 2초 = 11초.  81.82% = 9 ÷ 11
+   --t0 --t1 : 들어오는 자리와 나가는 자리. 화면 폭에 맞춰 home.js 의 trainEdge 가 넣음 */
 .hb .trn {
-  animation: trn 9s ease-in-out infinite alternate;
+  animation: trn 11s linear infinite;
+  will-change: transform;
 }
 @keyframes trn {
-  from {
-    transform: translateX(-26px);
+  0% {
+    transform: translateX(var(--t0, -960px));
   }
-  to {
-    transform: translateX(26px);
+  81.82%,
+  100% {
+    transform: translateX(var(--t1, 1446px));
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .hb .trn {
     animation: none;
+    transform: translateX(200px);
   }
 }
 @media (max-width: 860px) {

@@ -3499,121 +3499,121 @@ body {
   flex-shrink: 0;
 }
 .ui .e-house {
-  background-image: url('../img/emoji/house.webp');
+  background-image: url('../img/emoji/house.svg');
 }
 .ui .e-moon {
-  background-image: url('../img/emoji/moon.webp');
+  background-image: url('../img/emoji/moon.svg');
 }
 .ui .e-shop {
-  background-image: url('../img/emoji/shop.webp');
+  background-image: url('../img/emoji/shop.svg');
 }
 .ui .e-metro {
-  background-image: url('../img/emoji/metro.webp');
+  background-image: url('../img/emoji/metro.svg');
 }
 .ui .e-tree {
-  background-image: url('../img/emoji/tree.webp');
+  background-image: url('../img/emoji/tree.svg');
 }
 .ui .e-muscle {
-  background-image: url('../img/emoji/muscle.webp');
+  background-image: url('../img/emoji/muscle.svg');
 }
 .ui .e-money {
-  background-image: url('../img/emoji/money.webp');
+  background-image: url('../img/emoji/money.svg');
 }
 .ui .e-sofa {
-  background-image: url('../img/emoji/sofa.webp');
+  background-image: url('../img/emoji/sofa.svg');
 }
 .ui .e-crown {
-  background-image: url('../img/emoji/crown.webp');
+  background-image: url('../img/emoji/crown.svg');
 }
 .ui .e-gift {
-  background-image: url('../img/emoji/gift.webp');
+  background-image: url('../img/emoji/gift.svg');
 }
 .ui .e-key {
-  background-image: url('../img/emoji/key.webp');
+  background-image: url('../img/emoji/key.svg');
 }
 .ui .e-talk {
-  background-image: url('../img/emoji/talk.webp');
+  background-image: url('../img/emoji/talk.svg');
 }
 .ui .e-bell {
-  background-image: url('../img/emoji/bell.webp');
+  background-image: url('../img/emoji/bell.svg');
 }
 .ui .e-bill {
-  background-image: url('../img/emoji/bill.webp');
+  background-image: url('../img/emoji/bill.svg');
 }
 .ui .e-puzzle {
-  background-image: url('../img/emoji/puzzle.webp');
+  background-image: url('../img/emoji/puzzle.svg');
 }
 .ui .e-note {
-  background-image: url('../img/emoji/note.webp');
+  background-image: url('../img/emoji/note.svg');
 }
 .ui .e-shield {
-  background-image: url('../img/emoji/shield.webp');
+  background-image: url('../img/emoji/shield.svg');
 }
 .ui .e-bulb {
-  background-image: url('../img/emoji/bulb.webp');
+  background-image: url('../img/emoji/bulb.svg');
 }
 .ui .e-hands {
-  background-image: url('../img/emoji/hands.webp');
+  background-image: url('../img/emoji/hands.svg');
 }
 .ui .e-box {
-  background-image: url('../img/emoji/box.webp');
+  background-image: url('../img/emoji/box.svg');
 }
 .ui .e-siren {
-  background-image: url('../img/emoji/siren.webp');
+  background-image: url('../img/emoji/siren.svg');
 }
 .ui .e-ask {
-  background-image: url('../img/emoji/ask.webp');
+  background-image: url('../img/emoji/ask.svg');
 }
 .ui .e-sun {
-  background-image: url('../img/emoji/sun.webp');
+  background-image: url('../img/emoji/sun.svg');
 }
 .ui .e-heart {
-  background-image: url('../img/emoji/heart.webp');
+  background-image: url('../img/emoji/heart.svg');
 }
 .ui .e-map {
-  background-image: url('../img/emoji/map.webp');
+  background-image: url('../img/emoji/map.svg');
 }
 .ui .e-water {
-  background-image: url('../img/emoji/water.webp');
+  background-image: url('../img/emoji/water.svg');
 }
 .ui .e-trash {
-  background-image: url('../img/emoji/trash.webp');
+  background-image: url('../img/emoji/trash.svg');
 }
 .ui .e-bento {
-  background-image: url('../img/emoji/bento.webp');
+  background-image: url('../img/emoji/bento.svg');
 }
 .ui .e-cat {
-  background-image: url('../img/emoji/cat.webp');
+  background-image: url('../img/emoji/cat.svg');
 }
 .ui .e-phone {
-  background-image: url('../img/emoji/phone.webp');
+  background-image: url('../img/emoji/phone.svg');
 }
 .ui .e-building {
-  background-image: url('../img/emoji/building.webp');
+  background-image: url('../img/emoji/building.svg');
 }
 .ui .e-bank {
-  background-image: url('../img/emoji/bank.webp');
+  background-image: url('../img/emoji/bank.svg');
 }
 .ui .bill > .hd:before {
-  background-image: url('../img/emoji/bill.webp');
+  background-image: url('../img/emoji/bill.svg');
 }
 .ui .town > .hd:before {
-  background-image: url('../img/emoji/puzzle.webp');
+  background-image: url('../img/emoji/puzzle.svg');
 }
 .ui .jn > .hd:before {
-  background-image: url('../img/emoji/key.webp');
+  background-image: url('../img/emoji/key.svg');
 }
 .ui .none:before {
-  background-image: url('../img/emoji/house.webp');
+  background-image: url('../img/emoji/house.svg');
 }
 .ui .ex-card:nth-child(1)::before {
-  background-image: url('../img/emoji/note.webp');
+  background-image: url('../img/emoji/note.svg');
 }
 .ui .ex-card:nth-child(2)::before {
-  background-image: url('../img/emoji/hands.webp');
+  background-image: url('../img/emoji/hands.svg');
 }
 .ui .ex-card:nth-child(3)::before {
-  background-image: url('../img/emoji/heart.webp');
+  background-image: url('../img/emoji/heart.svg');
 }
 
 body[data-p='home'] #app {

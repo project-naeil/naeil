@@ -72,6 +72,9 @@ menu2_bill/
 | 메뉴 이름 · 순서 | `common/context_processors.py` 의 `MENU` |
 | 헤더 · 하단 | `common/templates/base.html` |
 | 홈 글자와 그림 | `home/templates/home.html` |
+| 홈 배너 기차의 속도 · 쉬는 시간 | `home/static/home/home.css` 의 `.trn` |
+| 버튼 · 카드 · 입력칸의 색, 모서리, 간격 | `common/static/common/css/design.css` 의 맨 위 `:root` (늘 맨 마지막에 불러요) |
+| 홈 배너 모형 그림 | `common/static/common/img/model` · 자리는 `home/templates/home_banner.html` |
 | 자취 가이드 글 | `menu4_guide/views.py` |
 | 오른쪽 이벤트 카드 (기간 · 글자) | `common/static/common/js/dock.js` 의 `EVENT` |
 | '무엇이든 물어보세요' 답 (AI 연결 자리) | `common/static/common/js/dock.js` 의 `askA` |
