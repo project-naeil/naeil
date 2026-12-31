@@ -79,11 +79,12 @@ function conds() {
 }
 function town() {
   if (!ME()) {
-    $('app').innerHTML = gate('동네궁합', '나와 잘 맞는 동네 5곳을 찾아드려요.', [
-      '다니는 곳까지 시간',
-      '감당할 수 있는 월세',
-      '밤길과 생활 편의',
-    ]);
+    $('app').innerHTML = gate(
+      '동네궁합',
+      '나와 잘 맞는 동네 5곳을 찾아드려요.',
+      ['다니는 곳까지 시간', '감당할 수 있는 월세', '밤길과 생활 편의'],
+      '마이페이지에서 조건을 설정하면 나에게 맞는 동네를 추천해 드려요.',
+    );
     return;
   }
   $('app').innerHTML =
@@ -118,8 +119,7 @@ function townRec() {
   const s = a.find(x => x.d.i === TF.sel) || a[0] || null,
     p = P(),
     cntH = x =>
-      x.d.homes.filter(h => h.wn && inCap(h.rent) && inDep(h.dep) && (!p.form || form(h, '월세') === p.form))
-        .length;
+      x.d.homes.filter(h => h.wn && inCap(h.rent) && inDep(h.dep) && (!p.form || form(h, '월세') === p.form)).length;
   $('tb').innerHTML =
     `<div class="tcd">${place() ? '' : `<select id="tsido" aria-label="찾을 지역">${SIDO.map(s => `<option${s === sidoT() ? ' selected' : ''}>${s}</option>`).join('')}</select>`}<p>${[
       place() ? `${esc(place().n)}${p.maxT ? ` ${p.maxT}분 안` : ''}` : '',

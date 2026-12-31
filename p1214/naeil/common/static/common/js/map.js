@@ -78,14 +78,20 @@ function mkGeo() {
     dg: Object.entries(B.dg).flatMap(([s, o]) => Object.entries(o).map(([k, r]) => f(r, { q: dm.get(s + '|' + k) }))),
   };
 }
+/* 지도의 이전 버튼 : 보던 위치를 차례로 적어 두고(VH.a) 하나씩 되돌아감. 동네를 눌러 주소가 바뀐 것도 되돌림 */
+const VH = { r: '', a: [] };
+let VBACK = null; // 주소가 바뀌며 새로 그려질 지도가 이어받을 위치
+const sameV = (a, b) =>
+  Math.abs(a.cx - b.cx) * a.s < 3 && Math.abs(a.cy - b.cy) * a.s < 3 && Math.abs(a.s / b.s - 1) < 0.02;
 function mountMap(host, o) {
   if (!geo) mkGeo();
   host.classList.add('mp');
   host.classList.toggle('kko', !!KK);
-  host.innerHTML = `${KK ? '<div class="kk"></div>' : ''}<canvas></canvas><div class="mks"></div><div class="zm"><button data-z="1.8" aria-label="지도 확대">${ic('plus', 18)}</button><button data-z=".55" aria-label="지도 축소">${ic('minus', 18)}</button><button data-z="0" aria-label="처음 위치로">${ic('back', 18)}</button></div>${o.legend ? `<div class="lg">${o.legend}</div>` : ''}`;
+  host.innerHTML = `${KK ? '<div class="kk"></div>' : ''}<canvas></canvas><div class="mks"></div><div class="zm"><button data-z="1.8" aria-label="지도 확대">${ic('plus', 18)}</button><button data-z=".55" aria-label="지도 축소">${ic('minus', 18)}</button><button data-mback aria-label="바로 전 지도로" title="바로 전 지도로">${ic('back', 18)}</button></div>${o.legend ? `<div class="lg">${o.legend}</div>` : ''}`;
   const cv = host.querySelector('canvas'),
     el = host.querySelector('.mks'),
-    m = { v: { ...o.v }, w: 0, h: 0, o };
+    v0 = VBACK || o.v,
+    m = { v: { ...v0 }, w: 0, h: 0, o };
   let raf = 0,
     lt = 0;
   // 위도 · 경도 → 화면 위치 [x, y]
@@ -102,7 +108,7 @@ function mountMap(host, o) {
   if (KK) {
     m.w = host.clientWidth || innerWidth;
     m.h = host.clientHeight || 500;
-    m.k = new KK.Map(host.querySelector('.kk'), { center: new KK.LatLng(o.v.cy, o.v.cx), level: kLevel(o.v.s) });
+    m.k = new KK.Map(host.querySelector('.kk'), { center: new KK.LatLng(v0.cy, v0.cx), level: kLevel(v0.s) });
     m.k.setMaxLevel(13);
     m.sync = () => {
       const c = m.k.getCenter(),
@@ -288,9 +294,36 @@ function mountMap(host, o) {
     }
     el.innerHTML = (o.marks ? o.marks(m) : '') + flag;
   };
+  // 움직임이 멈추면 지금 위치를 적어 둠
+  let ht;
+  const later = () => {
+    clearTimeout(ht);
+    ht = setTimeout(m.note, 300);
+  };
+  m.note = () => {
+    clearTimeout(ht);
+    const p = VH.a.at(-1);
+    if (MAP !== m || !host.isConnected || (p && p.u === here() && sameV(p.v, m.v))) return;
+    VH.a.push({ u: here(), v: { ...m.v } });
+    if (VH.a.length > 40) VH.a.shift();
+  };
+  m.prev = () => {
+    m.note();
+    if (VH.a.length < 2) {
+      VH.a = [];
+      return o.up ? o.up() : m.zoom(0);
+    }
+    VH.a.pop();
+    const p = VH.a.at(-1);
+    if (p.u === here()) return m.to(p.v.cy, p.v.cx, p.v.s);
+    VH.a.pop();
+    VBACK = p.v;
+    move(p.u);
+  };
   m.paint = l => {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(m.draw);
+    if (l) later();
     if (l && o.moved) {
       clearTimeout(lt);
       lt = setTimeout(o.moved, 170);
@@ -302,6 +335,7 @@ function mountMap(host, o) {
       m.k.setCenter(new KK.LatLng(lat, lng));
     } else Object.assign(m.v, { cy: lat, cx: lng, s: s || m.v.s });
     m.draw();
+    later();
     if (o.moved) o.moved();
   };
   m.zoom = (k, x = m.w / 2, y = m.h / 2) => {
@@ -389,6 +423,10 @@ function mountMap(host, o) {
   };
   MAP = m;
   m.draw();
+  if (VH.r !== route) Object.assign(VH, { r: route, a: [] });
+  m.note();
+  if (VBACK && o.moved) setTimeout(o.moved);
+  VBACK = null;
   return m;
 }
 // 글자가 겹치면 큰 쪽으로 합치고 '외'를 붙임. 시도 이름은 합치지 않고 옆으로 비켜 놓음

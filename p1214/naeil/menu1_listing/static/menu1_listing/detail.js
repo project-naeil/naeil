@@ -1,14 +1,15 @@
 /* =====================================================================
    detail.js : 메뉴1 매물 상세 (사진 · 요약 → 통합 맞춤점수 → 주변 집과 가격 비교 → 중개사가 등록한 정보 → 살아보면 → 중개사 · AI 요약)
    중개사 이름 · 주소 · 위치는 data/03_중개사.csv
-   ★ 등기 · 근저당 · 옵션 · 중개사별 조건은 업체 등록 전이라 모두 같은 예시 (DEX · offers · sopt)
+   ★ 옵션 · 관리비 · 입주 · 방향 · 중개사별 조건은 업체 등록 전이라 모두 같은 예시 (regBox · offers · sopt)
+   전세사기 위험도는 집마다 실거래로 계산 (riskOf)
    ===================================================================== */
 function brokers(d) {
   const o = [];
   for (const q of BYGU.get(d.sido + d.gu)) for (const b of q.bk) o.push(b);
   return o;
 }
-const DV = { sc: 'ok', bi: null };
+const DV = { bi: null };
 /* ---------- 통합 맞춤점수 : 안전 점수와 생활 점수를 섞은 값 (0~100, 50이 그 시도의 가운데) ----------
    안전 = 500m 안 CCTV 수와 지구대 거리,  생활 = 500m 안 편의점 · 세탁소 · 약국 · 카페 수 (core.js 의 safeP · convP)
    로그인 전에는 반씩, 회원은 내 조건에 따라 안전 30~70%  */
@@ -158,34 +159,45 @@ function priceBox(h) {
   <ul class="lgd row"><li><i class="me"></i>이 집</li><li><i class="ok"></i>이 집보다 저렴</li><li><i class="gy"></i>이 집보다 비쌈</li><li class="t">오른쪽으로 갈수록 이 집에서 멀어요${k === '월세' ? '. 월세에 보증금 이자(연 4.5%)를 더한 값이에요' : ''}</li></ul>
   <h3>가장 가까운 집</h3><ol class="nbl">${pick.map((o, i) => `<li><a href="${url.home(o.x)}"><span class="tm">${bld(o.x)}<b class="${worth(o.x, k) < v ? 'lo' : 'up'}">${i + 1}</b></span><span><b>${price(o.x, k)}</b><small>${distT(o.m)}, ${Math.round(area(o.x, k))}㎡${o.x.built ? `, ${o.x.built}년` : ''}</small><small class="df">${df(o)}</small></span></a></li>`).join('')}</ol></section>`;
 }
-/* ---------- 중개사가 등록할 정보 (예시 세 가지) ---------- */
+/* ---------- 중개사가 알려주는 정보 ---------- */
 const DIR = ['남향', 180]; // 방향 : 중개사가 등록하면 그 값으로 바꿈. 남향 180, 동향 90, 서향 270, 북향 0
-const DEX = {
-  ok: ['낮을 때', 0.02, { own: 1, ill: 0, ins: 1 }],
-  mid: ['주의할 때', 0.8, { own: 1, ill: 0, ins: 1 }],
-  no: ['위험할 때', 0.96, { own: 1, ill: 1, ins: 0 }],
-};
-function exInfo(h) {
+/* 전세사기 위험도 : 이 집의 보증금 ÷ 이 집의 추정 집값
+   집값은 실거래로 추정 : 이 건물의 매매 기록 → 같은 시군구 → 같은 시도의 같은 종류 · 비슷한 크기 집의 ㎡당 중간값
+   근저당 · 소유자 · 위반건축물은 가진 자료가 없어서 점수에 넣지 않고 '확인하세요' 로 알려 줌 */
+function houseV(h) {
+  const a = area(h);
+  if (!a) return null;
+  if (h.sn && h.sa) return { v: (h.sp / h.sa) * a, by: '이 건물의 매매 기록' };
+  for (const [l, by] of [
+    [BYGU.get(h.d.sido + h.d.gu), `${h.d.gu || h.d.sido} 비슷한 집의 매매 기록`],
+    [D.filter(d => d.sido === h.d.sido), `${h.d.sido} 비슷한 집의 매매 기록`],
+  ]) {
+    const p = [];
+    for (const d of l)
+      for (const x of d.homes) if (x.sn && x.sa && x.ty === h.ty && Math.abs(x.sa - a) <= a * 0.4) p.push(x.sp / x.sa);
+    if (p.length > 4) return { v: med(p) * a, by: `${by} ${p.length.toLocaleString()}건` };
+  }
+  return null;
+}
+function riskOf(h) {
   const k = kindOf(h),
-    dep = k === '월세' ? h.dep : k === '전세' ? h.j : 0,
-    V = Math.max(20000, Math.ceil((dep * 1.6) / 1000) * 1000),
-    [, t, f] = DEX[DV.sc],
-    mo = t < 0.1 ? 400 : Math.max(0, Math.round((V * t - dep) / 100) * 100),
-    r = Math.round(((dep + mo) / V) * 100),
-    bad = !f.own || f.ill || !f.ins;
-  return {
-    dep,
-    V,
-    mo,
-    r,
-    f,
-    lv:
-      bad || r >= 90
-        ? ['no', '높음', '계약 전에 전문가 상담이 필요해요']
-        : r >= 70
-          ? ['mid', '주의', '반환보증 가입을 먼저 확인하세요']
-          : ['ok', '낮음', '계약 당일 등기부를 한 번 더 확인하세요'],
-  };
+    dep = k === '월세' ? h.dep : k === '전세' ? h.j : null,
+    q = dep === null ? null : houseV(h),
+    r = q ? Math.max(dep ? 1 : 0, Math.round((dep / q.v) * 100)) : null,
+    many = h.ty === '단독·다가구'; // 한 건물에 세입자가 여럿이라 다른 사람 보증금이 먼저일 수 있음
+  const lv =
+    dep === null
+      ? ['ok', '해당 없음', '매매라서 떼일 보증금이 없어요']
+      : r === null
+        ? ['mid', '확인 필요', '비슷한 집의 매매 기록이 적어서 계산하지 못했어요']
+        : r >= 90
+          ? ['no', '높음', '보증금이 집값과 비슷해요. 계약 전에 전문가와 상담하세요']
+          : r >= 70
+            ? ['mid', '주의', '보증금이 집값에 비해 많아요. 반환보증부터 확인하세요']
+            : many
+              ? ['mid', '주의', '다른 세입자의 보증금이 얼마인지 먼저 확인하세요']
+              : ['ok', '낮음', '집값에 비해 보증금이 적은 편이에요'];
+  return { k, dep, q, r, many, lv };
 }
 function jrate(h) {
   const a = [],
@@ -199,24 +211,24 @@ function jrate(h) {
   return a.length > 7 && b.length > 7 ? { r: Math.round((med(a) / med(b)) * 100), n: a.length, m: b.length } : null;
 }
 function regBox(h) {
-  const e = exInfo(h),
-    j = jrate(h),
+  const e = riskOf(h),
+    j = e.k === '전세' ? jrate(h) : null,
     T3 = P().minC || 0,
-    bar = (v, c) => `<i class="${c}" style="width:${Math.min(100, (v / e.V) * 100).toFixed(1)}%"></i>`;
-  return `<div class="exb"><span>${ic('find', 16)}이 칸의 내용은 모두 화면 예시예요. 이 건물의 실제 정보가 아니에요.</span>${seg(
-    Object.entries(DEX).map(([k, v]) => [k, v[0]]),
-    DV.sc,
-    'dex',
-  )}</div>
-  <div class="risk ${e.lv[0]}"><div class="rk1"><small>전세사기 위험도</small><b>${e.lv[1]}</b><p>${e.lv[2]}</p><div class="rlv">${['ok', 'mid', 'no'].map(k => `<i class="${k}${k === e.lv[0] ? ' on' : ''}"></i>`).join('')}</div></div>
-    <div class="rk2"><h3>집값에서 먼저 나갈 돈 <b>${e.r}%</b></h3><div class="stk">${bar(e.mo, 'mgb')}${bar(e.dep, 'dpb')}<u style="left:70%"></u></div><div class="key"><span><i class="mgb"></i>근저당 ${big(e.mo)}만</span><span><i class="dpb"></i>내 보증금 ${big(e.dep)}만</span><span><i></i>집값 ${big(e.V)}만</span></div><p class="sm">70%를 넘으면 경매 때 보증금을 다 못 받을 수 있어요.${j ? ` 이 지역 실거래 전세가율은 <b>${j.r}%</b>예요.` : ''}</p></div>
-    <ul class="rk3">${[
-      [e.f.own, '소유자와 임대인 같음', '소유자와 임대인 다름'],
-      [!e.f.ill, '위반건축물 아님', '위반건축물'],
-      [e.f.ins, '전세보증보험 가능', '전세보증보험 불가'],
-    ]
-      .map(([y, a, b]) => `<li class="${y ? 'y' : 'n'}">${ic(y ? 'tick' : 'warn', 19)}${y ? a : b}</li>`)
-      .join('')}</ul></div>
+    chk = [
+      ...(e.r === null ? [] : [[e.r <= 90, '전세보증보험 집값 기준 안', '전세보증보험 가입이 어려울 수 있어요']]),
+      ...(e.many ? [[0, '', '다른 세입자 보증금을 확인하세요']] : []),
+      [0, '', '등기부에서 근저당을 확인하세요'],
+      [0, '', '소유자와 임대인이 같은지 확인하세요'],
+      [0, '', '건축물대장에서 위반건축물을 확인하세요'],
+    ];
+  return `<div class="risk ${e.lv[0]}"><div class="rk1"><small>이 집의 전세사기 위험도</small><b>${e.lv[1]}</b><p>${e.lv[2]}</p>${e.dep === null || e.r === null ? '' : `<div class="rlv">${['ok', 'mid', 'no'].map(k => `<i class="${k}${k === e.lv[0] ? ' on' : ''}"></i>`).join('')}</div>`}</div>
+    <div class="rk2">${
+      e.r === null
+        ? `<h3>${e.dep === null ? '보증금이 없는 거래예요' : `내 보증금 ${big(e.dep)}만 원`}</h3><p class="sm">${e.dep === null ? '전세나 월세로 바꾸면 위험도를 볼 수 있어요.' : '주변 매매가를 중개사에게 물어보고 보증금과 비교하세요.'}</p>`
+        : `<h3>집값 가운데 내 보증금 <b>${e.r}%</b></h3><div class="stk"><i class="dpb" style="width:${Math.min(100, e.r)}%"></i><u style="left:70%"></u></div><div class="key"><span><i class="dpb"></i>내 보증금 ${big(e.dep)}만</span><span><i class="ln70"></i>70% 주의선</span></div><p class="sm">집값은 ${esc(e.q.by)}으로 추정했어요. 70%를 넘으면 경매 때 보증금을 다 못 받을 수 있어요. 근저당은 아직 반영하지 못했어요.${j ? ` 이 지역의 평균 전세가율은 <b>${j.r}%</b>예요.` : ''}</p>`
+    }</div>
+    <ul class="rk3">${chk.map(([y, a, b]) => `<li class="${y ? 'y' : 'n'}">${ic(y ? 'tick' : 'warn', 19)}${y ? a : b}</li>`).join('')}</ul></div>
+  <p class="sm exn">${ic('find', 16)}아래 관리비, 입주, 최소 계약, 방향, 옵션은 업체 등록 전이라 화면 예시예요.</p>
   <dl class="fac">${[
     ['bill', '관리비', '월 7만 원', '수도, 인터넷 포함'],
     ['cal', '입주', '바로 가능', ''],

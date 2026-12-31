@@ -27,9 +27,11 @@ function head() {
     });
   }
   // 하단 약관 링크 : 지금 보는 것만 흰색
-  document.querySelectorAll('.ft-policy a').forEach(a =>
-    a.pathname === location.pathname ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'),
-  );
+  document
+    .querySelectorAll('.ft-policy a')
+    .forEach(a =>
+      a.pathname === location.pathname ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'),
+    );
   document.querySelectorAll('[data-nick]').forEach(e => (e.textContent = mem.me));
   document.querySelector('#header').classList.toggle('scrolled', scrollY > 20);
   if (DRW) drawer(false);
@@ -123,5 +125,5 @@ const bkBar = () => {
     `<button data-back>${ic('left', 18)}이전</button><nav class="crumb" aria-label="현재 위치">${t.map(([n, l], i) => (i === t.length - 1 ? `<b aria-current="page">${esc(n)}</b>` : `<a href="${l}">${esc(n)}</a>`)).join(ic('go', 13))}</nav>`;
 };
 // 로그인 전에 보여 주는 안내
-const gate = (t, d, ls) =>
-  `<div class="pg"><section class="gate"><h1>${t}</h1><p>${d}</p><ul>${ls.map(x => `<li>${ic('tick', 18)}${x}</li>`).join('')}</ul><div class="act"><a class="btn" href="${url.join}">가입하고 시작하기</a><a class="btn ghost" href="${url.login}">로그인</a></div></section></div>`;
+const gate = (t, d, ls, note = '') =>
+  `<div class="pg"><section class="gate"><h1>${t}</h1><p>${d}</p><ul>${ls.map(x => `<li>${ic('tick', 18)}${x}</li>`).join('')}</ul><div class="act"><a class="btn" href="${url.login}">로그인</a><a class="btn ghost" href="${url.join}">회원가입</a></div>${note ? `<p class="gnt">${note}</p>` : ''}</section></div>`;

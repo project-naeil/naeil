@@ -162,6 +162,8 @@ document.addEventListener('click', e => {
     MAP.to(la, lo, s);
   } else if (d.z) {
     if (MAP) MAP.zoom(+d.z);
+  } else if (has0('mback')) {
+    if (MAP) MAP.prev();
   } else if (has0('view')) {
     LF0.view = LF0.view === 'map' ? 'list' : 'map';
     LF0.v = { ...MAP.v };
@@ -216,14 +218,6 @@ document.addEventListener('click', e => {
     keep(() => bredo());
     const q = document.querySelector(`[data-st="${d.st}"]`);
     if (q) q.focus({ preventScroll: true });
-  } else if (d.dex) {
-    DV.sc = d.dex;
-    const q = document.activeElement === t;
-    $('reg').innerHTML = regBox(homeNow());
-    if (q) {
-      const n = document.querySelector(`[data-dex="${d.dex}"]`);
-      if (n) n.focus({ preventScroll: true });
-    }
   } else if (d.ct) ctS(DV.bl[+d.ct], `${price(homeNow())}, ${homeNow().d.dong}`);
   else if (d.ctx) {
     post(url.save + 'consult/', { delete: +d.ctx }).then(o => {

@@ -1768,3 +1768,18 @@
 .ui #mcnt {
   border-radius: 10px;
 }
+.ui #reg > .risk {
+  margin-top: 14px;
+}
+.ui .exn {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 16px;
+}
+.ui .key .ln70 {
+  width: 2px;
+  height: 14px;
+  border-radius: 0;
+  background: #16291f;
+}

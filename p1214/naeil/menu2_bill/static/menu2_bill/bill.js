@@ -94,7 +94,8 @@ function bill(a, b, c) {
   const p = P(),
     F = BF,
     u = U();
-  if (F.form === null) Object.assign(F, { form: p.form || '원룸', dep: p.dep || 30000, cap: (p.cap || DEF.cap) + HC() });
+  if (F.form === null)
+    Object.assign(F, { form: p.form || '원룸', dep: p.dep || 30000, cap: (p.cap || DEF.cap) + HC() });
   if (a === 'h' && HID.get(b)) {
     const h = HID.get(b);
     F.h = h.i;
@@ -191,68 +192,70 @@ function bview() {
   el.className = '';
   el.innerHTML = '';
   mountMap(el, {
-      v: bviewV(),
-      home: bviewV,
-      pick: () => (F.d !== null ? D[F.d] : null),
-      tap: d => {
-        move(lv === 'sido' ? bh(d.sido) : lv === 'gu' && d.sido === F.s ? bh(d.sido, d.gu) : dh(d));
-      },
-      legend: `<i style="background:${GC.g}"></i>저렴한 편<i style="background:${GC.y}"></i>평균<i style="background:${GC.r}"></i>비싼 편`,
-      tint: () => {
-        const dg = new Map(),
-          gu = new Map(),
-          q = {};
-        if (lv === 'sido' || lv === 'gu') {
-          const t = new Map(UL.map(x => [x.t, GC[gM(x.m)]]));
-          BD.forEach((e, i) => {
-            const c = t.get(lv === 'sido' ? e.d.sido : e.d.gu);
-            dg.set(i, c);
-            gu.set(e.d.sido + e.d.gu, c);
-          });
-        } else
-          BD.forEach((e, i) => {
-            dg.set(i, GC[gM(e.m)]);
-            (q[e.d.sido + e.d.gu] ||= []).push(e.m);
-          });
-        for (const k in q) gu.set(k, GC[gM(med(q[k]))]);
-        return { dg, gu };
-      },
-      marks: m => {
-        if (F.d !== null) {
-          const e = BD.get(F.d),
-            o = [];
-          return e
-            ? e.i
-                .map(h => {
-                  const [x, y] = m.at(h.lat, h.lng);
-                  if (
-                    x < 0 ||
-                    y < 14 ||
-                    x > m.w ||
-                    y > m.h ||
-                    (h.i !== F.h && o.some(([a, b]) => Math.abs(a - x) < 66 && Math.abs(b - y) < 28))
-                  )
-                    return '';
-                  o.push([x, y]);
-                  return `<button class="mk pin${h.i === F.h ? ' on' : ''}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px" data-rc="${h.i}">${big(h.dep)}/${Math.round(h.rent)}</button>`;
-                })
-                .join('')
-            : '';
-        }
-        const hr = new Map(UL.map(x => [x.t, x.href]));
-        return spread(
-          UL.filter(x => x.n).map(x => ({ t: x.t, t0: x.t, n: x.n, la: x.la, lo: x.lo })),
-          m,
-          lv === 'sido',
+    v: bviewV(),
+    home: bviewV,
+    // 링크로 바로 들어와서 되돌아갈 지도가 없으면 한 단계 넓은 지역으로
+    up: () => (F.s ? move(F.d !== null ? bh(F.s, F.g) : F.g ? bh(F.s) : bh()) : toast('처음 지도예요')),
+    pick: () => (F.d !== null ? D[F.d] : null),
+    tap: d => {
+      move(lv === 'sido' ? bh(d.sido) : lv === 'gu' && d.sido === F.s ? bh(d.sido, d.gu) : dh(d));
+    },
+    legend: `<i style="background:${GC.g}"></i>저렴한 편<i style="background:${GC.y}"></i>평균<i style="background:${GC.r}"></i>비싼 편`,
+    tint: () => {
+      const dg = new Map(),
+        gu = new Map(),
+        q = {};
+      if (lv === 'sido' || lv === 'gu') {
+        const t = new Map(UL.map(x => [x.t, GC[gM(x.m)]]));
+        BD.forEach((e, i) => {
+          const c = t.get(lv === 'sido' ? e.d.sido : e.d.gu);
+          dg.set(i, c);
+          gu.set(e.d.sido + e.d.gu, c);
+        });
+      } else
+        BD.forEach((e, i) => {
+          dg.set(i, GC[gM(e.m)]);
+          (q[e.d.sido + e.d.gu] ||= []).push(e.m);
+        });
+      for (const k in q) gu.set(k, GC[gM(med(q[k]))]);
+      return { dg, gu };
+    },
+    marks: m => {
+      if (F.d !== null) {
+        const e = BD.get(F.d),
+          o = [];
+        return e
+          ? e.i
+              .map(h => {
+                const [x, y] = m.at(h.lat, h.lng);
+                if (
+                  x < 0 ||
+                  y < 14 ||
+                  x > m.w ||
+                  y > m.h ||
+                  (h.i !== F.h && o.some(([a, b]) => Math.abs(a - x) < 66 && Math.abs(b - y) < 28))
+                )
+                  return '';
+                o.push([x, y]);
+                return `<button class="mk pin${h.i === F.h ? ' on' : ''}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px" data-rc="${h.i}">${big(h.dep)}/${Math.round(h.rent)}</button>`;
+              })
+              .join('')
+          : '';
+      }
+      const hr = new Map(UL.map(x => [x.t, x.href]));
+      return spread(
+        UL.filter(x => x.n).map(x => ({ t: x.t, t0: x.t, n: x.n, la: x.la, lo: x.lo })),
+        m,
+        lv === 'sido',
+      )
+        .slice(0, 60)
+        .map(
+          e =>
+            `<a class="mk cl" style="left:${e.x.toFixed(0)}px;top:${e.y.toFixed(0)}px" href="${hr.get(e.t0)}">${esc(e.t)}<b>${e.n.toLocaleString()}</b></a>`,
         )
-          .slice(0, 60)
-          .map(
-            e =>
-              `<a class="mk cl" style="left:${e.x.toFixed(0)}px;top:${e.y.toFixed(0)}px" href="${hr.get(e.t0)}">${esc(e.t)}<b>${e.n.toLocaleString()}</b></a>`,
-          )
-          .join('');
-      },
-    });
+        .join('');
+    },
+  });
 }
 function bside() {
   const el = $('bs'),

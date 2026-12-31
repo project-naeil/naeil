@@ -77,7 +77,7 @@ menu2_bill/
 | '무엇이든 물어보세요' 답 (AI 연결 자리) | `common/static/common/js/dock.js` 의 `askA` |
 | 커뮤니티 광고 자리 | `menu5_community/static/menu5_community/story.js` 의 `AD0` |
 | 커뮤니티 예시 글 · 모임 · 가게 | `menu5_community/static/menu5_community/story.js` 의 `SEED` `MEET` `SHOP` `BUY` |
-| 매물 상세의 등기 · 옵션 예시 | `menu1_listing/static/menu1_listing/detail.js` 의 `DEX` `offers` |
+| 매물 상세의 관리비 · 옵션 예시 | `menu1_listing/static/menu1_listing/detail.js` 의 `regBox` `offers` |
 | DB 테이블 | `member/models.py` `menu5_community/models.py` `board/models.py` (고친 뒤 `makemigrations` → `migrate`) |
 
 ## 카카오맵 켜기
@@ -113,4 +113,4 @@ menu2_bill/
 
 ## 아직 예시인 것
 
-매물 상세의 등기 · 근저당 · 옵션 · 중개사별 조건 · AI 요약, 안심번호(0507-0000-0000), 커뮤니티의 기본 글 · 모임 · 가게 · 같이 사기, '무엇이든 물어보세요'의 답. 화면에도 예시라고 적혀 있어요.
+매물 상세의 관리비 · 입주 · 방향 · 옵션 · 중개사별 조건 · AI 요약, 안심번호(0507-0000-0000), 커뮤니티의 기본 글 · 모임 · 가게 · 같이 사기, '무엇이든 물어보세요'의 답. 화면에도 예시라고 적혀 있어요.

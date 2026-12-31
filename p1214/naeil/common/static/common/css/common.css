@@ -3717,3 +3717,19 @@ body[data-p='home'] #app {
   gap: 6px 20px;
   margin: 8px 0 0;
 }
+.ui .gate {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ui .gate .act {
+  width: 100%;
+  max-width: 310px;
+  flex-wrap: nowrap;
+}
+.ui .gate .act .btn {
+  flex: 1;
+  min-width: 0;
+}
+.ui .gate .gnt {
+  font-size: 15px;
+  font-weight: 600;
+}
