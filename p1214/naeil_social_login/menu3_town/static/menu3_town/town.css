@@ -1,0 +1,194 @@
+/* =====================================================================
+   town.css : 메뉴3 동네궁합
+   ===================================================================== */
+.ui #tmap .lg i {
+  border-radius: 2px;
+}
+.ui #tmap {
+  height: 400px;
+  border-radius: 4px;
+  border: 0;
+}
+.ui .t5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.ui .t5 > li {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: 0.15s;
+}
+.ui .t5 > li.on {
+  border-color: var(--ac);
+}
+.ui .t5 > li > button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: center;
+}
+.ui .rkb {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.ui .tn {
+  display: grid;
+  line-height: 1.3;
+  min-width: 0;
+}
+.ui .tn b {
+  font-size: 18px;
+}
+.ui .sc0 {
+  grid-column: 1/-1;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.ui .sc0 b {
+  font-size: 34px;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.ui .t5 ul {
+  display: grid;
+  gap: 7px;
+  margin-top: auto;
+}
+.ui .t5 ul li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 650;
+}
+.ui .t5 ul svg {
+  color: #a3aba6;
+}
+.ui .t5 .btn {
+  padding: 0 10px;
+}
+@media (max-width: 1000px) {
+  .ui .t5 {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .ui .t5 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui .t5 > li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+  }
+  .ui .t5 > li > button {
+    grid-template-columns: auto 1fr auto;
+  }
+  .ui .sc0 {
+    grid-column: auto;
+    margin: 0;
+  }
+  .ui .sc0 b {
+    font-size: 26px;
+  }
+  .ui .t5 > li > button {
+    grid-column: 1/-1;
+  }
+  .ui .t5 ul {
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+    margin: 0;
+    align-items: center;
+  }
+  .ui .t5 ul li {
+    gap: 4px;
+  }
+  .ui #tmap {
+    height: 300px;
+  }
+}
+.ui .tcd {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: -8px 0 18px;
+  flex-wrap: wrap;
+}
+.ui .tcd p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  color: #565e51;
+}
+.ui .tcd span:not(:last-child):after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  background: #c5cbc6;
+  margin: 0 12px;
+}
+.ui .tcd select {
+  height: 40px;
+  border: 1px solid #cdd4d0;
+  padding: 0 10px;
+  background: #fff;
+}
+.ui .t5 .btn {
+  background: var(--g);
+  border-color: var(--g);
+  color: #fff;
+}
+.ui .t5 .btn:hover {
+  background: var(--gd);
+  border-color: var(--gd);
+  color: #fff;
+}
+.ui .town .tcd {
+  margin-top: 0;
+}
+.ui .t5 > li.on {
+  border: 2px solid var(--g);
+  box-shadow: none;
+}
+.ui .rkb {
+  background: #d6ece0;
+  color: var(--gd);
+}
+.ui .on .rkb {
+  background: var(--g);
+  color: #fff;
+}
+.ui .rkb .em {
+  width: 24px;
+  height: 24px;
+}
+.ui .sc0 {
+  color: var(--gd);
+}
+.ui .sc0 b {
+  color: var(--g);
+}
+@media (max-width: 1000px) {
+  .ui .t5 .sc0 b {
+    color: var(--g);
+  }
+}
+@media (max-width: 760px) {
+  .ui .t5 a.btn:after {
+    display: none;
+  }
+  .ui .t5 ul li {
+    white-space: nowrap;
+  }
+}

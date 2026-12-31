@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+{% comment %}
+=====================================================================
+ home/templates/home.html : 첫 화면        주소 /        함수 home/views.py 의 index()
+   움직임 : static/home/home.js    모양 : static/home/home.css
+   notices · faqs : 공지사항 3개, 자주묻는질문 3개 (board 앱의 DB)
+=====================================================================
+{% endcomment %}
+{% block page_name %}home{% endblock %}
+{% block app_class %}hb{% endblock %}
+{% block main %}
+<section class="mb" aria-label="메인 배너">
+  <div class="mb-photo">
+    <h1><span>처음 사는 동네도</span><br/>안심할 수 있게</h1><i class="hart" aria-hidden="true"></i>
+    <form class="mb-search" action="{% url 'listing:list' %}" method="get">
+      <label><span class="blind">지역 선택</span><select name="sido"><option value="">지역 선택</option>{% for s in sidos %}<option>{{ s }}</option>{% endfor %}</select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <label><span class="blind">거래 유형</span><select name="kind"><option value="">거래 유형</option><option>월세</option><option>전세</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <label><span class="blind">주거 형태</span><select name="type"><option value="">주거 형태</option><option>원룸</option><option>투룸</option><option>오피스텔</option><option>쓰리룸 이상</option><option>아파트</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <label><span class="blind">예산 선택</span><select name="max"><option value="">예산 선택</option><option value="50">월 50만원 이하</option><option value="60">월 60만원 이하</option><option value="70">월 70만원 이하</option><option value="80">월 80만원 이하</option><option value="100">월 100만원 이하</option></select><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 3 5 6.8 8.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+      <button>동네 찾기</button>
+    </form>
+  </div>
+  
+</section>
+
+<section class="sec" id="service">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="num">OUR SERVICE</span>
+      <h2>회사 · 학교 · 생활패턴으로,<br/>내일 살 동네를 미리 살아봐요</h2>
+    </div>
+
+    <div class="svc" data-reveal>
+      <div class="svc-visual"><img class="svc-photo" src="{% static 'home/img/svc_listing.webp' %}" alt="" loading="lazy" width="666" height="372"></div>
+      <div class="svc-txt">
+        <span class="tag">맞춤매물</span>
+        <h3>전국 지도에서 고르고<br/>한 달 비용까지 한눈에</h3>
+        <p>시·도부터 동까지 눌러 매물을 좁히고, 매물 상세에서 등기부 사전 분석 점수와 월세 · 관리비 · 교통비를 합친 한 달 총비용을 보여 드려요.</p>
+        <ul><li>중개사 등록 시점에 미리 분석한 등기 안심 점수</li><li>귀갓길 보안등 · CCTV와 입주 전 진단</li></ul>
+        <a href="{% url 'listing:list' %}" class="more">맞춤매물 보러가기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </div>
+
+    <div class="svc rev" data-reveal>
+      <div class="svc-visual v2"><img class="svc-photo" src="{% static 'home/img/svc_bill.webp' %}" alt="" loading="lazy"></div>
+      <div class="svc-txt">
+        <span class="tag">한 달 영수증</span>
+        <h3>내 예산으로 살 수 있는<br/>동네 찾기</h3>
+        <p>집 형태와 보증금, 한 달 주거비를 정하면 시 · 구 · 동 순서로 들어갈 수 있는 집을 보여 드려요. 보증금 대출 이자까지 넣어 계산해요.</p>
+        <ul><li>시 · 구 · 동별 예산 안 집 수와 안전 · 편의</li><li>관리비 · 공과금 · 이자까지 넣은 한 달 영수증</li></ul>
+        <a href="{% url 'bill:bill' %}" class="more">예산으로 찾기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </div>
+
+    <div class="svc" data-reveal>
+      <div class="svc-visual v3">
+        <div class="mock-quiz">
+          <div class="mq-prog"><span>나의 생활 취향 1/3</span></div>
+          <div class="mq-bar"><i style="width:10%"></i></div>
+          <h4>집에 돌아오는 길,<br/>어떤 순간에 마음이 놓이나요?</h4>
+          <div class="mq-opt on">늦은 밤에도 골목이 환할 때 <span>✓</span></div>
+          <div class="mq-opt">집 가까이에 가게가 열려 있을 때</div>
+          <div class="mq-opt">역에서 금방 집에 도착할 때</div>
+        </div>
+        <div class="mq-res">취향 3개 · 조건 4개</div>
+      </div>
+      <div class="svc-txt">
+        <span class="tag">동네궁합</span>
+        <h3>세 가지 일상을 떠올리면<br/>그 동네의 하루를 미리</h3>
+        <p>마음이 놓이는 순간과 포기하기 힘든 조건을 고르면 안 맞는 동네는 걸러 내고, 맞는 동네에서의 하루와 한 달 생활비를 미리 보여 드려요.</p>
+        <ul><li>취향 3개와 조건 4개, 약 1분</li><li>하루 미리보기 · 한 달 생활비 · AI 생활분석</li></ul>
+        <a href="{% url 'event:test' %}" class="more">동네궁합 시작하기<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-sec">
+  <div class="wrap">
+    <h2 data-reveal>청년 자취에 필요한 공공데이터를 모아<br/>동네의 하루를 숫자로 보여드려요</h2>
+    
+    <div class="stats" data-reveal>
+      <div class="stat"><strong><span class="count" data-to="3554">0</span><small>개 동</small></strong><p>지도에서 찾아볼 수 있는 전국 행정동</p></div>
+      <div class="stat"><strong><span class="count" data-to="1044908">0</span><small>건</small></strong><p>CCTV · 보안등 · 편의시설 위치 데이터</p></div>   
+      <div class="stat"><strong><span class="count" data-to="194">0</span><small>곳</small></strong><p>이름으로 찾을 수 있는 학교 · 회사</p></div>
+      <div class="stat"><strong><span class="count" data-to="6">0</span><small>가지</small></strong><p>동네를 보는 기준 : 통근 · 편의 · 안전 · 여가 · 가성비 · 자연</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec explore">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <span class="num">MORE</span>
+      <h2>자취 준비, 더 꼼꼼하게</h2>
+      <p>계약 전 확인부터 이웃과의 정보 나눔까지 챙겨 드려요.</p>
+    </div>
+    <div class="ex-grid">
+      <a href="{% url 'guide:steps' %}" class="ex-card" data-reveal>
+        <span class="cat">자취 가이드</span>
+        <h4>계약 · 지원 챙기기</h4>
+        <p>집 구하는 순서, 전세 위험 신호, 피해 대처, 청년 주거 지원까지</p>
+        <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a href="{% url 'community:story' %}" class="ex-card" data-reveal>
+        <span class="cat">커뮤니티</span>
+        <h4>이웃과 나누기</h4>
+        <p>동네 이야기 · 소식, 같은 학교 · 회사 사람들의 글, 자취생 공구</p>
+        <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a href="{% url 'member:mypage' %}" class="ex-card" data-reveal>
+        <span class="cat">찜 목록</span>
+        <h4>찜 · 비교함</h4>
+        <p>담아 둔 매물을 한 달 비용 · 등기 점수로 나란히 비교하고 기록으로 남겨요</p>
+        <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="banner">
+  <div class="wrap">
+    <div class="bn" data-reveal>
+      <svg class="deco" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#7fe0ad" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="100" cy="100" r="70" fill="none" stroke="#7fe0ad" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="100" cy="100" r="44" fill="none" stroke="#7fe0ad" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/></svg>
+      <div>
+        <small>DATA SOURCE</small>
+        <h3>생활만족도와 안심 점수는<br/>어떤 데이터로 만들어졌을까요?</h3>
+      </div>
+      <a href="{% url 'etc:data' %}">데이터 출처 보기 →</a>
+    </div>
+  </div>
+</section>
+
+<section class="board-sec">
+  <div class="wrap board">
+    <div data-reveal>
+      <div class="bd-head"><h4>공지사항</h4><a href="{% url 'board:notice' %}">더보기 +</a></div>
+      <ul class="bd-list">
+        {% for n in notices %}
+        <li><a href="{% url 'board:nview' n.pk %}"><span>{{ n.title }}</span></a></li>
+        {% empty %}
+        <li><a href="{% url 'board:notice' %}"><span>등록된 공지사항이 없어요</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div data-reveal>
+      <div class="bd-head"><h4>자주묻는질문</h4><a href="{% url 'board:faq' %}">더보기 +</a></div>
+      <ul class="bd-list">
+        {% for f in faqs %}<li><a href="{% url 'board:faq' %}#faq{{ f.pk }}"><span><b class="q">Q</b>{{ f.question }}</span></a></li>{% endfor %}
+      </ul>
+    </div>
+    <div class="cs-box" data-reveal>
+      <h4>고객센터</h4>
+      <strong>평일 10:00 ~ 18:00</strong>
+      <p>점심 12:30 ~ 13:30 · 주말 · 공휴일 휴무</p>
+      <div class="cs-btns"><a href="{% url 'board:qna' %}" class="fill">Q&amp;A 문의하기</a><a href="{% url 'board:support' %}">고객센터</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
