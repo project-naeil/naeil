@@ -1,7 +1,7 @@
 # =====================================================================
 # member/views.py : 👤 회원 (회원가입 · 로그인 · 마이페이지)
 #   화면은 static/member/ 의 js 가 그리고, 저장은 아래 api_ 함수가 DB 에 함
-#   join()      회원가입 (아이디). 카카오 · 네이버 · 구글 가입은 social.py
+#   join()      회원가입 (아이디). 이메일 인증은 mail.py, 카카오 · 네이버 · 구글 가입은 social.py
 #   api_save()  조건 · 찜 · 예산안 저장      POST /member/api/save/
 #   api_consult() 상담 신청 · 지우기         POST /member/api/consult/
 # =====================================================================
@@ -14,6 +14,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from . import mail
 from .forms import JoinForm, ProfileForm, clean_nick
 from .models import BudgetPlan, Consult, Like, Profile
 
@@ -55,16 +56,18 @@ def first_error(form):
 def join(request):
     if request.user.is_authenticated:
         return redirect('home:index')
-    form = JoinForm(request.POST if request.method == 'POST' else None)
+    done = mail.okay(request)                                # 인증이 끝난 이메일 (mail.py)
+    form = JoinForm(request.POST if request.method == 'POST' else None, mail=done)
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             user = form.save()
             Profile.objects.create(user=user, nickname=form.cleaned_data['nick'])
+        request.session.pop('mail', None)                   # 인증은 가입 한 번에만 씀
         login(request, user)
         to = request.GET.get('next', '')
         ok = url_has_allowed_host_and_scheme(to, {request.get_host()}, require_https=request.is_secure())
         return redirect(to if ok else 'member:mypage')      # 마이페이지에서 조건을 고름
-    return render(request, 'join.html', {'form': form})
+    return render(request, 'join.html', {'form': form, 'mail_done': done})
 
 
 def mypage(request):

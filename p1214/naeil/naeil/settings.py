@@ -142,3 +142,14 @@ OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')    # '무엇이든 물어보세
 
 # 소셜 로그인 키 : 비워 두면 그 버튼은 '준비 중' 이라고 나옴 (발급 방법은 README.md)
 SOCIAL_KEYS = {k: {'id': os.getenv(f'{k.upper()}_LOGIN_ID', '').strip(), 'secret': os.getenv(f'{k.upper()}_LOGIN_SECRET', '').strip()} for k in ('kakao', 'naver', 'google')}
+
+# 가입 인증 메일을 보내는 계정 : 지메일 · 네이버 메일 주소와 '앱 비밀번호' (만드는 방법은 README.md)
+#   비워 두면 메일을 보내지 않고 인증번호가 서버 창(터미널)에 나옴
+MAIL_ID = os.getenv('MAIL_ID', '').strip()
+MAIL_PASSWORD = os.getenv('MAIL_PASSWORD', '').replace(' ', '').strip()
+MAIL_READY = bool(MAIL_ID and MAIL_PASSWORD)
+EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if MAIL_READY else 'console'}.EmailBackend"
+EMAIL_HOST = 'smtp.naver.com' if MAIL_ID.lower().endswith('@naver.com') else 'smtp.gmail.com'
+EMAIL_PORT, EMAIL_USE_TLS, EMAIL_TIMEOUT = 587, True, 10
+EMAIL_HOST_USER, EMAIL_HOST_PASSWORD = MAIL_ID, MAIL_PASSWORD
+DEFAULT_FROM_EMAIL = f'내일의 집 <{MAIL_ID}>' if MAIL_ID else 'naeil@localhost'

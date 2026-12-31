@@ -299,6 +299,64 @@
 .ui .jn .fr2 .full {
   grid-column: 1 / -1;
 }
+.ui .jn .mv {
+  display: grid;
+  gap: 5px;
+}
+.ui .jn .mvr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 8px;
+}
+.ui .jn .mvr[hidden],
+.ui .jn .mvr [hidden] {
+  display: none;
+}
+.ui .jn .mvr:has(#msend[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ui .jn .mvr input {
+  font-size: 14px;
+  font-weight: 650;
+}
+.ui .jn .mvr .btn {
+  height: 44px;
+  min-height: 0;
+  padding: 0 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ui .jn .mvr .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ui .jn .mvc {
+  position: relative;
+}
+.ui .jn .mvc em {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 650;
+  color: #b3401f;
+}
+.ui .jn .msay {
+  font-size: 14px;
+  color: #5c6660;
+}
+.ui .jn .msay:empty {
+  display: none;
+}
+.ui .jn .msay.ok {
+  color: var(--g);
+  font-weight: 650;
+}
+.ui .jn .msay.no {
+  color: #b3401f;
+}
 .ui .jn .btn.wide {
   width: 88%;
   margin-inline: auto;

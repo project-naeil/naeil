@@ -422,7 +422,7 @@ document.addEventListener('submit', e => {
     if (!ns.length) return toast('필요한 옵션을 하나 이상 골라주세요');
     u.std = {
       need: ns,
-      price: Object.fromEntries(Object.keys(OPT).map(k => [k, Math.max(0, +f.get('p_' + k) || 0)])),
+      price: {},
       term: +f.get('term'),
     };
     u.fee = +f.get('fee') || 0;

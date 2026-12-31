@@ -10,7 +10,7 @@ const OPT = {
   closet: ['옷장', 15],
 };
 const std = () => U().std,
-  optP = k => std().price[k] ?? OPT[k][1],
+  optP = k => OPT[k][1],
   optC = k => optP(k) / std().term,
   HC = () => U().fee + U().util,
   loanI = v => (Math.min(U().loan || 0, v) * (U().rate || 0)) / 1200;
@@ -127,12 +127,12 @@ const optRow = h => {
 const stdF = () => {
   const s = std(),
     u = U();
-  return `<form id="stf" class="fm1"><fieldset><legend>나에게 꼭 필요한 옵션과 새로 살 때 가격 <small>만 원, 바꿀 수 있어요</small></legend><div class="stg">${Object.entries(
+  return `<form id="stf" class="fm1"><fieldset><legend>나에게 필요한 옵션 <small>눌러서 골라 주세요</small></legend><div class="cps0">${Object.entries(
     OPT,
   )
     .map(
       ([k, [n]]) =>
-        `<div><label class="ck0"><input type="checkbox" name="need" value="${k}"${s.need.includes(k) ? ' checked' : ''}>${n}</label><input type="number" name="p_${k}" min="0" max="500" value="${optP(k)}" aria-label="${n} 가격"></div>`,
+        `<label><input type="checkbox" name="need" value="${k}"${s.need.includes(k) ? ' checked' : ''}><span>${n}</span></label>`,
     )
     .join('')}</div></fieldset><div class="fr2"><label>살 기간<select name="term">${[
     [12, '1년'],
@@ -142,6 +142,6 @@ const stdF = () => {
     .map(([v, t]) => `<option value="${v}"${v === s.term ? ' selected' : ''}>${t}</option>`)
     .join(
       '',
-    )}</select></label><label>관리비 (만 원)<input type="number" name="fee" min="0" max="100" value="${u.fee}"></label><label>공과금 (만 원)<input type="number" name="util" min="0" max="100" value="${u.util}"></label><label>보증금 중 대출 (만 원)<input type="number" name="loan" min="0" max="100000" step="10" value="${u.loan}"></label><label>대출 이자 (연 %)<input type="number" name="rate" min="0" max="20" step="0.1" value="${u.rate}"></label></div><button class="btn wide">이 기준으로 계산하기</button><p class="sm">옵션 가격은 처음에 넣어 둔 가정값이에요. 없는 옵션은 새로 산다고 보고, 가격을 살 기간으로 나눠 한 달 비용에 더해요.</p></form>`;
+    )}</select></label><label>관리비 (만 원)<input type="number" name="fee" min="0" max="100" value="${u.fee}"></label><label>공과금 (만 원)<input type="number" name="util" min="0" max="100" value="${u.util}"></label><label>보증금 중 대출 (만 원)<input type="number" name="loan" min="0" max="100000" step="10" value="${u.loan}"></label><label>대출 이자 (연 %)<input type="number" name="rate" min="0" max="20" step="0.1" value="${u.rate}"></label></div><button class="btn wide">이 기준으로 계산하기</button><p class="sm">고른 옵션이 집에 없으면 새로 산다고 보고, 정해 둔 가격을 살 기간으로 나눠 한 달 비용에 더해요.</p></form>`;
 };
-const stdS = () => sheet('내 예산 기준', stdF());
+const stdS = () => sheet('내 예산 기준', stdF(), true);

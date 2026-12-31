@@ -144,8 +144,10 @@ function reset() {
   CT.d = null;
   CT.stage = null;
 }
-function sheet(t, h) {
+// 오른쪽에서 나오는 창. pop 을 true 로 주면 가운데 팝업창
+function sheet(t, h, pop = false) {
   const s = $('sheet');
+  s.classList.toggle('pop', pop);
   s.innerHTML = `<div class="sh"><h2>${t}</h2><button class="ib" data-x aria-label="닫기">${ic('x', 22)}</button></div><div class="sb">${h}</div>`;
   if (!s.open) s.showModal();
   s.scrollTop = 0;
@@ -158,7 +160,7 @@ $('sheet').addEventListener('close', () => {
 });
 function profS() {
   if (!need('가입하면 내 조건을 저장할 수 있어요')) return;
-  sheet('내 조건', `<form id="pf" class="fm1">${FLD(P())}<button class="btn wide">저장</button></form>`);
+  sheet('내 조건', `<form id="pf" class="fm1">${FLD(P())}<button class="btn wide">저장</button></form>`, true);
   bindF($('pf'));
   $('pf').onsubmit = async e => {
     e.preventDefault();

@@ -25,6 +25,10 @@ class JoinForm(UserCreationForm):
     email = forms.EmailField(max_length=254, error_messages={'required': '이메일을 적어 주세요', 'invalid': '이메일 주소를 다시 확인해 주세요'})
     error_messages = {'password_mismatch': '비밀번호 두 개가 서로 달라요'}
 
+    def __init__(self, *a, mail='', **k):
+        super().__init__(*a, **k)
+        self.mail = mail                         # 인증이 끝난 이메일 (mail.py 의 okay)
+
     class Meta:
         model = User
         fields = ('username', 'email')
@@ -39,6 +43,8 @@ class JoinForm(UserCreationForm):
         mail = self.cleaned_data['email']
         if User.objects.filter(email__iexact=mail).exists():
             raise forms.ValidationError('이미 가입한 이메일이에요')
+        if not self.mail or mail.lower() != self.mail:
+            raise forms.ValidationError('이메일 인증을 먼저 해 주세요')
         return mail
 
     def clean_nick(self):

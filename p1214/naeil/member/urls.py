@@ -1,12 +1,14 @@
 # member/urls.py : 회원 주소 (앞에 /member/ 가 붙음)
 from django.contrib.auth import views as auth_views
 from django.urls import path
-from . import social, views
+from . import mail, social, views
 
 app_name = 'member'
 
 urlpatterns = [
     path('join/', views.join, name='join'),                       # /member/join/          회원가입
+    path('mail/send/', mail.send, name='mail_send'),              # 가입 이메일로 인증번호 보내기
+    path('mail/check/', mail.check, name='mail_check'),           # 인증번호 확인
     path('login/', auth_views.LoginView.as_view(template_name='login.html', redirect_authenticated_user=True), name='login'),   # /member/login/
     path('social/<str:key>/', social.start, name='social'),                          # /member/social/kakao/   (naver · google 도 같음)
     path('social/<str:key>/callback/', social.callback, name='social_callback'),   # 로그인하고 돌아오는 주소
