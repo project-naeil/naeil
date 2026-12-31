@@ -16,6 +16,7 @@
   box-sizing: border-box;
 }
 html {
+    scrollbar-gutter: stable;
   scroll-behavior: smooth;
 }
 .hb {
@@ -370,10 +371,6 @@ html {
   font-weight: 600;
   color: rgba(255, 255, 255, 0.6);
 }
-.hb .ft-policy a:first-child {
-  color: #fff;
-  font-weight: 800;
-}
 .hb .ft-bottom p {
   font-size: 13px;
   color: rgba(255, 255, 255, 0.45);
@@ -507,6 +504,17 @@ html {
 .hb footer {
   background: #123d2a;
 }
-.hb .ft-policy a:hover {
-  color: #ffc91f;
+.hb .ft-policy a:hover,
+.hb .ft-policy a[aria-current] {
+  color: #fff;
+}
+/* 내용이 짧은 화면에서도 하단이 맨 아래에 붙음 */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+#app {
+  flex: 1 0 auto;
 }

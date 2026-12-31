@@ -94,7 +94,7 @@ menu2_bill/
    - `http://127.0.0.1:8000/member/social/kakao/callback/`
    - `http://127.0.0.1:8000/member/social/naver/callback/`
    - `http://127.0.0.1:8000/member/social/google/callback/`
-3. 카카오는 동의항목에서 닉네임을, 네이버는 제공 정보에서 별명을 켜요.
+3. 카카오는 동의항목에서 닉네임과 카카오계정(이메일)을, 네이버는 제공 정보에서 별명과 연락처 이메일 주소를 켜요. 구글은 따로 켤 것이 없어요.
 4. `.env.example` 을 `.env` 로 복사하고 받은 키를 넣은 뒤 서버를 다시 켜요.
 
 키를 비워 두면 그 버튼은 '준비 중' 이라고 나와요. 코드는 `member/social.py` 에 있어요.

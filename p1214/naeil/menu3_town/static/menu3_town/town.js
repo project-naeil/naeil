@@ -62,15 +62,15 @@ const FACT = {
 function conds() {
   const p = P(),
     o = [
-      ...(place() ? [[`이동 ${p.maxT}분 안`, x => x.t <= p.maxT, FACT.c]] : []),
-      [`월세 ${p.cap}만 원 이하`, x => x.d.m.monthly <= p.cap, FACT.cost],
+      ...(place() && p.maxT ? [[`이동 ${p.maxT}분 안`, x => x.t <= p.maxT, FACT.c]] : []),
+      ...(p.cap ? [[`월세 ${p.cap}만 원 이하`, x => x.d.m.monthly <= p.cap, FACT.cost]] : []),
     ];
   if (p.form)
     o.push([
       `${p.form} 매물 있음`,
-      x => x.d.homes.some(h => h.wn && h.rent <= p.cap && h.dep <= p.dep && form(h, '월세') === p.form),
+      x => x.d.homes.some(h => h.wn && inCap(h.rent) && inDep(h.dep) && form(h, '월세') === p.form),
       x =>
-        `${p.form} ${x.d.homes.filter(h => h.wn && h.rent <= p.cap && h.dep <= p.dep && form(h, '월세') === p.form).length}곳`,
+        `${p.form} ${x.d.homes.filter(h => h.wn && inCap(h.rent) && inDep(h.dep) && form(h, '월세') === p.form).length}곳`,
     ]);
   if (p.late !== '0' && !TF.hard.includes('safe')) o.push(['밤길 평균 이상', x => x.v.safe >= 0.5, FACT.safe]);
   if (p.pet && !TF.hard.includes('pet')) o.push(['동물병원 있음', x => x.d.m.vet > 0, FACT.pet]);
@@ -118,13 +118,13 @@ function townRec() {
   const s = a.find(x => x.d.i === TF.sel) || a[0] || null,
     p = P(),
     cntH = x =>
-      x.d.homes.filter(h => h.wn && h.rent <= p.cap && h.dep <= p.dep && (!p.form || form(h, '월세') === p.form))
+      x.d.homes.filter(h => h.wn && inCap(h.rent) && inDep(h.dep) && (!p.form || form(h, '월세') === p.form))
         .length;
   $('tb').innerHTML =
     `<div class="tcd">${place() ? '' : `<select id="tsido" aria-label="찾을 지역">${SIDO.map(s => `<option${s === sidoT() ? ' selected' : ''}>${s}</option>`).join('')}</select>`}<p>${[
-      place() ? `${esc(place().n)} ${p.maxT}분 안` : '',
-      `월세 ${p.cap}만 원까지`,
-      `보증금 ${big(p.dep)}만 원까지`,
+      place() ? `${esc(place().n)}${p.maxT ? ` ${p.maxT}분 안` : ''}` : '',
+      p.cap ? `월세 ${p.cap}만 원까지` : '월세 상관없음',
+      p.dep ? `보증금 ${big(p.dep)}만 원까지` : '보증금 상관없음',
       p.form,
       ...(p.picks || []).map(k => FEAT[k]),
     ]

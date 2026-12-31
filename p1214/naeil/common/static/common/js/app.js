@@ -46,11 +46,6 @@ document.addEventListener('click', e => {
   const T0 = e.target;
   if (!T0.closest) return;
   if (T0 === $('sheet')) return closeS();
-  const cir = T0.closest('circle[data-bd]');
-  if (cir) {
-    move(dh(D[+cir.dataset.bd]));
-    return;
-  }
   const nh = T0.closest('[data-nh]');
   if (nh) return move(url.home(HID.get(nh.dataset.nh))); // 매물 상세 가격 그래프의 점
   const dm = T0.closest('[data-drawer]');
@@ -174,9 +169,6 @@ document.addEventListener('click', e => {
   } else if (d.bform) {
     BF.form = d.bform;
     BF.h = null;
-    keep(go);
-  } else if (d.bv) {
-    BF.view = d.bv;
     keep(go);
   } else if (d.bso) {
     BF.so = d.bso;

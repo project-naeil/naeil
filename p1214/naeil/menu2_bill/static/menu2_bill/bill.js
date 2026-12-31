@@ -2,30 +2,12 @@
    bill.js : 메뉴2 한 달 영수증 (시 → 구 → 동 순서로 좁히는 예산별 생활지도)
    주소 : /bill/  /bill/서울/  /bill/서울/관악구/  /bill/서울/관악구/신림동/   집에서 올 때 /bill/home/번호/
    ===================================================================== */
-const BF = { form: null, dep: null, cap: null, s: '', g: '', d: null, view: 'map', h: null, n: 8, so: 'n' };
+const BF = { form: null, dep: null, cap: null, s: '', g: '', d: null, h: null, n: 8, so: 'n' };
 const inB = h => h.wn && h.rent > 0 && form(h, '월세') === BF.form && h.dep <= BF.dep && tot(h) <= BF.cap,
   LV = () => (BF.d !== null ? 'home' : BF.g ? 'dong' : BF.s ? 'gu' : 'sido'),
   UN = { sido: '시·도', gu: '시·군·구', dong: '동' };
 const bh = (...a) => url.bill(...a),
   dh = d => bh(d.sido, d.gu, d.dong);
-function sat(d) {
-  const w = W(),
-    v = {
-      safe: d.s.safe,
-      conv: d.s.conv,
-      well: d.s.well,
-      pet: d.s.pet,
-      c: place() ? lim(100 - (MT.to(place()).min(d) - 10) * 1.5, 0, 100) : d.s.commute,
-    };
-  let a = 0,
-    b = 0;
-  for (const k in v)
-    if (ok(v[k]) && w[k]) {
-      a += w[k] * v[k];
-      b += w[k];
-    }
-  return b ? a / b : null;
-}
 let BD = new Map(),
   UL = [],
   AV = {};
@@ -45,7 +27,7 @@ function budget() {
     const a = d.homes.filter(h => h.wn && h.rent > 0 && form(h, '월세') === F.form);
     if (!a.length) return;
     const i = a.filter(inB);
-    BD.set(d.i, { d, n: a.length, i, r: i.length / a.length, a, m: med(a.map(tot)), u: a.length > 2 ? sat(d) : null });
+    BD.set(d.i, { d, n: a.length, i, r: i.length / a.length, a, m: med(a.map(tot)) });
   });
   const uk = lv === 'sido' ? d => d.sido : lv === 'gu' ? d => d.gu : d => d.i;
   BD.forEach(e => {
@@ -112,7 +94,7 @@ function bill(a, b, c) {
   const p = P(),
     F = BF,
     u = U();
-  if (F.form === null) Object.assign(F, { form: p.form || '원룸', dep: p.dep, cap: p.cap + HC() });
+  if (F.form === null) Object.assign(F, { form: p.form || '원룸', dep: p.dep || 30000, cap: (p.cap || DEF.cap) + HC() });
   if (a === 'h' && HID.get(b)) {
     const h = HID.get(b);
     F.h = h.i;
@@ -157,21 +139,14 @@ function bill(a, b, c) {
       !F.g,
     )}</div></section>
   <div class="bsum" id="bsum"></div>
-  <section class="bm"><div class="bmv"><div class="bmh"><h2>예산별 생활지도 <small>${lv === 'home' ? '동네 안의 집' : UN[lv] + ' 단위'}</small></h2>${seg(
-    [
-      ['map', '지도'],
-      ['dot', '분포도'],
-    ],
-    F.view,
-    'bv',
-  )}</div><div id="bmap"></div></div><aside id="bs"></aside></section><section id="rc"></section></div>`;
+  <section class="bm"><div class="bmv"><div class="bmh"><h2>예산별 생활지도 <small>${lv === 'home' ? '동네 안의 집' : UN[lv] + ' 단위'}</small></h2></div><div id="bmap"></div></div><aside id="bs"></aside></section><section id="rc"></section></div>`;
   bredo(true);
 }
 function bredo(map) {
   budget();
   bint();
   bsum();
-  map || !MAP || BF.view !== 'map' ? bview() : MAP.reset();
+  map || !MAP ? bview() : MAP.reset();
   bside();
   receipt();
 }
@@ -215,8 +190,7 @@ function bview() {
     lv = LV();
   el.className = '';
   el.innerHTML = '';
-  if (F.view === 'map')
-    mountMap(el, {
+  mountMap(el, {
       v: bviewV(),
       home: bviewV,
       pick: () => (F.d !== null ? D[F.d] : null),
@@ -279,66 +253,6 @@ function bview() {
           .join('');
       },
     });
-  else {
-    MAP = null;
-    el.className = 'sc';
-    el.innerHTML = bscat();
-  }
-}
-function bscat() {
-  const rows = [...BD.values()].filter(e => ok(e.u));
-  if (rows.length < 2) return '<div class="none"><b>이 지역에는 자료가 부족해요</b></div>';
-  const b = BF.cap,
-    cs = rows.map(x => x.m).sort((x, y) => x - y),
-    x0 = Math.floor(Math.min(cs[0], b) / 10) * 10 - 5,
-    x1 = Math.ceil(Math.max(cs[Math.floor(cs.length * 0.97)], b) / 10) * 10 + 8,
-    ss = rows.map(x => x.u),
-    y0 = Math.max(0, Math.floor(Math.min(...ss) / 10) * 10 - 4),
-    y1 = Math.ceil(Math.max(...ss) / 10) * 10 + 4,
-    Wd = slim() ? 400 : 720,
-    Hh = slim() ? 400 : 500,
-    ml = 34,
-    mr = 14,
-    mt = 26,
-    mb = 38,
-    X = v => ml + ((v - x0) / (x1 - x0)) * (Wd - ml - mr),
-    Y = v => mt + ((y1 - v) / (y1 - y0)) * (Hh - mt - mb),
-    sx = [10, 20, 50].find(s => (x1 - x0) / s <= (slim() ? 5 : 11)) || 100;
-  let g = '';
-  for (let v = Math.ceil(x0 / sx) * sx; v <= x1; v += sx)
-    g += `<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${Hh - mb}"/><text x="${X(v)}" y="${Hh - mb + 20}" text-anchor="middle">${v}만</text>`;
-  for (let v = Math.ceil(y0 / 20) * 20; v <= y1; v += 20)
-    g += `<line x1="${ml}" x2="${Wd - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${ml - 7}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
-  const mxn = Math.max(...rows.map(r => r.n)),
-    R = n => 3 + Math.sqrt(n / mxn) * 9,
-    top = rows
-      .filter(r => r.m <= b && r.i.length > 2)
-      .sort((x, y) => y.u - x.u)
-      .slice(0, 3),
-    cur = BF.d !== null && BD.get(BF.d),
-    hi = cur && ok(cur.u) && !top.includes(cur) ? [...top, cur] : top,
-    lab = [];
-  const nm = hi
-    .map(x => {
-      const lx = X(x.m),
-        r = lx > Wd * 0.72,
-        x2 = lx + (r ? -14 : 14);
-      let y = Y(x.u) - 8,
-        n = 0;
-      while (lab.some(q => Math.abs(q - y) < 19) && n++ < 9) y += 19;
-      lab.push(y);
-      return `<line class="ld" x1="${lx}" y1="${Y(x.u)}" x2="${x2}" y2="${y - 4}"/><text class="nm" x="${x2}" y="${y}" text-anchor="${r ? 'end' : 'start'}">${esc(x.d.dong)}</text>`;
-    })
-    .join('');
-  return `<svg viewBox="0 0 ${Wd} ${Hh}" class="scat" role="img" aria-label="한 달 주거비와 생활 만족도 분포도, 동네 ${rows.length}곳"><g class="gd">${g}</g>${rows
-    .filter(x => x.m <= x1 && !hi.includes(x))
-    .map(
-      x =>
-        `<circle data-bd="${x.d.i}" cx="${X(x.m).toFixed(1)}" cy="${Y(x.u).toFixed(1)}" r="${R(x.n).toFixed(1)}" class="${x.m <= b ? 'in' : ''}"><title>${esc(x.d.gu)} ${esc(x.d.dong)}, 한 달 ${num(x.m)}만</title></circle>`,
-    )
-    .join(
-      '',
-    )}<line class="cap" x1="${X(b)}" x2="${X(b)}" y1="${mt}" y2="${Hh - mb}"/><text class="capt" x="${X(b) + 6}" y="${mt + 12}">내 예산 ${b}만</text>${nm}${hi.map(x => `<circle data-bd="${x.d.i}" cx="${X(x.m)}" cy="${Y(x.u)}" r="${x === cur ? 11 : 8}" class="in t${x === cur ? ' cur' : ''}"/>`).join('')}<text x="4" y="14">생활 만족도</text><text x="${Wd - mr}" y="${Hh - mb - 8}" text-anchor="end">한 달 주거비 →</text></svg><p class="sm">동그라미 하나가 동네 하나예요. 왼쪽 위일수록 같은 돈으로 더 만족스러워요.</p>`;
 }
 function bside() {
   const el = $('bs'),
@@ -376,7 +290,7 @@ function bside() {
           `<li${F.h === h.i ? ' class="on"' : ''}><button data-rc="${h.i}"><b>${price(h, '월세')}</b><small>한 달 ${num(tot(h))}만, ${esc(cls(h))}, ${h.wa}㎡</small></button>${hrt(h)}</li>`,
       )
       .join('') || '<li class="none"><p>예산 안에 드는 집이 없어요. 보증금이나 주거비를 조금 올려 보세요.</p></li>'
-  }${hs.length > F.n ? '<li class="mo0"><button class="btn ghost wide" data-bmore>더 보기</button></li>' : ''}</ul><div class="act"><a class="btn ghost" href="${url.dong(d)}">이 동네 매물 보기</a><a class="lk" href="${url.story('all', d)}">동네이야기</a></div>`;
+  }${hs.length > F.n ? '<li class="mo0"><button class="btn ghost wide" data-bmore>더 보기</button></li>' : ''}</ul><div class="act two"><a class="btn ghost" href="${url.dong(d)}">이 동네 매물 보기</a><a class="btn ghost" href="${url.story('all', d)}">동네이야기</a></div>`;
 }
 function receipt() {
   const el = $('rc'),

@@ -1470,9 +1470,6 @@ body {
   font-size: 17px;
   margin-top: 6px;
 }
-body[data-p='home'] footer {
-  display: flex;
-}
 body[data-p='listing'] footer {
   display: none;
 }

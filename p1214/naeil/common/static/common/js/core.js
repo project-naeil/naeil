@@ -74,7 +74,11 @@ const USER = { ...NEWU(), ...ACC },
   ME = () => mem.me,
   U = () => USER,
   P = () => ({ ...DEF, ...U().prof }),
-  place = () => P().pt;
+  place = () => P().pt,
+  // 0 은 '상관없음' → 늘 통과
+  inT = t => !P().maxT || t <= P().maxT,
+  inDep = v => !P().dep || v <= P().dep,
+  inCap = v => !P().cap || v <= P().cap;
 const need = (why, next) => {
   if (ME()) return true;
   toast(why || '가입하면 쓸 수 있어요');
@@ -514,7 +518,7 @@ function W() {
     w.cost = 6;
     w.c = 2;
   }
-  if (p.days <= 2) {
+  if (p.days <= 2 && (p.days || place())) {
     w.c = 1;
     w.conv = 4;
     w.well = 3;
@@ -529,7 +533,7 @@ function fit(h, t, w) {
   const p = P(),
     v = {
       c: lim(100 - (t - 10) * 1.5, 0, 100),
-      cost: lim(115 - (80 * eq(h)) / p.cap, 0, 100),
+      cost: lim(115 - (80 * eq(h)) / (p.cap || DEF.cap), 0, 100),
       safe: safeP(h),
       conv: convP(h),
       well: h.d.s.well ?? 50,
@@ -550,11 +554,11 @@ function checks(h) {
     t = T(h),
     o = [];
   if (!ME()) return null;
-  if (place()) o.push(['이동', t <= p.maxT, `${esc(place().n)}까지 ${tTxt(t)}`, `${p.maxT}분 안`]);
+  if (place() && p.maxT) o.push(['이동', t <= p.maxT, `${esc(place().n)}까지 ${tTxt(t)}`, `${p.maxT}분 안`]);
   if (k === '월세') {
-    o.push(['월세', h.rent <= p.cap, `${won1(h.rent)}만 원`, `${p.cap}만 원 이하`]);
-    o.push(['보증금', h.dep <= p.dep, `${big(h.dep)}만 원`, `${big(p.dep)}만 원 이하`]);
-  } else if (k === '전세') o.push(['전세금', h.j <= p.dep, `${big(h.j)}만 원`, `${big(p.dep)}만 원 이하`]);
+    if (p.cap) o.push(['월세', h.rent <= p.cap, `${won1(h.rent)}만 원`, `${p.cap}만 원 이하`]);
+    if (p.dep) o.push(['보증금', h.dep <= p.dep, `${big(h.dep)}만 원`, `${big(p.dep)}만 원 이하`]);
+  } else if (k === '전세' && p.dep) o.push(['전세금', h.j <= p.dep, `${big(h.j)}만 원`, `${big(p.dep)}만 원 이하`]);
   if (p.form) o.push(['집 형태', form(h) === p.form, form(h), p.form]);
   if (p.late !== '0') o.push(['밤길', safeP(h) >= 50, `안전 ${topTxt(safeP(h))}`, '지역 평균 이상']);
   if (p.pet) o.push(['반려동물', (h.d.m.vet || 0) > 0, `동네 동물병원 ${h.d.m.vet || 0}곳`, '동물병원 있음']);
@@ -563,8 +567,8 @@ function checks(h) {
 const inMy = (h, t = T(h)) => {
   const p = P();
   return (
-    (!place() || t <= p.maxT) &&
-    (KIND === '월세' ? h.rent <= p.cap && h.dep <= p.dep : KIND === '전세' ? h.j <= p.dep : true) &&
+    (!place() || inT(t)) &&
+    (KIND === '월세' ? inCap(h.rent) && inDep(h.dep) : KIND === '전세' ? inDep(h.j) : true) &&
     (!p.form || form(h) === p.form)
   );
 };
@@ -691,7 +695,7 @@ const mkChip = h => {
   },
   fitChip = h => {
     const c = checks(h);
-    return c ? `<em class="ft1${c.n === c.m ? ' all' : ''}">내 기준 ${c.m}개 중 ${c.n}개</em>` : '';
+    return c && c.m ? `<em class="ft1${c.n === c.m ? ' all' : ''}">내 기준 ${c.m}개 중 ${c.n}개</em>` : '';
   };
 const SIDO = [
   '서울',

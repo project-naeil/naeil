@@ -296,6 +296,9 @@
 .ui .jn .fr2 {
   align-items: start;
 }
+.ui .jn .fr2 .full {
+  grid-column: 1 / -1;
+}
 .ui .jn .btn.wide {
   width: 88%;
   margin-inline: auto;

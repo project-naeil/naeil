@@ -26,6 +26,10 @@ function head() {
       on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     });
   }
+  // 하단 약관 링크 : 지금 보는 것만 흰색
+  document.querySelectorAll('.ft-policy a').forEach(a =>
+    a.pathname === location.pathname ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'),
+  );
   document.querySelectorAll('[data-nick]').forEach(e => (e.textContent = mem.me));
   document.querySelector('#header').classList.toggle('scrolled', scrollY > 20);
   if (DRW) drawer(false);

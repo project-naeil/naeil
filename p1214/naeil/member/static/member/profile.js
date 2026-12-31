@@ -21,10 +21,10 @@ const FPART = p => {
       p.who,
     ),
     place: `<label>다니는 곳 <small>없으면 비워 두세요</small><input data-fp type="search" value="${p.pt ? esc(p.pt.n) : ''}" placeholder="회사, 학교, 역 이름"></label>`,
-    maxT: sel('maxT', '편도 이동 시간', [20, 30, 35, 45, 60, 80].map(v => [v, `${v}분까지`]), p.maxT),
+    maxT: sel('maxT', '편도 이동 시간', [0, 20, 30, 35, 45, 60, 80].map(v => [v, v ? `${v}분까지` : '0분 (상관없음)']), p.maxT),
     days: sel('days', '일주일에 나가는 날', [0, 1, 2, 3, 4, 5, 6, 7].map(v => [v, `${v}일`]), p.days),
-    dep: `<label>보증금 (만 원)<input type="number" name="dep" min="0" max="100000" step="50" value="${p.dep}" required></label>`,
-    cap: `<label>월세 (만 원)<input type="number" name="cap" min="10" max="500" value="${p.cap}" required></label>`,
+    dep: `<label>보증금 (만 원)<input type="number" name="dep" min="0" max="100000" step="50" value="${p.dep || ''}" placeholder="상관없음"></label>`,
+    cap: `<label>월세<input type="number" name="cap" min="0" max="500" value="${p.cap}" required></label>`,
     form: r('form', '원하는 집 형태', [['', '상관없음'], ...FORMS.map(f => [f, f])], p.form),
     minC: sel('minC', '최소 계약 기간', MINC, +(p.minC || 0)),
     late: r(

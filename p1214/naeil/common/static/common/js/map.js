@@ -437,7 +437,7 @@ const spread = (a, m, sido) => {
 };
 const myView = () => {
   const p = place();
-  return p ? { cx: p.lng, cy: p.lat, s: P().maxT <= 35 ? 3000 : 1900 } : KOREA;
+  return p ? { cx: p.lng, cy: p.lat, s: (P().maxT || DEF.maxT) <= 35 ? 3000 : 1900 } : KOREA;
 };
 
 // 시도 하나가 다 보이게

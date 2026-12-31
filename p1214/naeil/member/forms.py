@@ -1,6 +1,6 @@
 # =====================================================================
 # member/forms.py : 입력값 검사
-#   JoinForm     아이디로 회원가입 (아이디 · 닉네임 · 비밀번호 · 비밀번호 확인)
+#   JoinForm     아이디로 회원가입 (아이디 · 닉네임 · 이메일 · 비밀번호 · 비밀번호 확인)
 #   ProfileForm  내 조건 (숫자 범위 · 고를 수 있는 값인지 확인)
 # =====================================================================
 from django import forms
@@ -22,17 +22,24 @@ def clean_nick(name, user=None):
 
 class JoinForm(UserCreationForm):
     nick = forms.CharField(max_length=12)
+    email = forms.EmailField(max_length=254, error_messages={'required': '이메일을 적어 주세요', 'invalid': '이메일 주소를 다시 확인해 주세요'})
     error_messages = {'password_mismatch': '비밀번호 두 개가 서로 달라요'}
 
     class Meta:
         model = User
-        fields = ('username',)
+        fields = ('username', 'email')
 
     def clean_username(self):
         name = super().clean_username()
         if (name or '').lower().startswith(tuple(f'{k}_' for k, _ in SocialAccount.SITE)):     # 소셜 회원의 아이디와 겹치지 않게 (social.py)
             raise forms.ValidationError('이 아이디는 쓸 수 없어요')
         return name
+
+    def clean_email(self):
+        mail = self.cleaned_data['email']
+        if User.objects.filter(email__iexact=mail).exists():
+            raise forms.ValidationError('이미 가입한 이메일이에요')
+        return mail
 
     def clean_nick(self):
         return clean_nick(self.cleaned_data['nick'])
@@ -57,10 +64,10 @@ class ProfileForm(forms.ModelForm):
             raise forms.ValidationError('값을 다시 확인해 주세요')
         return v
 
-    def clean_max_min(self): return self.limit('max_min', 5, 180)
+    def clean_max_min(self): return self.limit('max_min', 0, 180)     # 이동 시간 · 보증금 · 월세의 0 은 '상관없음'
     def clean_days(self): return self.limit('days', 0, 7)
     def clean_deposit(self): return self.limit('deposit', 0, 100000)
-    def clean_rent(self): return self.limit('rent', 1, 1000)
+    def clean_rent(self): return self.limit('rent', 0, 1000)
     def clean_min_contract(self): return self.limit('min_contract', 0, 48)
 
     def clean_picks(self):

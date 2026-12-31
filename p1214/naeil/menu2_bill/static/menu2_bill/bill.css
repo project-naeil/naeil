@@ -1,62 +1,23 @@
 /* =====================================================================
    bill.css : 메뉴2 한 달 영수증
    ===================================================================== */
-.ui .scat {
-  width: 100%;
-  display: block;
-}
-.ui .scat text {
-  font-size: 12.5px;
-  fill: #5c6660;
-}
-.ui .scat .gd line {
-  stroke: #eef1ef;
-}
-.ui .scat circle {
-  fill: #c5cdc8;
-  opacity: 0.5;
-  cursor: pointer;
-}
-.ui .scat circle.in {
-  fill: var(--ac);
-  opacity: 0.55;
-}
-.ui .scat circle.t {
-  opacity: 1;
-  stroke: #fff;
-  stroke-width: 2;
-}
-.ui .scat circle.cur {
-  fill: #16291f;
-}
-.ui .scat .cap {
-  stroke: #16291f;
-  stroke-width: 2;
-  stroke-dasharray: 5 5;
-}
-.ui .scat .capt {
-  fill: #16291f;
-  font-weight: 800;
-  paint-order: stroke;
-  stroke: #fff;
-  stroke-width: 4px;
-}
-.ui .scat .nm {
-  font-size: 14.5px;
-  font-weight: 800;
-  fill: var(--ink);
-  paint-order: stroke;
-  stroke: #fff;
-  stroke-width: 4px;
-}
-.ui .scat .ld {
-  stroke: var(--ink);
-}
 .ui .bg {
   display: grid;
   grid-template-columns: 380px minmax(0, 1fr);
   gap: 26px;
-  align-items: start;
+  align-items: stretch;
+}
+/* 왼쪽 영수증과 오른쪽 옵션의 밑선 : 긴 쪽에 맞춰 둘 다 늘어남 */
+.ui .bg .tk {
+  border-width: 1px;
+  border-radius: 4px;
+  padding-bottom: 24px;
+  mask: none;
+  display: flex;
+  flex-direction: column;
+}
+.ui .bg .tk .sum {
+  margin-top: auto;
 }
 .ui .tkh {
   text-align: center;
@@ -530,9 +491,6 @@
 .ui #bmap.mp {
   height: auto;
 }
-.ui #bmap.sc {
-  overflow: auto;
-}
 .ui #bs .utw {
   flex: 1;
   min-height: 0;
@@ -548,6 +506,12 @@
   display: block;
   text-align: center;
   padding: 0;
+}
+.ui #bs > .act.two .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
 }
 .ui .dq {
   flex-shrink: 0;
@@ -612,6 +576,7 @@
 /* ---------- 영수증 옆의 집 카드 ---------- */
 .ui .rcr {
   display: grid;
+  grid-template-rows: auto 1fr;
   gap: 18px;
   min-width: 0;
 }

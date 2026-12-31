@@ -535,7 +535,20 @@
   background-image: url('../common/img/emoji/talk.webp');
 }
 
-/* ---------- 광고 자리 ---------- */
+/* ---------- 광고 자리 : 왼쪽 글 목록이 끝나는 곳까지 늘어남 ---------- */
+@media (min-width: 1001px) {
+  .ui .gg {
+    align-items: stretch;
+  }
+  .ui .gg aside {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .ui .gg aside .adb {
+    flex: 1 0 auto;
+  }
+}
 .ui .adb {
   position: relative;
   margin-top: 30px;

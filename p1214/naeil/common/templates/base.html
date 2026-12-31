@@ -69,7 +69,7 @@
 
 <!-- ===== 하단 ===== -->
 <div id="foot"><div class="hb"><footer><div class="wrap ft-bottom">
-  <div class="ft-policy"><a href="{% url 'etc:privacy' %}">개인정보처리방침</a><a href="{% url 'etc:terms' %}">이용약관</a><a href="{% url 'etc:data' %}">데이터출처</a></div>
+  <div class="ft-policy">{% url 'etc:privacy' as u1 %}{% url 'etc:terms' as u2 %}{% url 'etc:data' as u3 %}<a href="{{ u1 }}"{% if request.path == u1 %} aria-current="page"{% endif %}>개인정보처리방침</a><a href="{{ u2 }}"{% if request.path == u2 %} aria-current="page"{% endif %}>이용약관</a><a href="{{ u3 }}"{% if request.path == u3 %} aria-current="page"{% endif %}>데이터출처</a></div>
   <p>© 2026 내일의 집 · AIX 팀 프로젝트</p>
 </div></footer></div></div>
 
